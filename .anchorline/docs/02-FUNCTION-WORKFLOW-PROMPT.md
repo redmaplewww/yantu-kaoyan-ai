@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 50b95930b4282f58497819a316cb08d008a3240cd08c31b3c4f2866baa5b3424 -->
-<!-- anchorline-doc-sha256: 2547ad008d94a29f9ff3e715c66814d4a25eadfb6dd0c8ea1a3ff2a2b564665c -->
+<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
+<!-- anchorline-doc-sha256: ef83cc87e34dcbede412f7eeef8f6aecd60f21bed837f61edc265d152c6d93e7 -->
 # 02 · 功能契约 · 软件工作流(`WF-*`) · 系统提示词(`PRM-*`) 参照手册
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r11` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 > **排障与防漂移参照说明**：当你在开发过程中怀疑「原来设计的软件工作流程或系统提示词是不是写错了，或者被某次改动改坏了」时，直接在本手册或运行 `anchorline ref <ID/关键词>` 对照原始基线快照与哈希。

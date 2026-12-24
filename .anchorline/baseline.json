@@ -5,7 +5,7 @@
     "project_name": "研途 (Yantu · 考研全流程辅导 AI)",
     "one_liner": "基于无 RAG 双实例 UKB 知识库与开源 ZCode 多 Agent 接入协议的考研全流程学习书桌",
     "vision": "覆盖择校规划、日常五维打分与成长曲线、数英政专四科提分闭环、双盲全真模考与复试调剂；坚持无向量切片确定性上下文装配、考情强溯源防幻觉与个人认知受控自进化。",
-    "revision": 11,
+    "revision": 14,
     "baseline_version": "v1.3",
     "sandbox_whitelist": [
       "scratch/**",
@@ -27,7 +27,7 @@
       "fingerprint_version": 2
     },
     "created_at": "2026-12-24T07:28:15+00:00",
-    "updated_at": "2026-12-24T07:34:26+00:00"
+    "updated_at": "2026-12-24T07:38:49+00:00"
   },
   "boundaries": [
     {
@@ -1424,6 +1424,84 @@
         "PRD-004": "9b0159808da6c195",
         "PRD-005": "81581e872353613e",
         "PRD-006": "2b51a85c830a1c52"
+      }
+    },
+    {
+      "id": "EVD-004",
+      "track": "code",
+      "target_ids": [
+        "CD-001",
+        "CD-002",
+        "CD-003",
+        "CD-004",
+        "CD-005",
+        "CD-006"
+      ],
+      "command_or_method": "py -3.10 -m pytest tests -q --tb=short && pnpm.cmd --dir frontend run build",
+      "result_summary": "25 passed in 19.75s on final committed tree 798726a; frontend dist built cleanly (CSS 31.00 kB, JS 278.54 kB).",
+      "artifact_path": "",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:38:47+00:00",
+      "code_tree_sha256": "272c2edc0d2261d2",
+      "code_sha_by_target": {
+        "CD-001": "f4faea27fe325dda",
+        "CD-002": "efa148bad6572989",
+        "CD-003": "a3986af8ef022377",
+        "CD-004": "c5ffca1ba9dcb38c",
+        "CD-005": "013a7240014d6f0c",
+        "CD-006": "66d57a50612ad840"
+      }
+    },
+    {
+      "id": "EVD-005",
+      "track": "function",
+      "target_ids": [
+        "FN-001",
+        "FN-002",
+        "FN-003",
+        "FN-004",
+        "FN-005",
+        "FN-006"
+      ],
+      "command_or_method": "py -3.10 -m pytest tests -q --tb=short (incl. FastAPI TestClient & MCP subprocess E2E)",
+      "result_summary": "25 passed in 19.75s on final tree 798726a; mock_exam_strict blind guard, active overwrite protection, 3-round validation, and MCP E2E verified.",
+      "artifact_path": "",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:38:48+00:00",
+      "code_tree_sha256": "272c2edc0d2261d2",
+      "code_sha_by_target": {
+        "FN-001": "93ea56582bc4b1f5",
+        "FN-002": "9f8277a2c547d8a9",
+        "FN-003": "9f8277a2c547d8a9",
+        "FN-004": "5cec41f7c424bd74",
+        "FN-005": "8b72e5a307cb8b87",
+        "FN-006": "62d6819e25fcf6d6"
+      }
+    },
+    {
+      "id": "EVD-006",
+      "track": "product",
+      "target_ids": [
+        "PRD-001",
+        "PRD-002",
+        "PRD-003",
+        "PRD-004",
+        "PRD-005",
+        "PRD-006"
+      ],
+      "command_or_method": "clean-ui-copy audit + editorial 书院纸感 11-workbench build + AGY preview sync (post .gitignore update)",
+      "result_summary": "0 clean-ui-copy violations; 25/25 pytest passed; frontend/dist/index.html present; 5 groups / 11 workbenches / 49 tabs verified on final tree 798726a.",
+      "artifact_path": "README.md",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:38:49+00:00",
+      "code_tree_sha256": "272c2edc0d2261d2",
+      "code_sha_by_target": {
+        "PRD-001": "93ea56582bc4b1f5",
+        "PRD-002": "9f8277a2c547d8a9",
+        "PRD-003": "9f8277a2c547d8a9",
+        "PRD-004": "5cec41f7c424bd74",
+        "PRD-005": "8b72e5a307cb8b87",
+        "PRD-006": "62d6819e25fcf6d6"
       }
     }
   ],

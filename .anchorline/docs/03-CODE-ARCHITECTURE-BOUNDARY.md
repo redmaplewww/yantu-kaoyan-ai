@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 50b95930b4282f58497819a316cb08d008a3240cd08c31b3c4f2866baa5b3424 -->
-<!-- anchorline-doc-sha256: 1dc807a73a002982b5e6834847d9cca6d56ac1b89892debcc88b95763fae16f7 -->
+<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
+<!-- anchorline-doc-sha256: 25c99e9b361fa6114af01f51fe8cadbc1f6f782b2565b448b7e802ad16a8b41b -->
 # 03 · 代码维度规范与模块解耦边界 (`CD-*`)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r11` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 本文档对应架构流程图 [`../diagrams/project-flowchart.svg`](../diagrams/project-flowchart.svg) 底层 **L3 代码架构泳道**。静态依赖审计器会自动扫描源码 `import`，凡命中 `forbidden_dependencies` 跨层逆向引用的改动直接判为路径违规。

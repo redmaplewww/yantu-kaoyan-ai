@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 50b95930b4282f58497819a316cb08d008a3240cd08c31b3c4f2866baa5b3424 -->
-<!-- anchorline-doc-sha256: 3bf1566a4115189caa6655520f14e1ede3849f9a3893790a7923611fc16ebacd -->
+<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
+<!-- anchorline-doc-sha256: 467b367b5699cd49526ecc8c5ef1b6ca6fde174211b52ed4c364fec49c03d3a5 -->
 # 04 · 代码·功能·产品三维耦合矩阵与受控变更日志
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r11` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 ## 1. 全链路三维耦合追踪表 (`Product ↔ Function ↔ Workflow/Prompt ↔ Code`)
@@ -35,3 +35,6 @@ _暂无待审或已裁决的 `PAMD-*` 变更单。_
 | `EVD-001` | `code` | `CD-001, CD-002, CD-003, CD-004, CD-005, CD-006` | `py -3.10 -m pytest tests -q --tb=short && pnpm.cmd --dir frontend run build` | 25 passed in 19.69s; tsc --noEmit exit 0; vite build 1598 modules (dist CSS 31.00 kB, JS 278.54 kB). | **PASS** |
 | `EVD-002` | `function` | `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` | `FastAPI TestClient 12 core routes + pytest MCP subprocess & CategoryGuard E2E` | All 12 routes returned HTTP 200 OK; mock_exam_strict blind guard, active overwrite protection, 3-round validation, and stdio MCP subprocess passed. | **PASS** |
 | `EVD-003` | `product` | `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` | `clean-ui-copy regex audit + editorial 书院纸感 11-workbench build + AGY preview artifact sync` | 0 clean-ui-copy violations across frontend/src/; 5 groups / 11 workbenches / 49 tabs aligned with native SVG charts, tomato dial, radar, heatmap, flashcards, and timelines. | **PASS** |
+| `EVD-004` | `code` | `CD-001, CD-002, CD-003, CD-004, CD-005, CD-006` | `py -3.10 -m pytest tests -q --tb=short && pnpm.cmd --dir frontend run build` | 25 passed in 19.75s on final committed tree 798726a; frontend dist built cleanly (CSS 31.00 kB, JS 278.54 kB). | **PASS** |
+| `EVD-005` | `function` | `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` | `py -3.10 -m pytest tests -q --tb=short (incl. FastAPI TestClient & MCP subprocess E2E)` | 25 passed in 19.75s on final tree 798726a; mock_exam_strict blind guard, active overwrite protection, 3-round validation, and MCP E2E verified. | **PASS** |
+| `EVD-006` | `product` | `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` | `clean-ui-copy audit + editorial 书院纸感 11-workbench build + AGY preview sync (post .gitignore update)` | 0 clean-ui-copy violations; 25/25 pytest passed; frontend/dist/index.html present; 5 groups / 11 workbenches / 49 tabs verified on final tree 798726a. | **PASS** |

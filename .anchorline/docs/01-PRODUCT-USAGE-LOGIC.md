@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 50b95930b4282f58497819a316cb08d008a3240cd08c31b3c4f2866baa5b3424 -->
-<!-- anchorline-doc-sha256: 75774b578ddfbc49c2914f0b441b22672d227ed2463ad6093fc64d726d4f40d2 -->
+<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
+<!-- anchorline-doc-sha256: 1343f1aeb3b68e25b4a0b37dd92a585fdc7d2a342c6c985ef0078b402064644b -->
 # 01 · 产品维度规范与使用逻辑图解说明 (`PRD-*`)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r11` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 本文档对应架构流程图 [`../diagrams/project-flowchart.svg`](../diagrams/project-flowchart.svg) 顶层 **L1 产品维度泳道**。任何代码或功能修改若在未获 `AMD-*` 批准的情况下改变了下述已锁定节点的 `usage_logic`（用户操作序列、系统反馈契约或公共入口），均将被审计器判定为 **`UNAPPROVED_USAGE_DRIFT`**。

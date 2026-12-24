@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 50b95930b4282f58497819a316cb08d008a3240cd08c31b3c4f2866baa5b3424 -->
-<!-- anchorline-doc-sha256: 774bbcef358e1e2f965918130f3444aa52aef45c526d2a97c0f8a599fea8b1c2 -->
+<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
+<!-- anchorline-doc-sha256: 4b509896edc7db54895ad264ae9e18ce1a363e93719452e6f87e1ebc2564b9f4 -->
 # 研途 (Yantu · 考研全流程辅导 AI) · 架构图与最高基线文档总索引
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r11` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 ## 1. 核心架构视图（先看图，再按需读文档）

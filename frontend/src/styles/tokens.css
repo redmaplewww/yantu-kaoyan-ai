@@ -1,0 +1,107 @@
+:root {
+  color-scheme: light;
+  accent-color: var(--primary);
+
+  /* 书院纸感书桌 · 宣纸暖底层次 */
+  --bg-canvas: #f4f1e8;
+  --bg-sidebar: #ebe5d8;
+  --bg-card: #fcfbf7;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #efeae0;
+  --bg-hover: #e7e0d2;
+  --bg-paper-grid: rgba(29, 78, 107, 0.055);
+
+  /* 松烟墨文字层次 */
+  --text-primary: #171b20;
+  --text-secondary: #4a525d;
+  --text-tertiary: #666d79;
+
+  /* 纸纹边框（保证控件边界 ≥ 3:1） */
+  --border: #dfd8c8;
+  --border-strong: #9f9684;
+
+  /* 黛青主色与朱砂 / 缃黄印记 */
+  --primary: #1d4e6b;
+  --primary-hover: #153b52;
+  --primary-soft: #e2edf3;
+  --primary-contrast: #ffffff;
+
+  --vermilion: #b54434;
+  --vermilion-soft: #faeae7;
+
+  --ochre: #9a6514;
+  --ochre-soft: #faf0dc;
+
+  /* 语义状态色 */
+  --success: #25644a;
+  --success-soft: #e3f0e9;
+  --warning: #9a6514;
+  --warning-soft: #faf0dc;
+  --danger: #b54434;
+  --danger-soft: #faeae7;
+
+  /* 质感与圆角 */
+  --shadow-card: 0 1px 0 rgba(23, 27, 32, 0.03), 0 6px 20px rgba(68, 56, 36, 0.055);
+  --shadow-card-hover: 0 2px 6px rgba(23, 27, 32, 0.05), 0 12px 28px rgba(68, 56, 36, 0.08);
+  --shadow-float: 0 20px 52px rgba(23, 27, 32, 0.16);
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+
+  /* 字体体系 */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  accent-color: var(--primary);
+
+  /* 玄墨夜读 · 低眩光墨纸 */
+  --bg-canvas: #111418;
+  --bg-sidebar: #0d1014;
+  --bg-card: #171c22;
+  --bg-elevated: #1f252d;
+  --bg-subtle: #14181e;
+  --bg-hover: #252c36;
+  --bg-paper-grid: rgba(122, 176, 212, 0.07);
+
+  --text-primary: #eceef2;
+  --text-secondary: #adb6c2;
+  --text-tertiary: #8792a1;
+
+  --border: #2a323d;
+  --border-strong: #536071;
+
+  --primary: #7ab0d4;
+  --primary-hover: #96c3e0;
+  --primary-soft: #1c2e3d;
+  --primary-contrast: #0c1218;
+
+  --vermilion: #e07a6b;
+  --vermilion-soft: #35201e;
+
+  --ochre: #e0a95a;
+  --ochre-soft: #322616;
+
+  --success: #6cc299;
+  --success-soft: #182b23;
+  --warning: #e0a95a;
+  --warning-soft: #322616;
+  --danger: #e07a6b;
+  --danger-soft: #35201e;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02), 0 8px 24px rgba(0, 0, 0, 0.34);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.42), 0 14px 32px rgba(0, 0, 0, 0.38);
+  --shadow-float: 0 20px 56px rgba(0, 0, 0, 0.56);
+}
+
+@media (forced-colors: active) {
+  :root {
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --primary: Highlight;
+    --primary-contrast: HighlightText;
+  }
+}

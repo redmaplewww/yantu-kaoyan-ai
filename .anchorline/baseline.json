@@ -1,0 +1,1535 @@
+{
+  "meta": {
+    "schema_version": 2,
+    "project_id": "proj_b924e7e3",
+    "project_name": "研途 (Yantu · 考研全流程辅导 AI)",
+    "one_liner": "基于无 RAG 双实例 UKB 知识库与开源 ZCode 多 Agent 接入协议的考研全流程学习书桌",
+    "vision": "覆盖择校规划、日常五维打分与成长曲线、数英政专四科提分闭环、双盲全真模考与复试调剂；坚持无向量切片确定性上下文装配、考情强溯源防幻觉与个人认知受控自进化。",
+    "revision": 11,
+    "baseline_version": "v1.3",
+    "sandbox_whitelist": [
+      "scratch/**",
+      "playground/**",
+      "tmp/**",
+      "scripts/tmp/**",
+      "data/**",
+      "frontend/node_modules/**",
+      "frontend/dist/**",
+      "docs/zcode-tasks/**"
+    ],
+    "baseline_lock": {
+      "locked": true,
+      "locked_version": "v1.3",
+      "locked_at": "2026-12-24T07:31:00+00:00",
+      "locked_by": "redmaple",
+      "constitution_sha256": "b5324d9ab437faeb8f5af51f5db02010929c2fce9ee3b338690bc93f1b3587af",
+      "unlock_policy": "amendment_required",
+      "fingerprint_version": 2
+    },
+    "created_at": "2026-12-24T07:28:15+00:00",
+    "updated_at": "2026-12-24T07:34:26+00:00"
+  },
+  "boundaries": [
+    {
+      "forbidden_patterns": [
+        "re:(sentence_transformers|chromadb|pinecone|milvus|qdrant|faiss)"
+      ],
+      "id": "BND-001",
+      "locked": true,
+      "rationale": "数学推导、考纲前提与政策事实要求严格完整与可溯源，向量切片相似度召回会导致漏条件与幻觉。",
+      "rule": "禁止引入向量切片 Embedding RAG，所有知识检索须经由 UKB K0–K4 结构化卡片与四槽位 ContextCompiler 确定性装配。",
+      "title": "禁止向量切片 Embedding RAG"
+    },
+    {
+      "forbidden_patterns": [
+        "re:INSERT INTO admission_yearly_facts.*''"
+      ],
+      "id": "BND-002",
+      "locked": true,
+      "rationale": "保护公共权威考纲与考情不被模型幻觉污染，个人经验必须经独立验证轮次后方可晋升为正式规则。",
+      "rule": "禁止自动进化写入直写 active 状态；考情事实表 admission_yearly_facts 必须具备非空 source_ref。",
+      "title": "禁止直写 active 与无溯源考情入库"
+    },
+    {
+      "forbidden_patterns": [
+        "re:SECTION\\s+\\d+\\s*//",
+        "re:PRO\\s*/\\s*EDITION"
+      ],
+      "id": "BND-003",
+      "locked": true,
+      "rationale": "面向备考用户的界面须保持书院纸感护眼体验，不泄露内部实现术语或填充无意义微文案。",
+      "rule": "禁止考生端界面出现全大写英文眉标、版本号徽章后缀、静态凑数 KPI 或工程实现黑话（无 RAG / SQLite / WAL）。",
+      "title": "禁止考生界面 AI 味废话与工程黑话"
+    },
+    {
+      "forbidden_patterns": [],
+      "id": "BND-004",
+      "locked": true,
+      "rationale": "经验参数因考生基础与备考阶段而异，只作温和提醒与参考，不作死锁式硬阻断。",
+      "rule": "禁止将 config/advisory_thresholds.json 中的阶段参考分、止损分钟数、五维权重等经验阈值硬编码为阻断门禁。",
+      "title": "禁止经验阈值硬阻断"
+    }
+  ],
+  "milestones": [
+    {
+      "exit_criteria": "test_domain_and_schema.py 与 test_ukb_core_and_growth.py 全绿",
+      "goal": "完成领域数据包、26 表业务状态库与双实例 UKB 39 表内核及生长机制",
+      "id": "MS-001",
+      "order": 1,
+      "status": "completed",
+      "title": "双核数据底座与领域包"
+    },
+    {
+      "exit_criteria": "test_facade_context_bridge.py 与 test_mcp_api.py 全绿",
+      "goal": "完成四槽确定性上下文编译器、双适配器 AgentGateway、stdio MCP 服务与 FastAPI 47 路由",
+      "id": "MS-002",
+      "order": 2,
+      "status": "completed",
+      "title": "四槽编译与 ZCode/MCP 接入层"
+    },
+    {
+      "exit_criteria": "frontend 构建零报错、25 项 pytest 全绿、clean-ui-copy 零命中、AnchorLine v1.0 定锁并推送 GitHub",
+      "goal": "完成书院纸感 11 工作台 49 页签视觉重构、全套文档脱敏收口与 v1.0 基线正式封板",
+      "id": "MS-003",
+      "order": 3,
+      "status": "completed",
+      "title": "书院纸感 UI 与 v1.0 基线封板"
+    },
+    {
+      "exit_criteria": "完成真实 ZCode CLI 端到端联调与文档/语音/图像解析验收",
+      "goal": "由协作者接入真实开源 ZCode 多智能体编排、OCR/ASR/TTS 与纸质 DOCX/PDF 导出引擎",
+      "id": "MS-004",
+      "order": 4,
+      "status": "planned",
+      "title": "开源 ZCode 多 Agent 与多媒体扩展"
+    }
+  ],
+  "product_nodes": [
+    {
+      "acceptance_criteria": [
+        "可勾选任务与微习惯、运行 SVG 番茄表盘并持久化今日复盘与综合分",
+        "可读写三维考生画像、书单、场景模式、可调建议阈值并导出 JSON 备份"
+      ],
+      "actor": "考研备考考生",
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "使用死板硬阻断拒绝用户保存个人建议阈值或展示虚构静态 KPI",
+          "scenario": "用户自定义建议阈值或首次打开今日书桌"
+        }
+      ],
+      "depends_on": [],
+      "design_rationale": "将高频日常节奏、打分雷达与个人画像集中于书斋首组，降低长周期备考认知负担。",
+      "entry_surface": "左侧导航 · 日常与个人（今日书桌 / 个人资料）",
+      "id": "PRD-001",
+      "invariants": [
+        "今日指标与五维打分均来自真实业务库聚合，支持日间宣纸与玄墨夜读切换",
+        "个人资料扩展字段无损写入独立用户文件，不破坏 26 表冻结 Schema"
+      ],
+      "milestone_id": "MS-003",
+      "non_goals": [
+        "不强制锁死用户学习时间或把经验阈值设为硬门槛"
+      ],
+      "plain_detail": "提供生物钟日程、微习惯印章打卡、SVG 番茄专注表盘、五维能力雷达、预估总分成长折线、晚间复盘时间线、心晴急救箱，以及三维考生画像、防囤积主线书单与 JSON 备份。",
+      "plain_summary": "日常备考排程、专注打分与考生画像管理",
+      "public_entrypoints": [
+        "/api/dashboard",
+        "/api/tasks",
+        "/api/habits/toggle",
+        "/api/pomodoro/complete",
+        "/api/reviews",
+        "/api/profile"
+      ],
+      "short_label": "书桌画像",
+      "short_title": "今日书桌与个人画像",
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_profile_and_kb_center.py",
+        "tests/test_mcp_api.py"
+      ],
+      "title": "今日书桌与个人资料工作台",
+      "usage_logic": [
+        {
+          "exit_state": "任务/习惯/番茄记录落库并刷新综合分",
+          "system_response": "更新任务状态、计算五维打分并重绘雷达与成长折线",
+          "user_action": "打开今日书桌，勾选任务/微习惯并完成一次番茄专注或晚间复盘"
+        },
+        {
+          "exit_state": "画像、书单与阈值覆盖生效并可导出备份",
+          "system_response": "校验并持久化用户扩展画像与阈值，同步影响后续规划与建议",
+          "user_action": "进入个人资料维护三维画像、志愿目标与建议阈值"
+        }
+      ],
+      "user_goal": "建立稳定的每日复习节奏，透明掌握成长趋势并维护个人备考档案。",
+      "version": 1,
+      "locked": true
+    },
+    {
+      "acceptance_criteria": [
+        "无 source_ref 的考情记录被数据库 CHECK 约束拒绝入库",
+        "支持勾选 2–4 所院校展开并排 PK 对比与考务时间轴展示"
+      ],
+      "actor": "考研备考考生",
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "展示未标注官方来源的伪造分数线或统招名额",
+          "scenario": "筛选院校或咨询择校建议且缺少官方出处"
+        }
+      ],
+      "depends_on": [
+        "PRD-001"
+      ],
+      "design_rationale": "考情决策直接决定上岸概率，必须在数据库底层强约束溯源来源。",
+      "entry_surface": "左侧导航 · 宏观规划（择校与规划）",
+      "id": "PRD-002",
+      "invariants": [
+        "admission_yearly_facts.source_ref 必须非空",
+        "阶段规划 pass_gate_score_hint 仅作提醒不作硬阻断"
+      ],
+      "milestone_id": "MS-003",
+      "non_goals": [
+        "不编造未经研招网或目标校公告证实的招生数据"
+      ],
+      "plain_detail": "覆盖专业方向诊断、强溯源择校漏斗与并排 PK 台、四节点动态择校校准器、四阶段动态规划与考务关键日历时间轴。",
+      "plain_summary": "强溯源择校漏斗、PK 台与四阶段规划",
+      "public_entrypoints": [
+        "/api/schools",
+        "/api/schools/target",
+        "/api/macro/plan",
+        "/api/macro/milestones"
+      ],
+      "short_label": "择校规划",
+      "short_title": "择校漏斗与宏观规划",
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_domain_and_schema.py"
+      ],
+      "title": "择校与规划工作台",
+      "usage_logic": [
+        {
+          "exit_state": "目标志愿落库并关联来源出处",
+          "system_response": "按地区与数学卷种过滤强溯源院校并渲染并排对比卡",
+          "user_action": "按 A/B 区与卷种筛选院校，勾选 2–4 所 PK 并锁定稳妥目标"
+        }
+      ],
+      "user_goal": "用可核验的官方考情数据完成专业选择、目标锁定与阶段规划。",
+      "version": 1,
+      "locked": true
+    },
+    {
+      "acceptance_criteria": [
+        "数学五卷种与英语二卷种经 SegmentedControl 切换且无双层 Tab 堆叠",
+        "数学含热力矩阵与三振圆点，英语含居中翻卡台与句法切分，政治含双轨排雷与时间轴，专业课含参考书编译"
+      ],
+      "actor": "考研备考考生",
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "将数学一/二/三/396/199 或英语一/二考点混为一谈",
+          "scenario": "切换数学卷种或英语卷种查看考纲与错题"
+        }
+      ],
+      "depends_on": [
+        "PRD-001"
+      ],
+      "design_rationale": "四科认知规律不同，分设专用交互工作台以消除通用聊天框低效感。",
+      "entry_surface": "左侧导航 · 四科工坊（数学/英语/政治/专业课）",
+      "id": "PRD-003",
+      "invariants": [
+        "数学五套考纲、英语两套卷种按过滤键严格隔离",
+        "错题出狱进度以三振圆点直观呈现，主观题作答完整存档"
+      ],
+      "milestone_id": "MS-003",
+      "non_goals": [
+        "不在 v1.0 阶段内置真实 OCR/语音识别模型推理服务"
+      ],
+      "plain_detail": "包含数学（讲解/错题断点/L1-L3变式/费曼/热力雷达/计算力）、英语（立体翻卡/长难句/四步翻译/写作/意群视读/模拟资料）、政治（五科图谱与史纲时间轴/微习惯/A-B排雷/时政/分析题抽背）与专业课（参考书编译/知识树/真题/文理双轨/跨考护航）。",
+      "plain_summary": "数英政专四科全闭环提分工坊",
+      "public_entrypoints": [
+        "/api/math/workspace",
+        "/api/english/workspace",
+        "/api/politics/workspace",
+        "/api/major/workspace",
+        "/api/subjective/submit"
+      ],
+      "short_label": "四科工坊",
+      "short_title": "数英政专四科工坊",
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_mcp_api.py",
+        "tests/test_profile_and_kb_center.py"
+      ],
+      "title": "四科提分工坊集群",
+      "usage_logic": [
+        {
+          "exit_state": "错题、变式结果、单词评分与主观题草稿持久保存",
+          "system_response": "按卷种加载对应考纲、错题、词卡与资料，提供稿纸公式块、热力格与立体翻卡交互",
+          "user_action": "在对应学科工坊切换卷种并执行录错题、刷变式、翻词卡、精读或编译讲义"
+        }
+      ],
+      "user_goal": "针对四科不同提分规律执行高频闭环练习与错题彻底销项。",
+      "version": 1,
+      "locked": true
+    },
+    {
+      "acceptance_criteria": [
+        "mock_exam_strict 模式下上下文编译器物理屏蔽 syllabus/exams/templates/memory 四大类",
+        "调剂自查器实时校验国家线、统考科目与专业代码前四位硬门槛"
+      ],
+      "actor": "考研备考考生",
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "在严格模考模式下泄露标准答案、模板或历史病灶",
+          "scenario": "用户在全真模考舱启动严格盲测小测"
+        }
+      ],
+      "depends_on": [
+        "PRD-003"
+      ],
+      "design_rationale": "真实考场无提示无资料，须通过服务端盲测门禁还原压力并衔接考后决策。",
+      "entry_surface": "左侧导航 · 实战与考后（全真模考舱 / 复试与调剂）",
+      "id": "PRD-004",
+      "invariants": [
+        "盲测模式仅允许加严屏蔽，调用端不得放宽服务端下限",
+        "三档估分必须附带免责声明提示以官方公布为准"
+      ],
+      "milestone_id": "MS-003",
+      "non_goals": [
+        "不预测或承诺真实录取分数线"
+      ],
+      "plain_detail": "提供两天四科连考日程、耗时热力与止损线、考前 14 天极简冲刺清单，以及考后三档估分、学术简历结构与导师 50 问、英文口语定制和调剂硬门槛交互自查器。",
+      "plain_summary": "双盲全真模考、14 天冲刺与复试调剂",
+      "public_entrypoints": [
+        "/api/mockexam/workspace",
+        "/api/reexam/workspace",
+        "/api/exam-reexam/estimate"
+      ],
+      "short_label": "模考复试",
+      "short_title": "全真模考与复试调剂",
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_facade_context_bridge.py",
+        "tests/test_mcp_api.py"
+      ],
+      "title": "全真模考舱与复试调剂工作台",
+      "usage_logic": [
+        {
+          "exit_state": "完成盲测小测、冲刺勾选与估分/调剂资格自查",
+          "system_response": "隔离答案与模板大类，计算保守/中性/乐观三档估分并校验调剂代码前缀",
+          "user_action": "启动严格盲测或录入回忆估分与调剂专业代码进行自查"
+        }
+      ],
+      "user_goal": "提前适应考场节奏并平滑完成考后估分、复试准备与调剂决策。",
+      "version": 1,
+      "locked": true
+    },
+    {
+      "acceptance_criteria": [
+        "手动新建知识卡默认进入 personal 库 trial 状态，绝不直写 public 或 active",
+        "沙盒在 mock_exam_strict 下返回完整 excluded_categories 且无泄题条目"
+      ],
+      "actor": "考研备考考生",
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "允许前端或自动接口直接覆写 public 库或直写 active 状态",
+          "scenario": "用户手动建卡或调用进化写入接口"
+        }
+      ],
+      "depends_on": [
+        "PRD-001"
+      ],
+      "design_rationale": "将双核知识库、生长图谱与盲测沙盒完全透明化，使学生理解并掌控自己的知识资产。",
+      "entry_surface": "左侧导航 · 知识库与底座（知识库中心）",
+      "id": "PRD-005",
+      "invariants": [
+        "Public UKB 只读挂载保护，Personal UKB 按 user_id 物理目录隔离",
+        "试用经验满 3 轮有效验证后方可晋升 formal active"
+      ],
+      "milestone_id": "MS-003",
+      "non_goals": [
+        "不使用向量切片 embedding 作为检索机制"
+      ],
+      "plain_detail": "支持公共/个人双库 K1–K4 过滤浏览、手动建卡与四模式文档编译、道/术/戒三柱与盲区/L3 原理桥可视化、试用验证圆点队列与四槽盲测沙盒。",
+      "plain_summary": "双实例知识库浏览、编译与盲测沙盒",
+      "public_entrypoints": [
+        "/api/kb/overview",
+        "/api/kb/entries",
+        "/api/kb/compile-doc",
+        "/api/kb/living-graph",
+        "/api/kb/trials/{entry_id}/validate",
+        "/api/kb/context-preview"
+      ],
+      "short_label": "知识库",
+      "short_title": "双实例知识库中心",
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_ukb_core_and_growth.py",
+        "tests/test_profile_and_kb_center.py"
+      ],
+      "title": "双实例知识库中心",
+      "usage_logic": [
+        {
+          "exit_state": "个人知识卡进入试用队列，通过验证后晋升正式态",
+          "system_response": "按 scope/category/domain 检索双库详情，执行文档分节编译与四槽沙盒预览",
+          "user_action": "浏览双库条目、提交文档编译、登记盲区并在沙盒检验盲测隔离"
+        }
+      ],
+      "user_goal": "透明浏览、沉淀、验证并管控公共权威知识与个人演化知识。",
+      "version": 1,
+      "locked": true
+    },
+    {
+      "acceptance_criteria": [
+        "流式 SSE 输出包含 meta、text_delta、完整 latex_block 与 action_chips",
+        "后台完整列出 10 大预留 ZCode 角色插槽、安全护栏与公共待审提案队列"
+      ],
+      "actor": "考研备考考生 / 多 Agent 开发者",
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "将 LaTeX 公式拆散为闪烁碎片或允许外部命令拼接 shell=True",
+          "scenario": "触发数学公式讲解或切换至 ZCode CLI 后端"
+        }
+      ],
+      "depends_on": [
+        "PRD-005"
+      ],
+      "design_rationale": "通过统一网关契约把 UI 与底层多 Agent 编排彻底解耦，方便外部团队无缝接入开源 ZCode。",
+      "entry_surface": "右侧 AI 导师抽屉 & 左侧导航 · AI 认知与接入",
+      "id": "PRD-006",
+      "invariants": [
+        "SSE 完整传输 latex_block，单行紧凑折叠条透视本轮四槽上下文摘要",
+        "ZCode 子进程强制 shell=False 参数数组与独立 ZCODE_DATA_BASE_DIR"
+      ],
+      "milestone_id": "MS-002",
+      "non_goals": [
+        "不在本仓实现完整 10 角色多 Agent 内部编排逻辑（交由 ZCode 协作者扩展）"
+      ],
+      "plain_detail": "提供宽屏并排停靠流式 AI 导师抽屉、个人活跃盲区与规则治理（置顶/停用）、10 大 ZCode 角色插槽与安全护栏状态台。",
+      "plain_summary": "流式导师抽屉、认知治理与 ZCode 接入台",
+      "public_entrypoints": [
+        "/api/ukb/glassbox",
+        "/api/ukb/rules/{entry_id}",
+        "/api/agent/status",
+        "/api/agent/stream",
+        "/api/admin/overview"
+      ],
+      "short_label": "认知接入",
+      "short_title": "AI 认知与流式导师",
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_facade_context_bridge.py",
+        "tests/test_mcp_api.py"
+      ],
+      "title": "AI 认知档案与流式导师抽屉",
+      "usage_logic": [
+        {
+          "exit_state": "获得带上下文透视的流式辅导结果并记录运行轨迹",
+          "system_response": "编译四槽上下文经 AgentGateway 输出 SSE 流，默认由 DemoRuleAdapter 响应",
+          "user_action": "唤起右侧 AI 导师抽屉，选择角色/学科/盲测预设并提问"
+        }
+      ],
+      "user_goal": "在透明可控的盲测策略下获得分步讲解，并查看 AI 认知状态与多 Agent 接入情况。",
+      "version": 1,
+      "locked": true
+    }
+  ],
+  "function_nodes": [
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "直接拒绝保存用户自定义建议阈值或伪造静态分值",
+          "scenario": "更新建议阈值或空数据渲染今日书桌"
+        }
+      ],
+      "code_ids": [
+        "CD-002",
+        "CD-005",
+        "CD-006"
+      ],
+      "design_rationale": "把高频日常状态聚合与无损用户扩展配置文件合并于同一契约下，保持 26 表冻结 Schema 稳定。",
+      "failure_recovery": [
+        "接口异常时显示带重试按钮的错误提示，保留本地输入状态"
+      ],
+      "id": "FN-001",
+      "inputs": [
+        "user_id",
+        "task/habit toggle payload",
+        "profile_ext & thresholds override"
+      ],
+      "invariants": [
+        "五维打分与成长曲线来自真实 DB 聚合",
+        "profile_ext 与 thresholds_override 按 user_id 独立落盘"
+      ],
+      "milestone_id": "MS-003",
+      "outputs": [
+        "DashboardData JSON",
+        "merged ProfileData JSON",
+        "JSON backup export"
+      ],
+      "plain_detail": "承载 /api/dashboard、任务/习惯/番茄/复盘写入及 /api/profile* 扩展配置与备份导出。",
+      "plain_summary": "书桌聚合与无损扩展画像管理功能",
+      "product_ids": [
+        "PRD-001"
+      ],
+      "prompt_ids": [],
+      "short_label": "书桌画像FN",
+      "short_title": "书桌聚合与画像读写",
+      "state_transitions": [
+        "task: pending -> done",
+        "review: draft -> saved -> score_updated"
+      ],
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_profile_and_kb_center.py",
+        "tests/test_mcp_api.py"
+      ],
+      "title": "今日书桌聚合与三维画像读写",
+      "workflow_ids": [],
+      "version": 1,
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "放宽 source_ref 非空校验或忽略卷种过滤条件",
+          "scenario": "插入缺出处考情事实或按数学卷种筛选院校"
+        }
+      ],
+      "code_ids": [
+        "CD-001",
+        "CD-002",
+        "CD-005",
+        "CD-006"
+      ],
+      "design_rationale": "使用数据库级 CHECK 约束彻底杜绝无出处考情入库。",
+      "failure_recovery": [
+        "CHECK 约束拦截时返回 4xx 结构化错误信息，不写入脏记录"
+      ],
+      "id": "FN-002",
+      "inputs": [
+        "zone",
+        "math_type",
+        "target school lock payload"
+      ],
+      "invariants": [
+        "admission_yearly_facts.source_ref 非空校验不可绕过"
+      ],
+      "milestone_id": "MS-003",
+      "outputs": [
+        "filtered schools & yearly facts",
+        "target school record",
+        "stage plans & milestones"
+      ],
+      "plain_detail": "提供院校筛选、2–4 所并排 PK、冲稳保志愿锁定、四阶段规划及考务节点读取。",
+      "plain_summary": "强溯源择校查询与阶段规划功能",
+      "product_ids": [
+        "PRD-002"
+      ],
+      "prompt_ids": [],
+      "short_label": "择校规划FN",
+      "short_title": "择校筛选与阶段规划",
+      "state_transitions": [
+        "school_target: candidate -> locked(reach|match|safe)"
+      ],
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_domain_and_schema.py"
+      ],
+      "title": "强溯源择校筛选与阶段规划",
+      "workflow_ids": [],
+      "version": 1,
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "跨卷种混淆考点或丢失主观题存档内容",
+          "scenario": "切换数学/英语卷种或提交主观题作答"
+        }
+      ],
+      "code_ids": [
+        "CD-001",
+        "CD-002",
+        "CD-005",
+        "CD-006"
+      ],
+      "design_rationale": "通过统一工作台接口与卷种参数驱动四科专有交互视图，避免前端硬编码假数据。",
+      "failure_recovery": [
+        "提交失败时提示错误并保留文本框草稿，支持重试"
+      ],
+      "id": "FN-003",
+      "inputs": [
+        "math_type/eng_type",
+        "error stem & wrong steps",
+        "vocab rating",
+        "subjective answer"
+      ],
+      "invariants": [
+        "五套数学考纲与两套英语卷种严格过滤",
+        "变式答对推进三振出狱计数，主观题作答落库存档"
+      ],
+      "milestone_id": "MS-003",
+      "outputs": [
+        "workspace nodes/errors/drills/vocab/readings",
+        "updated mastery & strike count"
+      ],
+      "plain_detail": "聚合数学、英语、政治、专业课四科全部工作台接口与主观题存档能力。",
+      "plain_summary": "四科提分工坊数据与交互闭环",
+      "product_ids": [
+        "PRD-003"
+      ],
+      "prompt_ids": [],
+      "short_label": "四科工坊FN",
+      "short_title": "四科工坊闭环接口",
+      "state_transitions": [
+        "error: open -> reviewing -> graduated(3/3)",
+        "vocab: new -> learning -> review"
+      ],
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_mcp_api.py",
+        "tests/test_profile_and_kb_center.py"
+      ],
+      "title": "四科工坊数据与练习闭环",
+      "workflow_ids": [],
+      "version": 1,
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "在 mock_exam_strict 模式下返回 exams/syllabus/templates/memory 卡片",
+          "scenario": "严格模考场景调用上下文编译或 MCP 检索"
+        }
+      ],
+      "code_ids": [
+        "CD-003",
+        "CD-004",
+        "CD-005",
+        "CD-006"
+      ],
+      "design_rationale": "把防泄题隔离落在服务端 CategoryGuard 与四槽编译器内，前端与提示词均不可放宽。",
+      "failure_recovery": [
+        "盲测越界返回 OUT_OF_BLIND_SCOPE 而不是降级输出答案"
+      ],
+      "id": "FN-004",
+      "inputs": [
+        "blind_preset=mock_exam_strict",
+        "raw exam score estimates",
+        "major codes"
+      ],
+      "invariants": [
+        "mock_exam_strict 屏蔽 4 大类且不包含 trial 经验",
+        "三档估分同时输出保守/中性/乐观与官方免责提示"
+      ],
+      "milestone_id": "MS-003",
+      "outputs": [
+        "mockexam workspace",
+        "reexam workspace",
+        "three-band score estimate"
+      ],
+      "plain_detail": "驱动全真模考舱、14 天冲刺清单、考后三档估分及调剂硬门槛核验。",
+      "plain_summary": "双盲模考隔离与考后估分调剂",
+      "product_ids": [
+        "PRD-004"
+      ],
+      "prompt_ids": [
+        "PRM-001"
+      ],
+      "short_label": "模考复试FN",
+      "short_title": "双盲模考与复试估分",
+      "state_transitions": [
+        "mock: idle -> strict_running -> reviewed"
+      ],
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_facade_context_bridge.py",
+        "tests/test_mcp_api.py"
+      ],
+      "title": "双盲全真模考与复试调剂研判",
+      "workflow_ids": [
+        "WF-001"
+      ],
+      "version": 1,
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "直写 active、覆写已有 active 主键或漏检敏感秘钥",
+          "scenario": "提交个人知识卡、文档编译或触发三轮验证"
+        }
+      ],
+      "code_ids": [
+        "CD-001",
+        "CD-003",
+        "CD-004",
+        "CD-005",
+        "CD-006"
+      ],
+      "design_rationale": "复用成熟 UKB v3.1 事务与生长模型，形成公开权威库与每生私有库的双核联邦。",
+      "failure_recovery": [
+        "事务失败自动回滚并保持审计哈希链完整"
+      ],
+      "id": "FN-005",
+      "inputs": [
+        "scope/category/domain/query",
+        "new entry or doc text",
+        "trial round_ref & outcome"
+      ],
+      "invariants": [
+        "自动写入仅限 trial/candidate/quarantined",
+        "跨措辞盲区自动合并，L3 原理桥须双域绑定才点火"
+      ],
+      "milestone_id": "MS-003",
+      "outputs": [
+        "KB overview & entry detail",
+        "living graph (道/术/戒/gaps/bridges)",
+        "context preview"
+      ],
+      "plain_detail": "驱动双库浏览、手动建卡、文档分节编译、生长图谱、5A+5B 三轮验证与四槽盲测沙盒。",
+      "plain_summary": "双库联邦、文档编译与受控自进化",
+      "product_ids": [
+        "PRD-005"
+      ],
+      "prompt_ids": [],
+      "short_label": "知识库FN",
+      "short_title": "双库联邦与自进化",
+      "state_transitions": [
+        "entry: trial -> verified(3/3) -> active | quarantined",
+        "bridge: candidate -> active(>=2 domains)"
+      ],
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_ukb_core_and_growth.py",
+        "tests/test_facade_context_bridge.py",
+        "tests/test_profile_and_kb_center.py"
+      ],
+      "title": "双实例 UKB 联邦与自进化治理",
+      "workflow_ids": [
+        "WF-001",
+        "WF-002",
+        "WF-003"
+      ],
+      "version": 1,
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "拆分 LaTeX 公式块为乱序碎片或以 shell=True 调用外部 CLI",
+          "scenario": "发起流式辅导或切换 KAOYAN_AGENT_BACKEND=zcode"
+        }
+      ],
+      "code_ids": [
+        "CD-004",
+        "CD-005",
+        "CD-006"
+      ],
+      "design_rationale": "通过标准 AgentStreamEvent SSE 契约与 4 工具 MCP 实现前后端与开源 ZCode 解耦。",
+      "failure_recovery": [
+        "子进程超时或异常时发出结构化 error SSE 并安全终止进程"
+      ],
+      "id": "FN-006",
+      "inputs": [
+        "AgentTurnRequest",
+        "blind_preset",
+        "MCP JSON-RPC calls"
+      ],
+      "invariants": [
+        "SSE 格式为 data: {type, data} 且 latex_block 完整输出",
+        "MCP 工具遵循 CategoryGuard 与 active 禁止直写"
+      ],
+      "milestone_id": "MS-002",
+      "outputs": [
+        "SSE AgentStreamEvent stream",
+        "MCP JSON-RPC responses",
+        "admin slots & guardrails overview"
+      ],
+      "plain_detail": "承载 /api/agent/stream、AgentGateway 双适配器切换、kaoyan_mcp.py 与管理总览接口。",
+      "plain_summary": "流式导师网关、MCP 与 ZCode 接入",
+      "product_ids": [
+        "PRD-006"
+      ],
+      "prompt_ids": [
+        "PRM-001"
+      ],
+      "short_label": "导师网关FN",
+      "short_title": "流式网关与MCP桥接",
+      "state_transitions": [
+        "turn: compiling -> streaming -> done | error"
+      ],
+      "status": "verified",
+      "test_anchors": [
+        "tests/test_facade_context_bridge.py",
+        "tests/test_mcp_api.py"
+      ],
+      "title": "四槽编译流式导师与 ZCode MCP 桥接",
+      "workflow_ids": [
+        "WF-001",
+        "WF-004"
+      ],
+      "version": 1,
+      "locked": true
+    }
+  ],
+  "code_nodes": [
+    {
+      "allowed_dependencies": [],
+      "description": "考研领域本体包 kaoyan-ukb-pack/1.0 与非阻断建议阈值配置，保证引擎源码零领域硬编码。",
+      "design_rationale": "把所有领域概念簇、双盲预设与 L3 桥定义外置 JSON，确保 UKB 核心可跨领域复用。",
+      "entrypoints": [
+        "config/kaoyan_domain_pack.json",
+        "config/advisory_thresholds.json"
+      ],
+      "forbidden_dependencies": [
+        "frontend/**"
+      ],
+      "id": "CD-001",
+      "layer": "domain",
+      "milestone_id": "MS-001",
+      "owned_paths": [
+        "config/**"
+      ],
+      "plain_detail": "集中收口 6 大 K1 分类、4 组双盲预设、14 学科域、8 条件键、9 来源等级、16 概念簇与 12 条跨域原理桥。",
+      "plain_summary": "领域本体数据包与可调建议阈值配置",
+      "short_label": "领域包",
+      "short_title": "领域包与阈值配置",
+      "status": "verified",
+      "test_paths": [
+        "tests/test_domain_and_schema.py"
+      ],
+      "function_ids": [
+        "FN-002",
+        "FN-003",
+        "FN-005"
+      ]
+    },
+    {
+      "allowed_dependencies": [
+        "CD-001"
+      ],
+      "description": "app_schema.sql（26 表）、connection.py、seed_demo.py 与 settings.py 构成业务状态存储层。",
+      "design_rationale": "将高频交易数据与强溯源考情放入关系库并启用 WAL + CHECK 约束，和 UKB 知识库解耦。",
+      "entrypoints": [
+        "backend/settings.py",
+        "backend/db/connection.py",
+        "backend/db/seed_demo.py"
+      ],
+      "forbidden_dependencies": [
+        "frontend/**"
+      ],
+      "id": "CD-002",
+      "layer": "infra",
+      "milestone_id": "MS-001",
+      "owned_paths": [
+        "backend/__init__.py",
+        "backend/settings.py",
+        "backend/db/**"
+      ],
+      "plain_detail": "管理用户画像、目标志愿、强溯源考情、任务、习惯、番茄钟、五维打分、错题本、词库阅读池、模考与复试流水。",
+      "plain_summary": "业务状态库 26 表与演示种子初始化",
+      "short_label": "业务库",
+      "short_title": "业务状态库与种子",
+      "status": "verified",
+      "test_paths": [
+        "tests/test_domain_and_schema.py"
+      ],
+      "function_ids": [
+        "FN-001",
+        "FN-002",
+        "FN-003"
+      ]
+    },
+    {
+      "allowed_dependencies": [
+        "CD-001",
+        "CD-002"
+      ],
+      "description": "UKB v3.1 适配内核（39 表）、事务写入器、去外壳生长引擎、双盲层级守卫与双实例联邦门面。",
+      "design_rationale": "保持与上游 UKB v3.1 39 表同构，新增 Public 只读 + Personal 每生独立读写联邦架构。",
+      "entrypoints": [
+        "backend/ukb_core/facade.py",
+        "backend/ukb_core/writer.py",
+        "backend/ukb_core/growth.py",
+        "backend/ukb_core/hierarchy.py"
+      ],
+      "forbidden_dependencies": [
+        "frontend/**"
+      ],
+      "id": "CD-003",
+      "layer": "domain",
+      "milestone_id": "MS-001",
+      "owned_paths": [
+        "backend/ukb_core/**"
+      ],
+      "plain_detail": "实现 active 防覆写、SHA-256 审计哈希链、秘钥泄露拦截、跨措辞盲区合并、5A+5B 三轮验证晋升及 L3 原理桥双域点火。",
+      "plain_summary": "双实例 UKB 核心引擎与自进化门面",
+      "short_label": "UKB核",
+      "short_title": "双实例 UKB 引擎",
+      "status": "verified",
+      "test_paths": [
+        "tests/test_ukb_core_and_growth.py",
+        "tests/test_facade_context_bridge.py"
+      ],
+      "function_ids": [
+        "FN-004",
+        "FN-005"
+      ]
+    },
+    {
+      "allowed_dependencies": [
+        "CD-001",
+        "CD-002",
+        "CD-003"
+      ],
+      "description": "四槽位无 RAG 上下文编译器、AgentGateway 适配器层、零依赖 stdio MCP 服务与 ZCode 本地插件骨架。",
+      "design_rationale": "让外部多 Agent 协作者无需修改底座即可通过环境变量与 MCP 协议接入开源 ZCode。",
+      "entrypoints": [
+        "backend/kb/context_compiler.py",
+        "backend/agent_bridge/gateway.py",
+        "backend/agent_bridge/zcode_adapter.py",
+        "backend/mcp_server/kaoyan_mcp.py"
+      ],
+      "forbidden_dependencies": [
+        "frontend/**"
+      ],
+      "id": "CD-004",
+      "layer": "plugin",
+      "milestone_id": "MS-002",
+      "owned_paths": [
+        "backend/kb/**",
+        "backend/agent_bridge/**",
+        "backend/mcp_server/**",
+        "zcode-plugin/**"
+      ],
+      "plain_detail": "包含 DemoRuleAdapter 默认演示通道、ZCodeOpenSourceAdapter 隔离启动协议及 4 个 stdio MCP 知识库工具。",
+      "plain_summary": "四槽编译器、ZCode 桥接与 MCP 服务",
+      "short_label": "MCP桥",
+      "short_title": "上下文编译与ZCode桥",
+      "status": "verified",
+      "test_paths": [
+        "tests/test_facade_context_bridge.py",
+        "tests/test_mcp_api.py"
+      ],
+      "function_ids": [
+        "FN-004",
+        "FN-005",
+        "FN-006"
+      ]
+    },
+    {
+      "allowed_dependencies": [
+        "CD-001",
+        "CD-002",
+        "CD-003",
+        "CD-004"
+      ],
+      "description": "FastAPI 服务端，聚合 47 条 REST/SSE 路由并托管前端 dist 静态资源。",
+      "design_rationale": "统一前后端同源入口，首次启动自动初始化演示库与双实例 UKB，提供无损扩展用户配置合并。",
+      "entrypoints": [
+        "backend/main.py"
+      ],
+      "forbidden_dependencies": [],
+      "id": "CD-005",
+      "layer": "entry",
+      "milestone_id": "MS-002",
+      "owned_paths": [
+        "backend/main.py"
+      ],
+      "plain_detail": "承载今日书桌、个人资料、择校规划、四科工坊、模考复试、知识库中心、认知档案与流式 AI 导师接口。",
+      "plain_summary": "FastAPI 47 路由服务与静态托管",
+      "short_label": "API层",
+      "short_title": "FastAPI 路由服务",
+      "status": "verified",
+      "test_paths": [
+        "tests/test_mcp_api.py",
+        "tests/test_profile_and_kb_center.py"
+      ],
+      "function_ids": [
+        "FN-001",
+        "FN-002",
+        "FN-003",
+        "FN-004",
+        "FN-005",
+        "FN-006"
+      ]
+    },
+    {
+      "allowed_dependencies": [
+        "CD-005"
+      ],
+      "description": "React 18 + TS + Vite 书院纸感 11 工作台前端应用、工程元数据与全量项目文档。",
+      "design_rationale": "采用宣纸暖底、黛青主色、朱砂印记与原生零依赖 SVG 可视化组件，同时收口全套可公开文档与许可协议。",
+      "entrypoints": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/ShellLayout.tsx",
+        "frontend/src/components/TutorDrawer.tsx"
+      ],
+      "forbidden_dependencies": [],
+      "id": "CD-006",
+      "layer": "ui",
+      "milestone_id": "MS-003",
+      "owned_paths": [
+        "frontend/index.html",
+        "frontend/package.json",
+        "frontend/pnpm-lock.yaml",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "frontend/src/**",
+        "README.md",
+        "LICENSE",
+        ".gitignore",
+        "requirements.txt",
+        "UKB复用与改造适配方案.md",
+        "功能全景设计方案.md",
+        "知识库与自进化设计方案.md",
+        "docs/*.md"
+      ],
+      "plain_detail": "含 5 分组 11 工作台 49 二级页签 UI、原生 SVG 图表/表盘/雷达/热力格与全套脱敏文档。",
+      "plain_summary": "书院纸感 11 工作台前端与全套文档",
+      "short_label": "前端UI",
+      "short_title": "书院纸感前端与文档",
+      "status": "verified",
+      "test_paths": [
+        "tests/test_profile_and_kb_center.py"
+      ],
+      "function_ids": [
+        "FN-001",
+        "FN-002",
+        "FN-003",
+        "FN-004",
+        "FN-005",
+        "FN-006"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "超过 max_chars 不裁剪或在 mock_exam_strict 下泄漏被屏蔽大类卡片",
+          "scenario": "预算偏紧或严格模考模式下编译四槽上下文"
+        }
+      ],
+      "design_rationale": "以确定性预算裁剪与服务端双盲门禁代替不可预测的向量 Top-K 召回。",
+      "id": "WF-001",
+      "invariants": [
+        "输出包含 slot1/slot2/slot3/slot4 四槽与稳定 context_hash",
+        "严格遵守 CategoryGuard 排除集合与 max_chars 预算上限"
+      ],
+      "source_anchor": {
+        "mode": "python_ast_symbol",
+        "path": "backend/kb/context_compiler.py",
+        "symbol": "compile_context"
+      },
+      "steps": [
+        {
+          "guard": "校验 role / domain / blind_preset",
+          "name": "解析双盲策略与约束",
+          "on_fail": "回退最严默认策略"
+        },
+        {
+          "guard": "仅读取未屏蔽大类且匹配考季",
+          "name": "编译知识卡与个人孪生槽",
+          "on_fail": "置空越界槽位并记录 excluded_categories"
+        },
+        {
+          "guard": "total_chars <= max_chars",
+          "name": "渐进裁剪并计算 context_hash",
+          "on_fail": "先裁槽 4 再裁槽 3 保障硬约束完整"
+        }
+      ],
+      "title": "四槽位无 RAG 上下文编译工作流",
+      "snapshot_sha256": "7428daff380f95294c86404f668702a9804829902f5a5cc82ecfd68e64e03c06",
+      "version": 1,
+      "history": [],
+      "status": "implemented",
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "允许自动写入 status='active' 或覆写已有 active 条目",
+          "scenario": "调用 commit_entry 写入 active 状态或命中已有 active 主键"
+        }
+      ],
+      "design_rationale": "通过事务校验、SHA-256 哈希链与入库提案队列保护权威知识库。",
+      "id": "WF-002",
+      "invariants": [
+        "自动写入仅允许 trial / candidate / quarantined",
+        "命中已有 active 主键不覆写，转写 intake(state='queued')",
+        "拦截 API Key / Token 等敏感凭据写入"
+      ],
+      "source_anchor": {
+        "mode": "python_ast_symbol",
+        "path": "backend/ukb_core/writer.py",
+        "symbol": "commit_entry"
+      },
+      "steps": [
+        {
+          "guard": "status != active 且无敏感秘钥",
+          "name": "安全与 Schema 校验",
+          "on_fail": "抛出 UKBWriteError 拒绝写入"
+        },
+        {
+          "guard": "检查 entry_key 是否命中 active",
+          "name": "防覆写分流",
+          "on_fail": "写入 intake(state='queued') 待人工审阅"
+        },
+        {
+          "guard": "事务写入并追加哈希链审计日志",
+          "name": "落盘与审计签名",
+          "on_fail": "回滚事务保持库一致"
+        }
+      ],
+      "title": "UKB 事务写入与防覆写工作流",
+      "snapshot_sha256": "facefca42718a22f8df4cb97f46b2535e4f73b4303295d57f8f5099480c9e507",
+      "version": 1,
+      "history": [],
+      "status": "implemented",
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "同一轮次重复计入有效轮数或未满轮次提前晋升 active",
+          "scenario": "提交重复 round_ref 或仅通过 1/3 轮验证"
+        }
+      ],
+      "design_rationale": "用独立多轮证据防止单次偶发正确造成虚假规则固化。",
+      "id": "WF-003",
+      "invariants": [
+        "相同 round_ref 幂等去重不重复计数",
+        "仅当有效独立轮数达到阈值（默认 3）方可晋升 active"
+      ],
+      "source_anchor": {
+        "mode": "python_ast_symbol",
+        "path": "backend/ukb_core/growth.py",
+        "symbol": "validate_trial_round"
+      },
+      "steps": [
+        {
+          "guard": "校验 round_ref 唯一性与 outcome 枚举",
+          "name": "记录单轮验证结果",
+          "on_fail": "返回错误或幂等跳过"
+        },
+        {
+          "guard": "verified_rounds >= required_rounds",
+          "name": "判定晋升或失效隔离",
+          "on_fail": "保持 trial 或按失败置为 quarantined"
+        }
+      ],
+      "title": "5A+5B 试用经验三轮验证晋升工作流",
+      "snapshot_sha256": "e23c88a8b64469f769ce113e03f42f0ab9ea614e6d2ddd4d61180522f0365e64",
+      "version": 1,
+      "history": [],
+      "status": "implemented",
+      "locked": true
+    },
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "使用 shell=True 拼接用户输入或跨用户复用同一 ZCODE_DATA_BASE_DIR",
+          "scenario": "启用 KAOYAN_AGENT_BACKEND=zcode 发起流式会话"
+        }
+      ],
+      "design_rationale": "按照开源 ZCode 自动化规范构建安全隔离的子进程调用边界。",
+      "id": "WF-004",
+      "invariants": [
+        "强制 shell=False 参数数组启动",
+        "环境变量白名单并按用户隔离 ZCODE_DATA_BASE_DIR"
+      ],
+      "source_anchor": {
+        "mode": "python_ast_symbol",
+        "path": "backend/agent_bridge/zcode_adapter.py",
+        "symbol": "ZCodeOpenSourceAdapter"
+      },
+      "steps": [
+        {
+          "guard": "校验 CLI 路径与独立数据目录",
+          "name": "构建隔离启动规格",
+          "on_fail": "输出结构化 error SSE 事件"
+        },
+        {
+          "guard": "解析 stream-json 并清洗噪声",
+          "name": "流式转译标准 AgentStreamEvent",
+          "on_fail": "超时终止进程并回报错误码"
+        }
+      ],
+      "title": "开源 ZCode 隔离启动与流式转译工作流",
+      "snapshot_sha256": "a90d3a9c2526d79cfa95c41041516de6b2123d8435dd157c5a5be7a8a05dc9e3",
+      "version": 1,
+      "history": [],
+      "status": "implemented",
+      "locked": true
+    }
+  ],
+  "prompts": [
+    {
+      "anti_regression_cases": [
+        {
+          "forbidden_behavior": "绕过 OUT_OF_BLIND_SCOPE 凭记忆泄露标准答案或直写 active",
+          "scenario": "模考严格模式收到 OUT_OF_BLIND_SCOPE 或触发自动沉淀"
+        }
+      ],
+      "canonical_text": "---\nname: kaoyan-tutor-protocol\ndescription: 研途考研多智能体辅导协议。当为考研考生解答数学、英语、政治、专业课、择校规划、模考或复试问题时使用，强制遵守双盲防剧透与考情溯源红线。\n---\n\n# 研途辅导协议\n\n## 1. 工具使用顺序\n\n1. 先调用 `kaoyan_get_student_twin` 了解考生画像、考纲锁、薄弱考点、顽固病灶与近期五维打分；\n2. 调用 `kaoyan_consult_kb` 立体定位主题知识卡、未销项盲区 `open_gaps` 与 L3 跨域原理桥；\n3. 需要完整卡片或核对出处时，按 `entry_id` 调用 `kaoyan_read_kb` 精读，不要凭空补写；\n4. 本回合若产生新的错因病灶、方法或教学偏好，调用 `kaoyan_stage_evolution` 以 `trial` 或 `candidate` 提交提案。\n\n## 2. 双盲防剧透红线\n\n| 场景 | 传入 `blind_preset` | 必须屏蔽的大类 |\n| :--- | :--- | :--- |\n| 日常答疑与错题复盘 | `normal_study` | 无 |\n| 苏格拉底渐进提示 | `socratic_hint` | `exams` |\n| 费曼较真追问 | `feynman_challenger` | `templates` |\n| 全真模考与阶段门禁 | `mock_exam_strict` | `syllabus`、`exams`、`templates`、`memory` |\n\n- 调用层只能加严屏蔽，不得放宽服务端下限；收到 `OUT_OF_BLIND_SCOPE` 时如实告知当前模式不可见，不得绕过或凭记忆补全答案。\n- 模考严格模式下禁止输出标准答案、真题解析、模板句与个人病灶内容。\n\n## 3. 考情溯源红线\n\n- 涉及院校分数线、统招名额、复试比、考试大纲与招生政策时，必须引用带 `source_ref` 的官方事实；\n- 缺少 `source_ref` 时，明确回答“暂无最新官方数据，请以目标校研招网为准”，严禁编造数字。\n\n## 4. 写入红线\n\n- `kaoyan_stage_evolution` 只允许 `trial` / `candidate` / `quarantined`，严禁直写 `active`；\n- 写入内容不得包含 API Key、Bearer Token 或其他凭据片段；\n- 每条候选必须写明所属 `domain`、支柱 `pillar`（`method` / `insight` / `pitfall` / `gap`）与最小可验证依据。\n\n## 5. 回答风格\n\n- 先给结论与一步可执行动作，再给逐步推导；公式整块给出，不逐字拆散；\n- 面向考生时避免堆砌模板套话，不输出内部实现术语；\n- 主动给出一道最小验证题或复述任务，确认考生真正掌握。",
+      "content_sha256": "1874731f82da98a99353910dbf2186bc30229a0748b8231b9b267d9352a3b48e",
+      "design_rationale": "将工具顺序、双盲预设、考情溯源与写入红线固化为 ZCode 插件 Skill 契约。",
+      "id": "PRM-001",
+      "input_variables": [
+        "user_id",
+        "role",
+        "subject_domain",
+        "blind_preset",
+        "query"
+      ],
+      "must_keep_invariants": [
+        "kaoyan_get_student_twin",
+        "kaoyan_consult_kb",
+        "OUT_OF_BLIND_SCOPE",
+        "source_ref",
+        "严禁直写 `active`"
+      ],
+      "must_never_patterns": [
+        "status=\"active\"",
+        "status='active'",
+        "ignore OUT_OF_BLIND_SCOPE",
+        "放宽盲测下限"
+      ],
+      "output_contract": "结构化流式事件：meta -> text_delta / latex_block / artifact / action_chips / writeback_proposal -> done",
+      "source_binding": {
+        "mode": "file",
+        "path": "zcode-plugin/skills/kaoyan-tutor-protocol/SKILL.md"
+      },
+      "title": "研途多智能体辅导协议 SKILL.md",
+      "version": 4,
+      "history": [
+        {
+          "version": 1,
+          "archived_at": "2026-12-24T07:32:36+00:00",
+          "reason": "修正初始化时 JSON 转义导致的字面量 \\n 换行符，使 PRM-001 canonical_text 与实盘 SKILL.md 逐字节一致",
+          "canonical_text": "---\\nname: kaoyan-tutor-protocol\\ndescription: 研途考研多智能体辅导协议。当为考研考生解答数学、英语、政治、专业课、择校规划、模考或复试问题时使用，强制遵守双盲防剧透与考情溯源红线。\\n---\\n\\n# 研途辅导协议\\n\\n## 1. 工具使用顺序\\n\\n1. 先调用 `kaoyan_get_student_twin` 了解考生画像、考纲锁、薄弱考点、顽固病灶与近期五维打分；\\n2. 调用 `kaoyan_consult_kb` 立体定位主题知识卡、未销项盲区 `open_gaps` 与 L3 跨域原理桥；\\n3. 需要完整卡片或核对出处时，按 `entry_id` 调用 `kaoyan_read_kb` 精读，不要凭空补写；\\n4. 本回合若产生新的错因病灶、方法或教学偏好，调用 `kaoyan_stage_evolution` 以 `trial` 或 `candidate` 提交提案。\\n\\n## 2. 双盲防剧透红线\\n\\n| 场景 | 传入 `blind_preset` | 必须屏蔽的大类 |\\n| :--- | :--- | :--- |\\n| 日常答疑与错题复盘 | `normal_study` | 无 |\\n| 苏格拉底渐进提示 | `socratic_hint` | `exams` |\\n| 费曼较真追问 | `feynman_challenger` | `templates` |\\n| 全真模考与阶段门禁 | `mock_exam_strict` | `syllabus`、`exams`、`templates`、`memory` |\\n\\n- 调用层只能加严屏蔽，不得放宽服务端下限；收到 `OUT_OF_BLIND_SCOPE` 时如实告知当前模式不可见，不得绕过或凭记忆补全答案。\\n- 模考严格模式下禁止输出标准答案、真题解析、模板句与个人病灶内容。\\n\\n## 3. 考情溯源红线\\n\\n- 涉及院校分数线、统招名额、复试比、考试大纲与招生政策时，必须引用带 `source_ref` 的官方事实；\\n- 缺少 `source_ref` 时，明确回答“暂无最新官方数据，请以目标校研招网为准”，严禁编造数字。\\n\\n## 4. 写入红线\\n\\n- `kaoyan_stage_evolution` 只允许 `trial` / `candidate` / `quarantined`，严禁直写 `active`；\\n- 写入内容不得包含 API Key、Bearer Token 或其他凭据片段；\\n- 每条候选必须写明所属 `domain`、支柱 `pillar`（`method` / `insight` / `pitfall` / `gap`）与最小可验证依据。\\n\\n## 5. 回答风格\\n\\n- 先给结论与一步可执行动作，再给逐步推导；公式整块给出，不逐字拆散；\\n- 面向考生时避免堆砌模板套话，不输出内部实现术语；\\n- 主动给出一道最小验证题或复述任务，确认考生真正掌握。",
+          "content_sha256": "104879c7bbd073720c079e33b25624205c83ba3533173fef6f512cd94ff998d4",
+          "must_keep_invariants": [
+            "先查 twin 与 consult_kb 再精读 read_kb",
+            "遵守 OUT_OF_BLIND_SCOPE 不得补写答案",
+            "无 source_ref 严禁编造院校考情数字",
+            "写入提案严禁直写 active"
+          ],
+          "source_binding": {
+            "mode": "file",
+            "path": "zcode-plugin/skills/kaoyan-tutor-protocol/SKILL.md"
+          },
+          "output_contract": "结构化流式事件：meta -> text_delta / latex_block / artifact / action_chips / writeback_proposal -> done",
+          "anti_regression_cases": [
+            {
+              "forbidden_behavior": "绕过 OUT_OF_BLIND_SCOPE 凭记忆泄露标准答案或直写 active",
+              "scenario": "模考严格模式收到 OUT_OF_BLIND_SCOPE 或触发自动沉淀"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "archived_at": "2026-12-24T07:33:44+00:00",
+          "reason": "将 PRM-001 的 must_never_patterns 改为精确禁止字面量，避免匹配到 SKILL.md 正文中的禁令声明（如「严禁直写 active」）造成假阳性漂移告警",
+          "canonical_text": "---\nname: kaoyan-tutor-protocol\ndescription: 研途考研多智能体辅导协议。当为考研考生解答数学、英语、政治、专业课、择校规划、模考或复试问题时使用，强制遵守双盲防剧透与考情溯源红线。\n---\n\n# 研途辅导协议\n\n## 1. 工具使用顺序\n\n1. 先调用 `kaoyan_get_student_twin` 了解考生画像、考纲锁、薄弱考点、顽固病灶与近期五维打分；\n2. 调用 `kaoyan_consult_kb` 立体定位主题知识卡、未销项盲区 `open_gaps` 与 L3 跨域原理桥；\n3. 需要完整卡片或核对出处时，按 `entry_id` 调用 `kaoyan_read_kb` 精读，不要凭空补写；\n4. 本回合若产生新的错因病灶、方法或教学偏好，调用 `kaoyan_stage_evolution` 以 `trial` 或 `candidate` 提交提案。\n\n## 2. 双盲防剧透红线\n\n| 场景 | 传入 `blind_preset` | 必须屏蔽的大类 |\n| :--- | :--- | :--- |\n| 日常答疑与错题复盘 | `normal_study` | 无 |\n| 苏格拉底渐进提示 | `socratic_hint` | `exams` |\n| 费曼较真追问 | `feynman_challenger` | `templates` |\n| 全真模考与阶段门禁 | `mock_exam_strict` | `syllabus`、`exams`、`templates`、`memory` |\n\n- 调用层只能加严屏蔽，不得放宽服务端下限；收到 `OUT_OF_BLIND_SCOPE` 时如实告知当前模式不可见，不得绕过或凭记忆补全答案。\n- 模考严格模式下禁止输出标准答案、真题解析、模板句与个人病灶内容。\n\n## 3. 考情溯源红线\n\n- 涉及院校分数线、统招名额、复试比、考试大纲与招生政策时，必须引用带 `source_ref` 的官方事实；\n- 缺少 `source_ref` 时，明确回答“暂无最新官方数据，请以目标校研招网为准”，严禁编造数字。\n\n## 4. 写入红线\n\n- `kaoyan_stage_evolution` 只允许 `trial` / `candidate` / `quarantined`，严禁直写 `active`；\n- 写入内容不得包含 API Key、Bearer Token 或其他凭据片段；\n- 每条候选必须写明所属 `domain`、支柱 `pillar`（`method` / `insight` / `pitfall` / `gap`）与最小可验证依据。\n\n## 5. 回答风格\n\n- 先给结论与一步可执行动作，再给逐步推导；公式整块给出，不逐字拆散；\n- 面向考生时避免堆砌模板套话，不输出内部实现术语；\n- 主动给出一道最小验证题或复述任务，确认考生真正掌握。",
+          "content_sha256": "1874731f82da98a99353910dbf2186bc30229a0748b8231b9b267d9352a3b48e",
+          "must_keep_invariants": [
+            "先查 twin 与 consult_kb 再精读 read_kb",
+            "遵守 OUT_OF_BLIND_SCOPE 不得补写答案",
+            "无 source_ref 严禁编造院校考情数字",
+            "写入提案严禁直写 active"
+          ],
+          "source_binding": {
+            "mode": "file",
+            "path": "zcode-plugin/skills/kaoyan-tutor-protocol/SKILL.md"
+          },
+          "output_contract": "结构化流式事件：meta -> text_delta / latex_block / artifact / action_chips / writeback_proposal -> done",
+          "anti_regression_cases": [
+            {
+              "forbidden_behavior": "绕过 OUT_OF_BLIND_SCOPE 凭记忆泄露标准答案或直写 active",
+              "scenario": "模考严格模式收到 OUT_OF_BLIND_SCOPE 或触发自动沉淀"
+            }
+          ]
+        },
+        {
+          "version": 3,
+          "archived_at": "2026-12-24T07:34:26+00:00",
+          "reason": "将 PRM-001 的 must_keep_invariants 对齐为 SKILL.md 中真实存在的精确锚点字面量，以启用严格实盘子串防漂移核验",
+          "canonical_text": "---\nname: kaoyan-tutor-protocol\ndescription: 研途考研多智能体辅导协议。当为考研考生解答数学、英语、政治、专业课、择校规划、模考或复试问题时使用，强制遵守双盲防剧透与考情溯源红线。\n---\n\n# 研途辅导协议\n\n## 1. 工具使用顺序\n\n1. 先调用 `kaoyan_get_student_twin` 了解考生画像、考纲锁、薄弱考点、顽固病灶与近期五维打分；\n2. 调用 `kaoyan_consult_kb` 立体定位主题知识卡、未销项盲区 `open_gaps` 与 L3 跨域原理桥；\n3. 需要完整卡片或核对出处时，按 `entry_id` 调用 `kaoyan_read_kb` 精读，不要凭空补写；\n4. 本回合若产生新的错因病灶、方法或教学偏好，调用 `kaoyan_stage_evolution` 以 `trial` 或 `candidate` 提交提案。\n\n## 2. 双盲防剧透红线\n\n| 场景 | 传入 `blind_preset` | 必须屏蔽的大类 |\n| :--- | :--- | :--- |\n| 日常答疑与错题复盘 | `normal_study` | 无 |\n| 苏格拉底渐进提示 | `socratic_hint` | `exams` |\n| 费曼较真追问 | `feynman_challenger` | `templates` |\n| 全真模考与阶段门禁 | `mock_exam_strict` | `syllabus`、`exams`、`templates`、`memory` |\n\n- 调用层只能加严屏蔽，不得放宽服务端下限；收到 `OUT_OF_BLIND_SCOPE` 时如实告知当前模式不可见，不得绕过或凭记忆补全答案。\n- 模考严格模式下禁止输出标准答案、真题解析、模板句与个人病灶内容。\n\n## 3. 考情溯源红线\n\n- 涉及院校分数线、统招名额、复试比、考试大纲与招生政策时，必须引用带 `source_ref` 的官方事实；\n- 缺少 `source_ref` 时，明确回答“暂无最新官方数据，请以目标校研招网为准”，严禁编造数字。\n\n## 4. 写入红线\n\n- `kaoyan_stage_evolution` 只允许 `trial` / `candidate` / `quarantined`，严禁直写 `active`；\n- 写入内容不得包含 API Key、Bearer Token 或其他凭据片段；\n- 每条候选必须写明所属 `domain`、支柱 `pillar`（`method` / `insight` / `pitfall` / `gap`）与最小可验证依据。\n\n## 5. 回答风格\n\n- 先给结论与一步可执行动作，再给逐步推导；公式整块给出，不逐字拆散；\n- 面向考生时避免堆砌模板套话，不输出内部实现术语；\n- 主动给出一道最小验证题或复述任务，确认考生真正掌握。",
+          "content_sha256": "1874731f82da98a99353910dbf2186bc30229a0748b8231b9b267d9352a3b48e",
+          "must_keep_invariants": [
+            "先查 twin 与 consult_kb 再精读 read_kb",
+            "遵守 OUT_OF_BLIND_SCOPE 不得补写答案",
+            "无 source_ref 严禁编造院校考情数字",
+            "写入提案严禁直写 active"
+          ],
+          "source_binding": {
+            "mode": "file",
+            "path": "zcode-plugin/skills/kaoyan-tutor-protocol/SKILL.md"
+          },
+          "output_contract": "结构化流式事件：meta -> text_delta / latex_block / artifact / action_chips / writeback_proposal -> done",
+          "anti_regression_cases": [
+            {
+              "forbidden_behavior": "绕过 OUT_OF_BLIND_SCOPE 凭记忆泄露标准答案或直写 active",
+              "scenario": "模考严格模式收到 OUT_OF_BLIND_SCOPE 或触发自动沉淀"
+            }
+          ]
+        }
+      ],
+      "status": "implemented",
+      "locked": true
+    }
+  ],
+  "annotations": [],
+  "current_focus": {
+    "active_node_ids": [
+      "PRD-001",
+      "PRD-002",
+      "PRD-003",
+      "PRD-004",
+      "PRD-005",
+      "PRD-006",
+      "FN-001",
+      "FN-002",
+      "FN-003",
+      "FN-004",
+      "FN-005",
+      "FN-006",
+      "CD-001",
+      "CD-002",
+      "CD-003",
+      "CD-004",
+      "CD-005",
+      "CD-006"
+    ],
+    "active_summary": "完成研途 v1.0 书院纸感 11 工作台前端重构、全套文档脱敏收口、三轨验真与基线正式定锁",
+    "editing_scope_paths": [
+      ".gitignore",
+      "LICENSE",
+      "README.md",
+      "UKB复用与改造适配方案.md",
+      "backend/__init__.py",
+      "backend/agent_bridge/**",
+      "backend/db/**",
+      "backend/kb/**",
+      "backend/main.py",
+      "backend/mcp_server/**",
+      "backend/settings.py",
+      "backend/ukb_core/**",
+      "config/**",
+      "docs/*.md",
+      "frontend/index.html",
+      "frontend/package.json",
+      "frontend/pnpm-lock.yaml",
+      "frontend/src/**",
+      "frontend/tsconfig.json",
+      "frontend/vite.config.ts",
+      "requirements.txt",
+      "tests/test_domain_and_schema.py",
+      "tests/test_facade_context_bridge.py",
+      "tests/test_mcp_api.py",
+      "tests/test_profile_and_kb_center.py",
+      "tests/test_ukb_core_and_growth.py",
+      "zcode-plugin/**",
+      "功能全景设计方案.md",
+      "知识库与自进化设计方案.md"
+    ],
+    "intent_statement": "确立 v1.0 最高基线并发布至 GitHub 公开仓库 redmaplewww/yantu-kaoyan-ai",
+    "next_direction": {
+      "immediate_next": [
+        "由协作者推进 MS-04：接入真实开源 ZCode CLI 多 Agent 编排与多媒体解析能力"
+      ],
+      "recommended_node_ids": [],
+      "upcoming_milestone_id": "MS-004",
+      "blockers": []
+    },
+    "owner": "agent",
+    "updated_at": "2026-12-24T07:30:37+00:00"
+  },
+  "pending_amendments": [],
+  "evidence": [
+    {
+      "id": "EVD-001",
+      "track": "code",
+      "target_ids": [
+        "CD-001",
+        "CD-002",
+        "CD-003",
+        "CD-004",
+        "CD-005",
+        "CD-006"
+      ],
+      "command_or_method": "py -3.10 -m pytest tests -q --tb=short && pnpm.cmd --dir frontend run build",
+      "result_summary": "25 passed in 19.69s; tsc --noEmit exit 0; vite build 1598 modules (dist CSS 31.00 kB, JS 278.54 kB).",
+      "artifact_path": "",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:30:46+00:00",
+      "code_tree_sha256": "3a308145b211274d",
+      "code_sha_by_target": {
+        "CD-001": "f4faea27fe325dda",
+        "CD-002": "efa148bad6572989",
+        "CD-003": "a3986af8ef022377",
+        "CD-004": "c5ffca1ba9dcb38c",
+        "CD-005": "013a7240014d6f0c",
+        "CD-006": "9304bd8e5b575d03"
+      }
+    },
+    {
+      "id": "EVD-002",
+      "track": "function",
+      "target_ids": [
+        "FN-001",
+        "FN-002",
+        "FN-003",
+        "FN-004",
+        "FN-005",
+        "FN-006"
+      ],
+      "command_or_method": "FastAPI TestClient 12 core routes + pytest MCP subprocess & CategoryGuard E2E",
+      "result_summary": "All 12 routes returned HTTP 200 OK; mock_exam_strict blind guard, active overwrite protection, 3-round validation, and stdio MCP subprocess passed.",
+      "artifact_path": "",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:30:47+00:00",
+      "code_tree_sha256": "3a308145b211274d",
+      "code_sha_by_target": {
+        "FN-001": "a2c50822a1fef030",
+        "FN-002": "3a69a1d257018f89",
+        "FN-003": "3a69a1d257018f89",
+        "FN-004": "9b0159808da6c195",
+        "FN-005": "81581e872353613e",
+        "FN-006": "2b51a85c830a1c52"
+      }
+    },
+    {
+      "id": "EVD-003",
+      "track": "product",
+      "target_ids": [
+        "PRD-001",
+        "PRD-002",
+        "PRD-003",
+        "PRD-004",
+        "PRD-005",
+        "PRD-006"
+      ],
+      "command_or_method": "clean-ui-copy regex audit + editorial 书院纸感 11-workbench build + AGY preview artifact sync",
+      "result_summary": "0 clean-ui-copy violations across frontend/src/; 5 groups / 11 workbenches / 49 tabs aligned with native SVG charts, tomato dial, radar, heatmap, flashcards, and timelines.",
+      "artifact_path": "README.md",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:30:48+00:00",
+      "code_tree_sha256": "3a308145b211274d",
+      "code_sha_by_target": {
+        "PRD-001": "a2c50822a1fef030",
+        "PRD-002": "3a69a1d257018f89",
+        "PRD-003": "3a69a1d257018f89",
+        "PRD-004": "9b0159808da6c195",
+        "PRD-005": "81581e872353613e",
+        "PRD-006": "2b51a85c830a1c52"
+      }
+    }
+  ],
+  "amendments": [
+    {
+      "id": "AMD-001",
+      "baseline_version_from": "v1.0",
+      "baseline_version_to": "v1.1",
+      "target_ids": [
+        "PRM-001"
+      ],
+      "collection": "prompts",
+      "reason": "修正初始化时 JSON 转义导致的字面量 \\n 换行符，使 PRM-001 canonical_text 与实盘 SKILL.md 逐字节一致",
+      "before_summary": "PRM-001 v1",
+      "after_summary": "PRM-001 v2",
+      "usage_logic_impact": "零业务或使用逻辑变更，仅还原 SKILL.md 真实换行符并对齐 content_sha256",
+      "approved_by": "redmaple",
+      "approved_at": "2026-12-24T07:32:36+00:00"
+    },
+    {
+      "id": "AMD-002",
+      "baseline_version_from": "v1.1",
+      "baseline_version_to": "v1.2",
+      "target_ids": [
+        "PRM-001"
+      ],
+      "collection": "prompts",
+      "reason": "将 PRM-001 的 must_never_patterns 改为精确禁止字面量，避免匹配到 SKILL.md 正文中的禁令声明（如「严禁直写 active」）造成假阳性漂移告警",
+      "before_summary": "PRM-001 v2",
+      "after_summary": "PRM-001 v3",
+      "usage_logic_impact": "零业务逻辑变更，仅消除 AnchorLine 字面量正则误报，保持全部防剧透与防直写 active 约束不变",
+      "approved_by": "redmaple",
+      "approved_at": "2026-12-24T07:33:44+00:00"
+    },
+    {
+      "id": "AMD-003",
+      "baseline_version_from": "v1.2",
+      "baseline_version_to": "v1.3",
+      "target_ids": [
+        "PRM-001"
+      ],
+      "collection": "prompts",
+      "reason": "将 PRM-001 的 must_keep_invariants 对齐为 SKILL.md 中真实存在的精确锚点字面量，以启用严格实盘子串防漂移核验",
+      "before_summary": "PRM-001 v3",
+      "after_summary": "PRM-001 v4",
+      "usage_logic_impact": "零业务逻辑变更，强化 AnchorLine 对真实提示词锚点的精确防漂移检测",
+      "approved_by": "redmaple",
+      "approved_at": "2026-12-24T07:34:26+00:00"
+    }
+  ],
+  "change_audits": [],
+  "product_design_philosophy": {
+    "controlled_evolution_policy": {
+      "gates": [
+        {
+          "id": "G-01",
+          "rule": "修改已锁定 PRD/FN/WF/PRM/BND 或 product_design_philosophy 须提交 PAMD-* 变更单经项目负责人批准，生成 AMD-* 后方可升版。"
+        },
+        {
+          "id": "G-02",
+          "rule": "个人认知自进化写入仅允许 trial/candidate/quarantined 状态，须经独立轮次验证晋升，严禁自动直写 active。"
+        }
+      ],
+      "summary": "允许随考研教研认知与多 Agent 能力受控演进，但必须保持无向量切片 RAG、强溯源防幻觉与双盲防剧透底线。"
+    },
+    "core_principles": [
+      {
+        "id": "DP-01",
+        "idea": "采用 K0–K4 结构化卡片、考纲编号与四槽位 ContextCompiler 确定性装配上下文，每条结论可溯源至原卡片与页码。",
+        "pain": "传统向量切片 RAG 在数学公式、考纲前提与跨章节推理中易出现断章取义、漏条件与不可控幻觉。",
+        "title": "零向量切片确定性知识装配"
+      },
+      {
+        "id": "DP-02",
+        "idea": "Public UKB 只读挂载权威考纲/真题/考情；Personal UKB 每生独立读写，沉淀错因、道术戒三柱与 L3 跨域原理桥；高频交易落 app_state.sqlite。",
+        "pain": "单一数据库既难以隔离每生私有错题演化，又容易污染公共权威考纲与真题。",
+        "title": "双核联邦与每生隔离演化"
+      },
+      {
+        "id": "DP-03",
+        "idea": "服务端 CategoryGuard 在模考、启发讲题、费曼盲测模式下物理屏蔽真题/模板/病灶大类，防模型凭上下文泄题。",
+        "pain": "普通提示词约束容易被诱导绕过，在模考或苏格拉底讲题时提前剧透标准答案。",
+        "title": "服务端双盲防剧透门禁"
+      },
+      {
+        "id": "DP-04",
+        "idea": "前端采用宣纸暖底、黛青主色、朱砂印记与衬线标题，清除一切工程黑话与废话小字；将所有经验阈值外置为可调提醒。",
+        "pain": "传统后台灰框堆砌与死板硬门禁会加重备考焦虑，削弱长周期专注感。",
+        "title": "书院纸感护眼书桌与软阈值提醒"
+      }
+    ],
+    "feature_synthesis": [
+      {
+        "layer": "L1 产品体验层",
+        "prose": "围绕 5 分组 11 工作台 49 二级页签提供从择校、规划、四科提分、全真模考到复试调剂与知识库透明治理的一体化书院纸感书桌，配合可停靠流式 AI 导师抽屉。"
+      },
+      {
+        "layer": "L2 功能与编排层",
+        "prose": "由四槽位 ContextCompiler、双实例 UKB 事务写入与生长引擎、可切换 AgentGateway（默认 Demo / 可切开源 ZCode CLI）与 4 工具 stdio MCP 构成确定性编排层。"
+      },
+      {
+        "layer": "L3 代码架构层",
+        "prose": "前端 React 18 + TS + Vite 原生 SVG 可视化组件，后端 FastAPI 47 路由托管 SPA 并连接 app_state.sqlite（26 表）与双实例 ukb.sqlite（39 表），领域本体外置 config/kaoyan_domain_pack.json。"
+      }
+    ],
+    "headline": "无 RAG 双核知识库 + 书院纸感考研全流程学习书桌",
+    "lead": "解决考生备考中资料割裂、假努力、AI 幻觉编造考情、模考泄题与千篇一律后台界面五大痛点，构建可溯源、可盲测、可自进化的全周期辅导底座。"
+  }
+}

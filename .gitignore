@@ -1,0 +1,40 @@
+# 运行数据与数据库（每生独立私有空间）
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# 密钥与本地环境
+.env
+.env.*
+*.key
+*.kdbx
+
+# 临时外包运行日志与沙盒
+docs/zcode-tasks/**/zcode-report*.json
+.anchorline/session_tracks.json
+.anchorline/WORKBENCH.html
+scratch/
+playground/
+tmp/
+scripts/tmp/
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+*.log

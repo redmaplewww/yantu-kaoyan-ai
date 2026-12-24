@@ -1,0 +1,83 @@
+%% anchorline-source-sha256: 50b95930b4282f58497819a316cb08d008a3240cd08c31b3c4f2866baa5b3424
+%% anchorline-mmd-sha256: 5593cbdcb1cf81e259afc882a67bbef361af7b0322c10e2fa0e9fd4647ef65cc
+flowchart TB
+  subgraph L1_PRD["L1 产品使用逻辑 · PRD-*"]
+    PRD_001["PRD-001 · 今日书桌与个人资料工作台"]
+    PRD_002["PRD-002 · 择校与规划工作台"]
+    PRD_003["PRD-003 · 四科提分工坊集群"]
+    PRD_004["PRD-004 · 全真模考舱与复试调剂工作台"]
+    PRD_005["PRD-005 · 双实例知识库中心"]
+    PRD_006["PRD-006 · AI 认知档案与流式导师抽屉"]
+  end
+  subgraph L2_FN["L2 功能契约 · 工作流 · 系统提示词 · FN-* / WF-* / PRM-*"]
+    FN_001["FN-001 · 今日书桌聚合与三维画像读写"]
+    FN_002["FN-002 · 强溯源择校筛选与阶段规划"]
+    FN_003["FN-003 · 四科工坊数据与练习闭环"]
+    FN_004["FN-004 · 双盲全真模考与复试调剂研判"]
+    FN_005["FN-005 · 双实例 UKB 联邦与自进化治理"]
+    FN_006["FN-006 · 四槽编译流式导师与 ZCode MCP 桥接"]
+    WF_001["WF-001 · 四槽位无 RAG 上下文编译工作流"]
+    WF_002["WF-002 · UKB 事务写入与防覆写工作流"]
+    WF_003["WF-003 · 5A+5B 试用经验三轮验证晋升工作流"]
+    WF_004["WF-004 · 开源 ZCode 隔离启动与流式转译工作流"]
+    PRM_001["PRM-001 · 研途多智能体辅导协议 SKILL.md"]
+  end
+  subgraph L3_CD["L3 代码模块边界 · CD-*"]
+    CD_001["CD-001 ·"]
+    CD_002["CD-002 ·"]
+    CD_003["CD-003 ·"]
+    CD_004["CD-004 ·"]
+    CD_005["CD-005 ·"]
+    CD_006["CD-006 ·"]
+  end
+  subgraph BND["禁区红线与非目标边界 · BND-*"]
+    BND_001["BND-001 · 禁止向量切片 Embedding RAG"]
+    BND_002["BND-002 · 禁止直写 active 与无溯源考情入库"]
+    BND_003["BND-003 · 禁止考生界面 AI 味废话与工程黑话"]
+    BND_004["BND-004 · 禁止经验阈值硬阻断"]
+  end
+  PRD_001 --> FN_001
+  FN_001 --> CD_002
+  FN_001 --> CD_005
+  FN_001 --> CD_006
+  PRD_002 --> FN_002
+  FN_002 --> CD_001
+  FN_002 --> CD_002
+  FN_002 --> CD_005
+  FN_002 --> CD_006
+  PRD_003 --> FN_003
+  FN_003 --> CD_001
+  FN_003 --> CD_002
+  FN_003 --> CD_005
+  FN_003 --> CD_006
+  PRD_004 --> FN_004
+  FN_004 -.-> WF_001
+  FN_004 -.-> PRM_001
+  FN_004 --> CD_003
+  FN_004 --> CD_004
+  FN_004 --> CD_005
+  FN_004 --> CD_006
+  PRD_005 --> FN_005
+  FN_005 -.-> WF_001
+  FN_005 -.-> WF_002
+  FN_005 -.-> WF_003
+  FN_005 --> CD_001
+  FN_005 --> CD_003
+  FN_005 --> CD_004
+  FN_005 --> CD_005
+  FN_005 --> CD_006
+  PRD_006 --> FN_006
+  FN_006 -.-> WF_001
+  FN_006 -.-> WF_004
+  FN_006 -.-> PRM_001
+  FN_006 --> CD_004
+  FN_006 --> CD_005
+  FN_006 --> CD_006
+  classDef st_verified fill:#DCFCE7,stroke:#15803D,color:#18181B
+  classDef st_active fill:#FEF3C7,stroke:#B45309,color:#18181B
+  classDef st_drift fill:#FEE2E2,stroke:#B91C1C,color:#18181B
+  classDef st_planned fill:#F4F4F5,stroke:#52525B,color:#18181B
+  classDef st_delta fill:#FFEDD5,stroke:#C2410C,color:#18181B,stroke-width:2px
+  class CD_001,CD_002,CD_003,CD_004,CD_005,CD_006,FN_001,FN_002,FN_003,FN_004,FN_005,FN_006,PRD_001,PRD_002,PRD_003,PRD_004,PRD_005,PRD_006 st_verified
+  class PRM_001,WF_001,WF_002,WF_003,WF_004 st_active
+  class BND_001,BND_002,BND_003,BND_004 st_planned

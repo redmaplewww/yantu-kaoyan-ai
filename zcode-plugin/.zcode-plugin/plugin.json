@@ -1,0 +1,6 @@
+{
+  "name": "kaoyan-tutor",
+  "version": "0.1.0",
+  "description": "研途考研辅导协议：通过 kaoyan_* MCP 工具按双盲门禁读取双核知识库并提交候选沉淀",
+  "skills": "skills"
+}

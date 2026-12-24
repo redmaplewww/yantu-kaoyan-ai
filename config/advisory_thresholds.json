@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "description": "考研辅导建议阈值（仅作提示与排序参考，不构成硬锁）",
+  "daily_score_weights": {
+    "execution": 25,
+    "focus": 20,
+    "net_gain": 25,
+    "habits": 15,
+    "reflection": 15
+  },
+  "stage_gate_hint_score": 65,
+  "math_stoploss_minutes": {
+    "choice_fill": 5,
+    "calculation": 15
+  },
+  "english_reading_pace_minutes": 20,
+  "ukb_evolution": {
+    "trial_validation_rounds": 3,
+    "auto_gap_hit_threshold": 2,
+    "conquered_pass_streak": 3
+  },
+  "fake_effort_hints": {
+    "consecutive_zero_practice_days": 3,
+    "low_completion_replan_days": 3
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "pack_id": "kaoyan-ukb-pack/1.0",
+  "version": "1.0",
+  "title": "研途 · 考研辅导领域数据包",
+  "categories": [
+    {
+      "category_id": "rules",
+      "label": "考纲铁律与策略",
+      "types": ["rule", "checklist"],
+      "path_prefixes": ["rules/"],
+      "blind_default": "always_visible",
+      "description": "考纲边界约束、防幻觉溯源红线、考场止损规则与个体教学策略"
+    },
+    {
+      "category_id": "memory",
+      "label": "病灶教训与助记",
+      "types": ["lesson", "failure_pattern", "correction"],
+      "path_prefixes": ["memory/"],
+      "blind_default": "blocked_in_mock_exam",
+      "description": "顽固错因病灶、多选排雷教训、阅读干扰项归因与费曼直觉类比"
+    },
+    {
+      "category_id": "syllabus",
+      "label": "考纲知识与理论卡",
+      "types": ["definition", "procedure"],
+      "path_prefixes": ["syllabus/"],
+      "blind_default": "blocked_in_mock_exam",
+      "description": "五套数学考纲概念卡、语法骨架、政治五科条文时政与专业课知识卡"
+    },
+    {
+      "category_id": "exams",
+      "label": "真题案例与母题解",
+      "types": ["case", "faq"],
+      "path_prefixes": ["exams/"],
+      "blind_default": "blocked_in_hint_and_mock",
+      "description": "历年真题完整拆解、母题通法与巧法标本、五档范文与复试压力面试案例"
+    },
+    {
+      "category_id": "templates",
+      "label": "变式骨架与模板",
+      "types": ["template"],
+      "path_prefixes": ["templates/"],
+      "blind_default": "blocked_in_feynman_and_mock",
+      "description": "数学变式出题骨架、英语去撞车功能段与政治采分框架"
+    },
+    {
+      "category_id": "references",
+      "label": "底本索引与考情源",
+      "types": ["reference", "document"],
+      "path_prefixes": ["references/"],
+      "blind_default": "always_traceable",
+      "description": "参考书目录页码、外刊待读索引与研招网目标校官方考情底本"
+    }
+  ],
+  "blind_presets": {
+    "normal_study": {
+      "label": "日常答疑",
+      "exclude_categories": [],
+      "include_trial": true,
+      "description": "日常答疑、知识浏览与错题复盘"
+    },
+    "socratic_hint": {
+      "label": "苏格拉底渐进提示",
+      "exclude_categories": ["exams"],
+      "include_trial": true,
+      "description": "屏蔽标准答案，防剧透"
+    },
+    "feynman_challenger": {
+      "label": "费曼较真追问",
+      "exclude_categories": ["templates"],
+      "include_trial": true,
+      "description": "屏蔽套路模板，检验真理解"
+    },
+    "mock_exam_strict": {
+      "label": "全真模考强隔离",
+      "exclude_categories": ["syllabus", "exams", "templates", "memory"],
+      "include_trial": false,
+      "description": "全真模考与阶段考核强隔离"
+    }
+  },
+  "registry": {
+    "domains": [
+      "math1", "math2", "math3", "math396", "math199",
+      "eng1", "eng2",
+      "politics",
+      "major_408", "major_312", "major_333", "major_custom",
+      "macro_policy", "reexam_adjust"
+    ],
+    "stages": ["choose", "foundation", "intensive", "real_exam", "sprint", "reexam", "adjust"],
+    "condition_keys": [
+      {
+        "key_id": "exam_cycle",
+        "label": "考季年份",
+        "value_type": "integer",
+        "unit": null,
+        "enum_json": null
+      },
+      {
+        "key_id": "math_type",
+        "label": "数学卷种",
+        "value_type": "enum",
+        "unit": null,
+        "enum_json": ["math1", "math2", "math3", "math396", "math199", "none"]
+      },
+      {
+        "key_id": "eng_type",
+        "label": "英语卷种",
+        "value_type": "enum",
+        "unit": null,
+        "enum_json": ["eng1", "eng2"]
+      },
+      {
+        "key_id": "source_tier",
+        "label": "考情可信等级",
+        "value_type": "enum",
+        "unit": null,
+        "enum_json": ["L1_official", "L2_public_stats", "L3_candidate_exp"]
+      },
+      {
+        "key_id": "school_code",
+        "label": "院校代码",
+        "value_type": "text",
+        "unit": null,
+        "enum_json": null
+      },
+      {
+        "key_id": "major_code",
+        "label": "专业代码",
+        "value_type": "text",
+        "unit": null,
+        "enum_json": null
+      },
+      {
+        "key_id": "difficulty",
+        "label": "难度星级",
+        "value_type": "integer",
+        "unit": "1..5",
+        "enum_json": null
+      },
+      {
+        "key_id": "exam_weight_tier",
+        "label": "真题考频档",
+        "value_type": "enum",
+        "unit": null,
+        "enum_json": ["core_3star", "common_2star", "minor_1star"]
+      }
+    ],
+    "source_types": [
+      {"source_type_id": "official_syllabus", "label": "官方考试大纲", "default_grade": 9},
+      {"source_type_id": "official_admission_notice", "label": "官方招生公告", "default_grade": 9},
+      {"source_type_id": "past_exam_paper", "label": "历年真题原卷", "default_grade": 8},
+      {"source_type_id": "designated_textbook", "label": "指定参考教材", "default_grade": 8},
+      {"source_type_id": "verified_mock_run", "label": "实测模考记录", "default_grade": 7},
+      {"source_type_id": "error_diagnosis", "label": "错题断面诊断", "default_grade": 6},
+      {"source_type_id": "feynman_transcript", "label": "费曼口述记录", "default_grade": 6},
+      {"source_type_id": "knowledge_entry", "label": "知识库条目", "default_grade": 5},
+      {"source_type_id": "candidate_experience", "label": "考生经验贴", "default_grade": 3}
+    ]
+  },
+  "growth_lexicon": {
+    "note": "去外壳双语概念归一化词典：词表只负责把跨题面/跨措辞的同类本质问题映射到规范概念簇",
+    "shell_words": {
+      "en": [
+        "exam", "test", "mock", "question", "problem", "exercise", "example",
+        "chapter", "section", "topic", "card", "entry", "gap", "task",
+        "solution", "answer", "analysis", "method", "procedure", "lesson",
+        "result", "issue", "study", "review", "practice", "paper", "math",
+        "english", "politics", "major", "year", "paper_i", "paper_ii",
+        "choose", "choice", "fill", "blank", "proof", "compute", "calculate"
+      ],
+      "zh": [
+        "考研", "数学", "高数", "线代", "概率", "英语", "政治", "专业课",
+        "题目", "题干", "错题", "真题", "模拟", "试卷", "习题", "例题",
+        "章节", "知识点", "公式", "函数", "解析", "求解", "计算", "证明",
+        "选择", "填空", "解答", "阅读", "作文", "翻译", "复习", "学习",
+        "练习", "方法", "问题", "结果", "答案", "分析", "流程", "卡片"
+      ],
+      "en_stopwords": [
+        "the", "and", "for", "with", "that", "this", "from", "into", "when",
+        "then", "than", "but", "not", "are", "was", "were", "has", "have",
+        "had", "will", "would", "could", "should", "can", "may", "might",
+        "some", "any", "all", "each", "both", "same", "more", "most", "very",
+        "how", "what", "why", "which", "who", "where", "there", "here",
+        "about", "after", "before", "over", "under", "again", "also", "just",
+        "make", "made", "need", "needs", "use", "used", "using", "get", "got"
+      ],
+      "zh_stop_grams": [
+        "如何", "怎么", "什么", "哪些", "是否", "出现", "导致", "问题", "进行",
+        "使用", "可以", "应该", "需要", "我们", "你们", "他们", "这个", "那个",
+        "一个", "未解", "缺口", "流程", "处理", "方法", "为什么", "怎样"
+      ],
+      "zh_stop_chars": "的了和与及之其而对于在把被将与从向由为以于吗呢吧啊"
+    },
+    "mechanism_families": {
+      "@math_domain_bound": [
+        "定义域", "值域", "闭区间", "开区间", "分母为零", "分母为0", "无意义",
+        "边界", "前提条件", "连续性", "可导性", "domain", "denominator",
+        "undefined", "closed_interval", "boundary_condition"
+      ],
+      "@math_aux_construct": [
+        "辅助函数", "构造", "中值定理", "罗尔", "拉格朗日", "柯西", "双中值",
+        "辅助多项式", "auxiliary_function", "mean_value_theorem", "rolle",
+        "lagrange", "cauchy"
+      ],
+      "@math_limit_equiv": [
+        "等价无穷小", "洛必达", "泰勒展开", "泰勒公式", "未定式", "极限类型",
+        "等价替换", "lhopital", "l_hospital", "taylor", "equivalent_infinitesimal",
+        "indeterminate"
+      ],
+      "@math_case_split": [
+        "分类讨论", "漏解", "含参", "参数讨论", "绝对值", "分情况", "区间讨论",
+        "case_split", "parameter_discussion", "missing_root", "absolute_value"
+      ],
+      "@math_calc_precision": [
+        "符号", "移项", "求导错", "积分限", "粗心", "计算失误", "抄错", "系数",
+        "正负号", "sign_error", "arithmetic_slip", "integration_limit", "coefficient"
+      ],
+      "@math_coord_bound": [
+        "极坐标", "定限", "积分次序", "交换积分次序", "积分区域", "雅可比",
+        "区域边界", "polar", "integration_order", "jacobian", "region_bound"
+      ],
+      "@eng_polysemy_trap": [
+        "熟词僻义", "一词多义", "僻义", "语境义", "引申义", "熟词生意",
+        "polysemy", "context_meaning", "secondary_meaning"
+      ],
+      "@eng_syntax_nesting": [
+        "长难句", "倒装", "从句嵌套", "定语从句", "状语从句", "省略", "指代",
+        "非谓语", "syntax", "clause_nesting", "inversion", "reference_chain"
+      ],
+      "@eng_distractor_swap": [
+        "偷换概念", "过度推断", "无中生有", "因果倒置", "张冠李戴", "绝对化",
+        "干扰项", "定位错", "偷换主体", "distractor", "over_inference", "absolute_word"
+      ],
+      "@eng_template_cliche": [
+        "套话", "模板撞车", "中式表达", "雷同模板", "万能句", "模板句",
+        "cliche", "template_collision", "chinglish", "boilerplate"
+      ],
+      "@pol_hat_confusion": [
+        "根本", "首要", "本质", "核心", "关键", "前提", "基础", "落脚点",
+        "出发点", "帽子题", "帽子", "keyword_hat", "fundamental_position"
+      ],
+      "@pol_valid_irrelevant": [
+        "答非所问", "无关项", "说法正确但无关", "扩大范围", "主体不符",
+        "表述正确但无关", "表述正确", "无关", "irrelevant_option", "scope_inflation"
+      ],
+      "@pol_timeline_shift": [
+        "时间错位", "会议混淆", "史纲节点", "年代", "时间线", "阶段错位",
+        "timeline_shift", "chronology", "conference_confusion"
+      ],
+      "@major_rubric_miss": [
+        "采分点遗漏", "名词解释不全", "论证单薄", "采分点", "答题要点",
+        "展开不足", "要点不全", "rubric_miss", "missing_key_point"
+      ],
+      "@exam_pacing_stoploss": [
+        "超时", "卡题", "死磕", "做不完", "时间分配", "止损", "涂卡", "慌乱",
+        "pacing", "stoploss", "overtime", "time_allocation"
+      ],
+      "@habit_fake_effort": [
+        "假努力", "只看不练", "反复刷简单题", "感动自己", "抄书", "被动刷题",
+        "fake_effort", "passive_review", "comfort_zone"
+      ]
+    },
+    "controlled_mechanism_anchors": {
+      "math:taylor_local_linearization": {
+        "substrate": "mathematical",
+        "title": "局部线性化近似",
+        "abstract_principle": "在展开点邻域内用一阶导数（线性项）替代复杂函数，把非线性问题转化为线性近似，代价是忽略高阶余项。",
+        "role_slots": {
+          "target_function": "待近似的非线性函数或器件特性",
+          "expansion_point": "线性化展开的参考工作点",
+          "perturbation": "远离工作点的小扰动或高阶余项",
+          "error_bound": "近似成立的邻域范围与误差估计"
+        },
+        "invariant_or_recipe": "先确认工作点与可导性，再取一阶展开，并用余项或邻域范围校验近似是否可靠。",
+        "disqualifier": "若函数在该点不可导、跨越突变/分段点或扰动远离展开点，一阶近似失效，不得套用。",
+        "triggers": ["泰勒展开", "局部线性化", "小信号模型", "一阶近似", "线性化", "taylor", "small_signal", "local_linearization"]
+      },
+      "cog:boundary_condition_audit": {
+        "substrate": "cognitive",
+        "title": "前提与边界条件核查",
+        "abstract_principle": "任何定理、选项或结论都挂在其适用前提与边界约束上；先逐项核对前提是否满足，再判断结论是否成立。",
+        "role_slots": {
+          "claim": "待判断的定理、选项或结论",
+          "precondition": "成立所需的前提条件与限定词",
+          "boundary": "定义域、主体范围或取值边界",
+          "counterexample": "越界时的反例或失效场景"
+        },
+        "invariant_or_recipe": "把题干限定词、定理前提与选项绝对化表述逐条列出，任一项不满足即标记风险或排除。",
+        "disqualifier": "若前提在全过程恒成立且不存在边界约束或例外，则核查不产生增量信息，不宜机械套用。",
+        "triggers": ["定义域", "前提条件", "限定词", "绝对化", "边界条件", "成立前提", "boundary_condition", "precondition_audit"]
+      },
+      "strat:sunk_cost_stop_loss": {
+        "substrate": "strategy",
+        "title": "沉没成本止损",
+        "abstract_principle": "已投入的时间属于沉没成本；决策只看剩余时间与期望得分，超过阈值仍未突破就果断切换。",
+        "role_slots": {
+          "sunk_time": "已经投入且无法收回的答题时间",
+          "remaining_budget": "剩余总时长与后续题目的期望得分",
+          "stoploss_threshold": "事先设定的单题止损分钟数",
+          "switch_target": "跳过或降级后要切换到的题目与策略"
+        },
+        "invariant_or_recipe": "开考前按题型设定止损线；触线即标记跳过，把时间留给高期望得分题目，最后回头补做。",
+        "disqualifier": "若该题是核心大分值主干题且剩余时间充足、已接近关键突破口，机械跳过反而损失更大。",
+        "triggers": ["止损", "卡题", "死磕", "超时", "沉没成本", "stop_loss", "sunk_cost", "time_out"]
+      },
+      "ling:cohesion_reference_trace": {
+        "substrate": "linguistic",
+        "title": "指代与衔接追踪",
+        "abstract_principle": "代词、省略与连接词把分散句子捆成逻辑链；定位指代对象与衔接关系才能确定真实主语和逻辑走向。",
+        "role_slots": {
+          "anchor_noun": "指代词或省略结构回指的前文对象",
+          "reference_marker": "代词、定冠词或省略触发点",
+          "logical_connector": "连接词或语气转折所标示的逻辑关系",
+          "scope": "当前句与回指对象之间的作用范围"
+        },
+        "invariant_or_recipe": "先划出指代词与连接词，再向前回溯最近且语法语义都匹配的先行词，最后用逻辑关系校验。",
+        "disqualifier": "若文本不存在代词指代、省略结构或逻辑连接词，则无链可追，强行套用会过度解读。",
+        "triggers": ["指代", "回指", "衔接", "主语追踪", "this_refers", "cohesion", "reference_trace", "anaphora"]
+      },
+      "math:symmetry_invariance": {
+        "substrate": "mathematical",
+        "title": "对称性不变量",
+        "abstract_principle": "当对象在某种变换下保持不变，问题可降维到对称轴或基本区间，积分、概率与化简都只算一半。",
+        "role_slots": {
+          "object": "积分区域、函数或被积对象",
+          "symmetry_group": "奇偶、轮换或中心对称等变换",
+          "invariant_part": "变换下保持不变的部分",
+          "cancelled_part": "变换下相互抵消或成对的部分"
+        },
+        "invariant_or_recipe": "先验证区域与函数是否满足对称条件，再只计算基本部分并乘倍或令抵消项为零。",
+        "disqualifier": "若积分区域、函数或分布不对称，或约束条件破坏对称性，则不得直接套用对称化简。",
+        "triggers": ["奇偶对称", "轮换对称", "对称性", "对称化简", "symmetry", "parity", "invariance"]
+      },
+      "cog:active_retrieval_vs_fluency": {
+        "substrate": "cognitive",
+        "title": "主动提取优于熟悉感",
+        "abstract_principle": "看懂或跟着念产生的是熟悉感，合上书独立复述或默写才是可迁移的记忆；提取越费力，记得越牢。",
+        "role_slots": {
+          "encoded_item": "需要掌握的概念、公式或词义",
+          "retrieval_cue": "合上资料后用于触发回忆的提示线索",
+          "fluency_illusion": "因反复阅读产生的虚假熟悉感",
+          "verification": "独立复述、默写或解题的正确性检验"
+        },
+        "invariant_or_recipe": "把复习动作从重读改为脱提示复述与自测，记录卡壳点，下一轮只针对卡壳点重新提取。",
+        "disqualifier": "若任务只要求快速辨认且不需要独立产出，主动提取的收益下降，可改用识别式熟悉。",
+        "triggers": ["费曼口述", "主动回忆", "脱提示", "盲背", "主动提取", "active_recall", "retrieval_practice", "fluency_illusion"]
+      },
+      "math:dual_representation_transform": {
+        "substrate": "mathematical",
+        "title": "双表示转换",
+        "abstract_principle": "同一数学对象可同时用代数式与几何图像（或坐标/极坐标、矩阵/分量）表示；在一种表示下卡住时切换到另一种。",
+        "role_slots": {
+          "object": "待研究的方程、函数或变换",
+          "representation_a": "当前卡住的代数或坐标表示",
+          "representation_b": "与之等价且更直观的几何或坐标表示",
+          "mapping_rule": "两种表示之间保持结构不变的转换规则"
+        },
+        "invariant_or_recipe": "明确转换所保持的性质（距离、面积、秩、奇偶性），切换表示后用几何直观或代数验证回到原问题。",
+        "disqualifier": "若两种表示之间不存在保结构映射，或转换后丢掉了关键约束，强行转换会导致错误结论。",
+        "triggers": ["数形结合", "双表示", "坐标变换", "几何意义", "representation", "dual_view", "geometric_meaning"]
+      },
+      "math:conservation_sanity_check": {
+        "substrate": "mathematical",
+        "title": "守恒与量纲校验",
+        "abstract_principle": "每个结论都应通过量纲一致、端值/边界退化情形或守恒量的独立复核，用来拦截明显算错的答案。",
+        "role_slots": {
+          "derived_result": "刚算出的表达式或数值",
+          "conserved_quantity": "量纲、端值、极限或守恒条件",
+          "sanity_limit": "极端或退化情形下应满足的已知结果",
+          "mismatch_signal": "校验暴露出的符号、系数或步骤错误"
+        },
+        "invariant_or_recipe": "算完立刻做量纲检查、取特殊值/端值代入，并检查极限或退化情形是否回到已知结论。",
+        "disqualifier": "若问题本身是开放耗散系统且没有守恒量，或极限无法独立取得，此校验不适用。",
+        "triggers": ["量纲", "端值检验", "守恒检验", "特殊值代入", "sanity_check", "dimension_check", "conservation_check"]
+      },
+      "ling:concession_pivot_signal": {
+        "substrate": "linguistic",
+        "title": "让步转折信号词",
+        "abstract_principle": "让步与转折连接词标示作者真实立场的转折点：让步部分让位于主句，转折之后才是语义重心。",
+        "role_slots": {
+          "concession_clause": "表示退让或反面观点的从句",
+          "pivot_marker": "although / but / however / yet 等转折信号词",
+          "main_claim": "转折后作者真正主张的语义重心",
+          "attitude_shift": "由信号词引出的语气或评价变化"
+        },
+        "invariant_or_recipe": "先定位让步与转折信号词，再区分次要让步信息与主句重心，选项须与转折后的立场一致。",
+        "disqualifier": "若文本语气平直、没有让步或转折连接词，则信号词规则无对象，不能硬套转折解读。",
+        "triggers": ["让步转折", "转折词", "让步", "however", "although", "concession", "pivot_signal"]
+      },
+      "cog:contrastive_confusion_matrix": {
+        "substrate": "cognitive",
+        "title": "易混项对照矩阵",
+        "abstract_principle": "对易混概念显式列出相同点、差异维度与典型陷阱，形成二维对照表，比逐条背诵更抗干扰。",
+        "role_slots": {
+          "item_a": "易混概念或选项甲",
+          "item_b": "易混概念或选项乙",
+          "contrast_dimension": "用于区分的维度（主体、范围、时间、条件）",
+          "trap_trigger": "导致混淆的题干触发词或干扰特征"
+        },
+        "invariant_or_recipe": "取 ≥2 个易混项，按统一维度逐格对比，并为每格配一个典型陷阱例句或反例。",
+        "disqualifier": "若两个概念本无交集、考纲也不要求区分，硬做对照只会增加记忆负担，应放弃。",
+        "triggers": ["易混项", "对照表", "对照矩阵", "混淆矩阵", "对比记忆", "contrastive_matrix", "confusion_pair"]
+      },
+      "strat:spaced_three_strike_graduation": {
+        "substrate": "strategy",
+        "title": "间隔三振出库",
+        "abstract_principle": "同一错题或知识点在三个不同间隔的独立复测中连续做对，才允许标记掌握并移出错题本，防止短期假掌握。",
+        "role_slots": {
+          "target_item": "待攻克的错题或知识点",
+          "spaced_intervals": "三次复测之间逐渐拉长的间隔",
+          "strike_counter": "连续独立做对的累计次数",
+          "graduation_rule": "达到 3 次全对后出库或降频的规则"
+        },
+        "invariant_or_recipe": "每次复测必须独立完成（不看解析），记录连续全对次数；中途做错则计数清零并重置间隔。",
+        "disqualifier": "若连基本概念尚未编码、首次学习都未完成，应优先理解与编码，而不是拉长间隔复测。",
+        "triggers": ["三振出库", "间隔复习", "三次全对", "出库", "three_strike", "spaced_graduation", "spaced_repetition"]
+      },
+      "strat:energy_chronotype_alignment": {
+        "substrate": "strategy",
+        "title": "精力时段匹配",
+        "abstract_principle": "不同任务对认知负荷要求不同，把高负荷深度任务安排在个人精力高峰时段，低负荷碎片任务放到低谷时段。",
+        "role_slots": {
+          "task_load": "任务的认知负荷等级（深度/碎片）",
+          "energy_window": "个人一天中的精力高峰与低谷时段",
+          "match_rule": "高负荷配高峰、低负荷配低谷的排程规则",
+          "review_signal": "连续打分或完成率反馈出的时段偏差"
+        },
+        "invariant_or_recipe": "连续记录 7 天各时段专注与得分，识别个人高峰窗，把最难科目固定到高峰窗，低谷只放背词与整理。",
+        "disqualifier": "若日程被上课、值班等外部刚性约束锁死，时段重排空间极小，此时应先保证任务完成而非优化时段。",
+        "triggers": ["生物钟", "精力高峰", "时段匹配", "精力时段", "晨型", "夜型", "chronotype", "energy_alignment"]
+      }
+    }
+  }
+}

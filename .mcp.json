@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "kaoyan_kb": {
+      "command": "python",
+      "args": ["-I", "backend/mcp_server/kaoyan_mcp.py"],
+      "env": {
+        "KAOYAN_DATA_ROOT": "data",
+        "KAOYAN_USER_ID": "u_demo"
+      }
+    },
+    "anchorline": {
+      "command": "python",
+      "args": ["skills/anchorline-architect/runtime/scripts/run_mcp.py"]
+    }
+  }
+}

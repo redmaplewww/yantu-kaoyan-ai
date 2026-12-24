@@ -54,28 +54,65 @@ flowchart LR
 ## 快速启动
 
 ```powershell
-# 1. 安装后端依赖（Python 3.10+）
-py -3.10 -m pip install -r requirements.txt
+# 1. 一键安装前后端依赖、构建前端并渲染本地三视角基线快照 .anchorline/WORKBENCH.html
+python scripts/bootstrap_dev.py --install
 
-# 2. 构建前端（Windows PowerShell 请使用 pnpm.cmd）
-pnpm.cmd --dir frontend install
-pnpm.cmd --dir frontend run build
+# 2. 环境、内置 Skills、配置 JSON 与 AnchorLine 基线全检（8/8 PASS）
+python scripts/bootstrap_dev.py --check
 
 # 3. 启动全栈服务（首次启动自动在 data/ 初始化演示库与双实例 UKB）
-py -3.10 -m uvicorn backend.main:app --host 127.0.0.1 --port 8080 --reload
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8080 --reload
 ```
 
-访问 `http://127.0.0.1:8080` 即可使用（FastAPI 自动托管 `frontend/dist/` 与 `/api/*`）。
+访问 `http://127.0.0.1:8080` 即可使用（FastAPI 自动托管 `frontend/dist/` 与 `/api/*`）。Windows 多版本 Python 环境下可使用 `py -3.10` 替代 `python`。
+
+---
+
+## 内置 Skills、AnchorLine 三视角基线工作台与多宿主自动配置
+
+本仓库已直接内置全部必备 Skills 与零依赖基线工作台运行时（见 [skills/README.md](./skills/README.md)），并配齐多宿主自动发现文件：
+
+- **`.agents/skills.json`**：Antigravity 自动加载 `skills/`
+- **`.zcode/config.json`**：开源 ZCode 自动挂载 `skills/`、`zcode-plugin/` 与 `kaoyan_kb` / `anchorline` 两大 stdio MCP 服务
+- **`.mcp.json`**：Claude Code / Cursor / 通用 MCP 宿主标准配置
+- **[AGENTS.md](./AGENTS.md)**：跨 Agent 统一开发宪章与基线红线
+
+| 内置 Skill | 用途 | 上游来源 |
+| :--- | :--- | :--- |
+| `skills/anchorline-architect/` | 基线建图、三维定界与零依赖三视角工作台运行时 | https://github.com/redmaplewww/anchorline |
+| `skills/anchorline-governor/` | 日常开发漂移审计、`PAMD-*` 审批与 8 关门禁治理 | https://github.com/redmaplewww/anchorline |
+| `skills/kaoyan-tutor-protocol/` | 考研多智能体双盲防剧透与考情强溯源协议 | 仓库内置（同步自 `zcode-plugin/`） |
+| `skills/clean-ui-copy/` | 前端文案去 AI 味规范 | 仓库内置 |
+| `skills/modern-web-guidance/` | 现代 HTML/CSS/JS 最佳实践检索 | https://www.npmjs.com/package/modern-web-guidance |
+| `skills/agy-dev-discipline/` | 需求确认、成对规格与三证验收流程 | 仓库内置 |
+| `skills/tri-track-qa/` | 代码/功能/产品三轨轻量 QA | 仓库内置 |
+| `skills/clean-yourself/` | 多 Agent Token 效率审计与防轮询纪律 | https://github.com/redmaplewww/clean-yourself |
+
+### 启动 AnchorLine 三视角基线工作台（无需额外安装）
+
+```powershell
+# 在线可写回三视角基线总台（http://127.0.0.1:18920）
+python scripts/bootstrap_dev.py --workbench
+
+# 桌面多会话跟随 Corner HUD
+python scripts/bootstrap_dev.py --hud
+
+# 可选：全局安装 AGY 插件与 ZCode 四事件防漂移钩子
+python scripts/bootstrap_dev.py --install-hooks
+```
 
 ### 测试与校验
 
 ```powershell
 # 后端、双核 UKB、四槽编译与 MCP 子进程回归（25 项）
-py -3.10 -m pytest tests -q --tb=short
+python -m pytest tests -q --tb=short
 
 # 前端类型检查与生产构建
 pnpm.cmd --dir frontend exec tsc --noEmit
 pnpm.cmd --dir frontend run build
+
+# 基线 8 关严格检查
+python skills/anchorline-architect/runtime/scripts/anchorline_cli.py --root . check --strict
 ```
 
 ### 切换至开源 ZCode 多 Agent 后端

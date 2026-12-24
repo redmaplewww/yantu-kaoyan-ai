@@ -1,5 +1,5 @@
-%% anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9
-%% anchorline-mmd-sha256: 8317556f7d1ce093053c6fa7ca3faa97c3c3faebd1ff008982359415273f9984
+%% anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5
+%% anchorline-mmd-sha256: 4c69a50c9b7fb7f454e15c8832da31a72a1f2729cffc9f429b8c9e2be8b21e60
 flowchart TB
   subgraph L1_PRD["L1 产品使用逻辑 · PRD-*"]
     PRD_001["PRD-001 · 今日书桌与个人资料工作台"]
@@ -29,6 +29,7 @@ flowchart TB
     CD_004["CD-004 ·"]
     CD_005["CD-005 ·"]
     CD_006["CD-006 ·"]
+    CD_007["CD-007 ·"]
   end
   subgraph BND["禁区红线与非目标边界 · BND-*"]
     BND_001["BND-001 · 禁止向量切片 Embedding RAG"]
@@ -73,11 +74,13 @@ flowchart TB
   FN_006 --> CD_004
   FN_006 --> CD_005
   FN_006 --> CD_006
+  FN_005 --> CD_007
+  FN_006 --> CD_007
   classDef st_verified fill:#DCFCE7,stroke:#15803D,color:#18181B
   classDef st_active fill:#FEF3C7,stroke:#B45309,color:#18181B
   classDef st_drift fill:#FEE2E2,stroke:#B91C1C,color:#18181B
   classDef st_planned fill:#F4F4F5,stroke:#52525B,color:#18181B
   classDef st_delta fill:#FFEDD5,stroke:#C2410C,color:#18181B,stroke-width:2px
-  class CD_001,CD_002,CD_003,CD_004,CD_005,CD_006,FN_001,FN_002,FN_003,FN_004,FN_005,FN_006,PRD_001,PRD_002,PRD_003,PRD_004,PRD_005,PRD_006 st_verified
+  class CD_001,CD_002,CD_003,CD_004,CD_005,CD_006,CD_007,FN_001,FN_002,FN_003,FN_004,FN_005,FN_006,PRD_001,PRD_002,PRD_003,PRD_004,PRD_005,PRD_006 st_verified
   class PRM_001,WF_001,WF_002,WF_003,WF_004 st_active
   class BND_001,BND_002,BND_003,BND_004 st_planned

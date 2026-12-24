@@ -1,0 +1,37 @@
+{
+  "features": {
+    "mcp": true,
+    "skill": true,
+    "subagent": true
+  },
+  "skills": {
+    "enabled": true,
+    "roots": ["skills", "zcode-plugin/skills"]
+  },
+  "plugins": {
+    "enabled": true,
+    "dirs": ["zcode-plugin"]
+  },
+  "mcp": {
+    "servers": {
+      "kaoyan_kb": {
+        "type": "stdio",
+        "command": "python",
+        "args": ["-I", "backend/mcp_server/kaoyan_mcp.py"],
+        "env": {
+          "KAOYAN_DATA_ROOT": "data",
+          "KAOYAN_USER_ID": "u_demo"
+        },
+        "enabled": true,
+        "timeoutMs": 30000
+      },
+      "anchorline": {
+        "type": "stdio",
+        "command": "python",
+        "args": ["skills/anchorline-architect/runtime/scripts/run_mcp.py"],
+        "enabled": true,
+        "timeoutMs": 30000
+      }
+    }
+  }
+}

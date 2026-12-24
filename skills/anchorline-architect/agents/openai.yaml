@@ -1,0 +1,4 @@
+interface:
+  display_name: "AnchorLine 最高基线建图师"
+  short_description: "构建代码·功能·产品三维耦合最高基线、刀刃契约、双格式架构图与审核焦点驱动三视角基线工作台"
+  default_prompt: "请使用 anchorline-architect 为当前项目建立最高基线，配置三维耦合与刀刃契约，生成架构图档并拉起三视角基线工作台供我审阅定锁。"

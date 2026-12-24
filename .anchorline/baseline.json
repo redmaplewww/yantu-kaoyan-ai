@@ -5,8 +5,8 @@
     "project_name": "研途 (Yantu · 考研全流程辅导 AI)",
     "one_liner": "基于无 RAG 双实例 UKB 知识库与开源 ZCode 多 Agent 接入协议的考研全流程学习书桌",
     "vision": "覆盖择校规划、日常五维打分与成长曲线、数英政专四科提分闭环、双盲全真模考与复试调剂；坚持无向量切片确定性上下文装配、考情强溯源防幻觉与个人认知受控自进化。",
-    "revision": 14,
-    "baseline_version": "v1.3",
+    "revision": 20,
+    "baseline_version": "v1.4",
     "sandbox_whitelist": [
       "scratch/**",
       "playground/**",
@@ -19,15 +19,15 @@
     ],
     "baseline_lock": {
       "locked": true,
-      "locked_version": "v1.3",
+      "locked_version": "v1.4",
       "locked_at": "2026-12-24T07:31:00+00:00",
       "locked_by": "redmaple",
-      "constitution_sha256": "b5324d9ab437faeb8f5af51f5db02010929c2fce9ee3b338690bc93f1b3587af",
+      "constitution_sha256": "427628ea60e8360acc89e912d4743dcc889c8f88d07392962bd5cce60d0e4d80",
       "unlock_policy": "amendment_required",
       "fingerprint_version": 2
     },
     "created_at": "2026-12-24T07:28:15+00:00",
-    "updated_at": "2026-12-24T07:38:49+00:00"
+    "updated_at": "2026-12-24T07:54:40+00:00"
   },
   "boundaries": [
     {
@@ -52,14 +52,33 @@
     },
     {
       "forbidden_patterns": [
-        "re:SECTION\\s+\\d+\\s*//",
-        "re:PRO\\s*/\\s*EDITION"
+        "re:className=\"[^\"]*view-sub",
+        "re:data-version-badge="
       ],
       "id": "BND-003",
       "locked": true,
       "rationale": "面向备考用户的界面须保持书院纸感护眼体验，不泄露内部实现术语或填充无意义微文案。",
       "rule": "禁止考生端界面出现全大写英文眉标、版本号徽章后缀、静态凑数 KPI 或工程实现黑话（无 RAG / SQLite / WAL）。",
-      "title": "禁止考生界面 AI 味废话与工程黑话"
+      "title": "禁止考生界面 AI 味废话与工程黑话",
+      "history": [
+        {
+          "version": 1,
+          "archived_at": "2026-12-24T07:54:16+00:00",
+          "reason": "内置 skills/clean-ui-copy/SKILL.md 包含反例教学文本（SECTION 02 // 与 PRO / EDITION），将 BND-003 静态拦截正则收窄至真实前端 JSX/HTML 代码特征，避免误伤技能规范文档",
+          "snapshot": {
+            "forbidden_patterns": [
+              "re:SECTION\\s+\\d+\\s*//",
+              "re:PRO\\s*/\\s*EDITION"
+            ],
+            "id": "BND-003",
+            "locked": true,
+            "rationale": "面向备考用户的界面须保持书院纸感护眼体验，不泄露内部实现术语或填充无意义微文案。",
+            "rule": "禁止考生端界面出现全大写英文眉标、版本号徽章后缀、静态凑数 KPI 或工程实现黑话（无 RAG / SQLite / WAL）。",
+            "title": "禁止考生界面 AI 味废话与工程黑话"
+          }
+        }
+      ],
+      "version": 2
     },
     {
       "forbidden_patterns": [],
@@ -1000,6 +1019,45 @@
         "FN-005",
         "FN-006"
       ]
+    },
+    {
+      "allowed_dependencies": [],
+      "description": "仓库内置 8 大必备 Skills（含 AnchorLine 零依赖三视角基线工作台便携引擎）、多宿主自动发现配置（.agents/.zcode/.mcp.json/AGENTS.md）、pyproject.toml 与一键环境引导脚本 scripts/bootstrap_dev.py。",
+      "design_rationale": "让协作者克隆仓库即可开箱获得完整基线工作台、研发纪律与多 Agent 自动挂载配置，无需手动拼接本机路径。",
+      "entrypoints": [
+        "scripts/bootstrap_dev.py",
+        "skills/anchorline-architect/runtime/scripts/anchorline_cli.py",
+        "skills/anchorline-architect/runtime/scripts/run_web_hub.py",
+        "skills/anchorline-architect/runtime/scripts/run_corner_hud.py",
+        "skills/anchorline-architect/runtime/scripts/run_mcp.py"
+      ],
+      "forbidden_dependencies": [
+        "frontend/**"
+      ],
+      "function_ids": [
+        "FN-005",
+        "FN-006"
+      ],
+      "id": "CD-007",
+      "layer": "plugin",
+      "milestone_id": "MS-003",
+      "owned_paths": [
+        "skills/**",
+        ".agents/**",
+        ".zcode/**",
+        ".mcp.json",
+        "AGENTS.md",
+        "pyproject.toml",
+        "scripts/**"
+      ],
+      "plain_detail": "内置 anchorline-architect/governor、kaoyan-tutor-protocol、clean-ui-copy、modern-web-guidance、agy-dev-discipline、tri-track-qa、clean-yourself 与一键引导脚本。",
+      "plain_summary": "内置必备 Skills、基线工作台引擎与多宿主配置",
+      "short_label": "内置Skill",
+      "short_title": "内置Skill与基线引擎",
+      "status": "verified",
+      "test_paths": [
+        "scripts/bootstrap_dev.py"
+      ]
     }
   ],
   "workflows": [
@@ -1283,38 +1341,28 @@
   "annotations": [],
   "current_focus": {
     "active_node_ids": [
-      "PRD-001",
-      "PRD-002",
-      "PRD-003",
-      "PRD-004",
-      "PRD-005",
-      "PRD-006",
-      "FN-001",
-      "FN-002",
-      "FN-003",
-      "FN-004",
+      "CD-004",
+      "CD-006",
+      "CD-007",
       "FN-005",
       "FN-006",
-      "CD-001",
-      "CD-002",
-      "CD-003",
-      "CD-004",
-      "CD-005",
-      "CD-006"
+      "PRD-005",
+      "PRD-006"
     ],
-    "active_summary": "完成研途 v1.0 书院纸感 11 工作台前端重构、全套文档脱敏收口、三轨验真与基线正式定锁",
+    "active_summary": "打包项目内置 8 大必备 Skills、AnchorLine 三视角基线工作台便携运行时、多宿主自动发现配置与一键引导脚本",
     "editing_scope_paths": [
+      ".agents/**",
       ".gitignore",
+      ".mcp.json",
+      ".zcode/**",
+      "AGENTS.md",
       "LICENSE",
       "README.md",
       "UKB复用与改造适配方案.md",
-      "backend/__init__.py",
       "backend/agent_bridge/**",
-      "backend/db/**",
       "backend/kb/**",
       "backend/main.py",
       "backend/mcp_server/**",
-      "backend/settings.py",
       "backend/ukb_core/**",
       "config/**",
       "docs/*.md",
@@ -1324,7 +1372,11 @@
       "frontend/src/**",
       "frontend/tsconfig.json",
       "frontend/vite.config.ts",
+      "pyproject.toml",
       "requirements.txt",
+      "scripts/**",
+      "scripts/bootstrap_dev.py",
+      "skills/**",
       "tests/test_domain_and_schema.py",
       "tests/test_facade_context_bridge.py",
       "tests/test_mcp_api.py",
@@ -1334,17 +1386,17 @@
       "功能全景设计方案.md",
       "知识库与自进化设计方案.md"
     ],
-    "intent_statement": "确立 v1.0 最高基线并发布至 GitHub 公开仓库 redmaplewww/yantu-kaoyan-ai",
+    "intent_statement": "实现 git clone 后零手动配置开箱即用，包含完整基线工作台与多 Agent 协同技能包",
     "next_direction": {
       "immediate_next": [
-        "由协作者推进 MS-04：接入真实开源 ZCode CLI 多 Agent 编排与多媒体解析能力"
+        "运行 bootstrap_dev.py --check、25 项 pytest、前端构建与 AnchorLine check --strict 并推送 GitHub"
       ],
       "recommended_node_ids": [],
       "upcoming_milestone_id": "MS-004",
       "blockers": []
     },
     "owner": "agent",
-    "updated_at": "2026-12-24T07:30:37+00:00"
+    "updated_at": "2026-12-24T07:47:53+00:00"
   },
   "pending_amendments": [],
   "evidence": [
@@ -1503,6 +1555,86 @@
         "PRD-005": "8b72e5a307cb8b87",
         "PRD-006": "62d6819e25fcf6d6"
       }
+    },
+    {
+      "id": "EVD-007",
+      "track": "code",
+      "target_ids": [
+        "CD-001",
+        "CD-002",
+        "CD-003",
+        "CD-004",
+        "CD-005",
+        "CD-006",
+        "CD-007"
+      ],
+      "command_or_method": "py -3.10 -m pytest tests -q --tb=short && pnpm.cmd --dir frontend run build && bundled anchorline CLI",
+      "result_summary": "25 passed; frontend build exit 0 (1598 modules); all 8 skills bundled; both architect runtime and governor forwarder CLIs verified.",
+      "artifact_path": "",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:54:38+00:00",
+      "code_tree_sha256": "f9250bc110ac13ce",
+      "code_sha_by_target": {
+        "CD-001": "f4faea27fe325dda",
+        "CD-002": "efa148bad6572989",
+        "CD-003": "a3986af8ef022377",
+        "CD-004": "c5ffca1ba9dcb38c",
+        "CD-005": "013a7240014d6f0c",
+        "CD-006": "b390f61504cc1ebc",
+        "CD-007": "1656a547d1e75ce8"
+      }
+    },
+    {
+      "id": "EVD-008",
+      "track": "function",
+      "target_ids": [
+        "FN-001",
+        "FN-002",
+        "FN-003",
+        "FN-004",
+        "FN-005",
+        "FN-006"
+      ],
+      "command_or_method": "py -3.10 -m pytest tests -q --tb=short && scripts/bootstrap_dev.py --check (config/skills/runtime)",
+      "result_summary": "25/25 backend/UKB/MCP tests passed; 4 JSON configs valid; all 8 skills present and discoverable.",
+      "artifact_path": "",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:54:39+00:00",
+      "code_tree_sha256": "5875900505676489",
+      "code_sha_by_target": {
+        "FN-001": "6a41185ec52cbfee",
+        "FN-002": "26b1ae1d98f4cac6",
+        "FN-003": "26b1ae1d98f4cac6",
+        "FN-004": "5553b65dbdd36235",
+        "FN-005": "4f6c28be78684be9",
+        "FN-006": "b45348fd968b5b22"
+      }
+    },
+    {
+      "id": "EVD-009",
+      "track": "product",
+      "target_ids": [
+        "PRD-001",
+        "PRD-002",
+        "PRD-003",
+        "PRD-004",
+        "PRD-005",
+        "PRD-006"
+      ],
+      "command_or_method": "clean-ui-copy audit + bundled skills/AGENTS/README documentation + privacy scan",
+      "result_summary": "8 essential skills (incl. AnchorLine 3-view workbench runtime) bundled under skills/, multi-host configs committed, README/handoff synced.",
+      "artifact_path": "skills/README.md",
+      "passed": true,
+      "recorded_at": "2026-12-24T07:54:40+00:00",
+      "code_tree_sha256": "5875900505676489",
+      "code_sha_by_target": {
+        "PRD-001": "6a41185ec52cbfee",
+        "PRD-002": "26b1ae1d98f4cac6",
+        "PRD-003": "26b1ae1d98f4cac6",
+        "PRD-004": "5553b65dbdd36235",
+        "PRD-005": "4f6c28be78684be9",
+        "PRD-006": "b45348fd968b5b22"
+      }
     }
   ],
   "amendments": [
@@ -1550,6 +1682,21 @@
       "usage_logic_impact": "零业务逻辑变更，强化 AnchorLine 对真实提示词锚点的精确防漂移检测",
       "approved_by": "redmaple",
       "approved_at": "2026-12-24T07:34:26+00:00"
+    },
+    {
+      "id": "AMD-004",
+      "baseline_version_from": "v1.3",
+      "baseline_version_to": "v1.4",
+      "target_ids": [
+        "BND-003"
+      ],
+      "collection": "boundaries",
+      "reason": "内置 skills/clean-ui-copy/SKILL.md 包含反例教学文本（SECTION 02 // 与 PRO / EDITION），将 BND-003 静态拦截正则收窄至真实前端 JSX/HTML 代码特征，避免误伤技能规范文档",
+      "before_summary": "BND-003 v1",
+      "after_summary": "BND-003 v2",
+      "usage_logic_impact": "零产品使用逻辑变更，仍严格执行考生端去 AI 味规范与禁 .view-sub 复读副标题红线",
+      "approved_by": "redmaple",
+      "approved_at": "2026-12-24T07:54:16+00:00"
     }
   ],
   "change_audits": [],

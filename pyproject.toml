@@ -1,0 +1,26 @@
+[project]
+name = "yantu-kaoyan-ai"
+version = "1.0.0"
+description = "研途 (Yantu)：覆盖考研全流程的无 RAG 双核知识库 (UKB) + 书院纸感学习书桌 + 开源 ZCode 多 Agent 接入框架"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110,<1.0",
+  "uvicorn[standard]>=0.29,<1.0",
+  "pydantic>=2.6,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0,<9.0",
+  "httpx>=0.27,<1.0",
+]
+
+[project.urls]
+Repository = "https://github.com/redmaplewww/yantu-kaoyan-ai"
+AnchorLine = "https://github.com/redmaplewww/anchorline"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"

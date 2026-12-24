@@ -18,9 +18,22 @@
   - 将真实视觉 OCR（拍照手写分离）、语音 ASR/TTS、外部权威考情核验接进对应工具；
   - 完善 `ZCodeOpenSourceAdapter` 中的自定义事件映射与失败重试策略。
 
-## 2. 挂载考研知识库 MCP 服务
+## 2. 自动挂载 Skills、插件与 MCP 服务（已开箱配齐）
 
-在开源 ZCode 的项目或运行配置中添加 `mcp.servers`（绝对路径按实际部署调整）：
+仓库根目录已提交 `.zcode/config.json`、`.agents/skills.json`、`.mcp.json` 与 `AGENTS.md`，克隆后在开源 ZCode 中直接打开项目即可自动加载：
+
+- **`skills/`**（8 个内置必备技能，含 `anchorline-architect` 三视角基线工作台便携运行时、`anchorline-governor`、`kaoyan-tutor-protocol` 等，见 [skills/README.md](../skills/README.md)）；
+- **`zcode-plugin/`**（本地插件骨架）；
+- **`kaoyan_kb` MCP**（`backend/mcp_server/kaoyan_mcp.py`）与 **`anchorline` MCP**（`skills/anchorline-architect/runtime/scripts/run_mcp.py`）。
+
+如需一键检查环境或拉起三视角基线工作台：
+
+```powershell
+python scripts/bootstrap_dev.py --check
+python scripts/bootstrap_dev.py --workbench
+```
+
+若需手动在用户级配置中单独挂载 `kaoyan_kb` MCP，参考如下配置（绝对路径按实际部署调整）：
 
 ```json
 {

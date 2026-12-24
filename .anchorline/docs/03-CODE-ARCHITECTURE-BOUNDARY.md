@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
-<!-- anchorline-doc-sha256: 25c99e9b361fa6114af01f51fe8cadbc1f6f782b2565b448b7e802ad16a8b41b -->
+<!-- anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5 -->
+<!-- anchorline-doc-sha256: 8681004fed0cb257279f2fd1e82b5f74236fefba520f2723f798d09b5b5643b0 -->
 # 03 · 代码维度规范与模块解耦边界 (`CD-*`)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.4) ｜ **Revision**：`r20` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 本文档对应架构流程图 [`../diagrams/project-flowchart.svg`](../diagrams/project-flowchart.svg) 底层 **L3 代码架构泳道**。静态依赖审计器会自动扫描源码 `import`，凡命中 `forbidden_dependencies` 跨层逆向引用的改动直接判为路径违规。
@@ -78,4 +78,16 @@
 - **允许依赖模块**：`CD-005`
 - **严禁依赖模块 (`forbidden_dependencies`)**：无特定禁止
 - **配套测试路径 (`test_paths`)**：`tests/test_profile_and_kb_center.py`
+
+## `CD-007` （分层：`plugin` · 已验真）
+
+- **白话一句话职责 (`plain_summary`)**：内置必备 Skills、基线工作台引擎与多宿主配置
+- **通俗详解 (`plain_detail`)**：内置 anchorline-architect/governor、kaoyan-tutor-protocol、clean-ui-copy、modern-web-guidance、agy-dev-discipline、tri-track-qa、clean-yourself 与一键引导脚本。
+- **设计初衷 (`design_rationale`)**：让协作者克隆仓库即可开箱获得完整基线工作台、研发纪律与多 Agent 自动挂载配置，无需手动拼接本机路径。
+- **归属路径 (`owned_paths`)**：`skills/**`, `.agents/**`, `.zcode/**`, `.mcp.json`, `AGENTS.md`, `pyproject.toml`, `scripts/**`
+- **核心入口符号 (`entrypoints`)**：`scripts/bootstrap_dev.py`, `skills/anchorline-architect/runtime/scripts/anchorline_cli.py`, `skills/anchorline-architect/runtime/scripts/run_web_hub.py`, `skills/anchorline-architect/runtime/scripts/run_corner_hud.py`, `skills/anchorline-architect/runtime/scripts/run_mcp.py`
+- **承接功能节点 (`function_ids`)**：`FN-005`, `FN-006`
+- **允许依赖模块**：仅标准库/基础层
+- **严禁依赖模块 (`forbidden_dependencies`)**：`frontend/**`
+- **配套测试路径 (`test_paths`)**：`scripts/bootstrap_dev.py`
 

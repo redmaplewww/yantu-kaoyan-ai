@@ -1,0 +1,4 @@
+interface:
+  display_name: "AnchorLine 基线防漂移审计官"
+  short_description: "执行主航道焦点认领、刀刃契约守护、三视角基线工作台 P0/P1 审核拍板、参照排障与三线证据保鲜"
+  default_prompt: "请使用 anchorline-governor 认领当前焦点或审计工作区改动、产品使用逻辑漂移、8 项路径门禁与三线证据保鲜状态。"

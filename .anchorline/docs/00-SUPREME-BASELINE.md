@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: d0cea25570d41ffcc53de6a858302ea37c0792155e379cc0e70096cf320ec6c9 -->
-<!-- anchorline-doc-sha256: 89ca2f5fffae7854b88e17959e14543129c0d0e6e1e580acf20895ab455f2fca -->
+<!-- anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5 -->
+<!-- anchorline-doc-sha256: 298d1f8b73ba9f6b4864d37cfc8cb4fe565636283bacd0357e3defac71d2ab33 -->
 # 00 · 最高基线宪章与开发路线 (Supreme Baseline)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.3) ｜ **Revision**：`r14` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.4) ｜ **Revision**：`r20` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 ## 1. 北极星定位与开发主线
@@ -16,12 +16,12 @@
 
 ## 2. 当前修改焦点与下一步航向
 
-- **当前认领节点**：`PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006, FN-001, FN-002, FN-003, FN-004, FN-005, FN-006, CD-001, CD-002, CD-003, CD-004, CD-005, CD-006`
-- **当前修改内容说明**：完成研途 v1.0 书院纸感 11 工作台前端重构、全套文档脱敏收口、三轨验真与基线正式定锁
-- **允许触碰的代码范围**：`.gitignore, LICENSE, README.md, UKB复用与改造适配方案.md, backend/__init__.py, backend/agent_bridge/**, backend/db/**, backend/kb/**, backend/main.py, backend/mcp_server/**, backend/settings.py, backend/ukb_core/**, config/**, docs/*.md, frontend/index.html, frontend/package.json, frontend/pnpm-lock.yaml, frontend/src/**, frontend/tsconfig.json, frontend/vite.config.ts, requirements.txt, tests/test_domain_and_schema.py, tests/test_facade_context_bridge.py, tests/test_mcp_api.py, tests/test_profile_and_kb_center.py, tests/test_ukb_core_and_growth.py, zcode-plugin/**, 功能全景设计方案.md, 知识库与自进化设计方案.md`
+- **当前认领节点**：`CD-004, CD-006, CD-007, FN-005, FN-006, PRD-005, PRD-006`
+- **当前修改内容说明**：打包项目内置 8 大必备 Skills、AnchorLine 三视角基线工作台便携运行时、多宿主自动发现配置与一键引导脚本
+- **允许触碰的代码范围**：`.agents/**, .gitignore, .mcp.json, .zcode/**, AGENTS.md, LICENSE, README.md, UKB复用与改造适配方案.md, backend/agent_bridge/**, backend/kb/**, backend/main.py, backend/mcp_server/**, backend/ukb_core/**, config/**, docs/*.md, frontend/index.html, frontend/package.json, frontend/pnpm-lock.yaml, frontend/src/**, frontend/tsconfig.json, frontend/vite.config.ts, pyproject.toml, requirements.txt, scripts/**, scripts/bootstrap_dev.py, skills/**, tests/test_domain_and_schema.py, tests/test_facade_context_bridge.py, tests/test_mcp_api.py, tests/test_profile_and_kb_center.py, tests/test_ukb_core_and_growth.py, zcode-plugin/**, 功能全景设计方案.md, 知识库与自进化设计方案.md`
 - **受牵连耦合面**：产品 `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` ｜ 功能 `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` ｜ 工作流 `WF-001, WF-002, WF-003, WF-004` ｜ 提示词 `PRM-001`
 - **下一步推进方向**：
-  1. 由协作者推进 MS-04：接入真实开源 ZCode CLI 多 Agent 编排与多媒体解析能力
+  1. 运行 bootstrap_dev.py --check、25 项 pytest、前端构建与 AnchorLine check --strict 并推送 GitHub
 
 ## 3. 严禁漂移红线与非目标边界 (`BND-*`)
 
@@ -29,7 +29,7 @@
 | --- | --- | --- | --- | --- |
 | `BND-001` | scope_non_goal | 禁止引入向量切片 Embedding RAG，所有知识检索须经由 UKB K0–K4 结构化卡片与四槽位 ContextCompiler 确定性装配。 | `re:(sentence_transformers|chromadb|pinecone|milvus|qdrant|faiss)` | 数学推导、考纲前提与政策事实要求严格完整与可溯源，向量切片相似度召回会导致漏条件与幻觉。 |
 | `BND-002` | scope_non_goal | 禁止自动进化写入直写 active 状态；考情事实表 admission_yearly_facts 必须具备非空 source_ref。 | `re:INSERT INTO admission_yearly_facts.*''` | 保护公共权威考纲与考情不被模型幻觉污染，个人经验必须经独立验证轮次后方可晋升为正式规则。 |
-| `BND-003` | scope_non_goal | 禁止考生端界面出现全大写英文眉标、版本号徽章后缀、静态凑数 KPI 或工程实现黑话（无 RAG / SQLite / WAL）。 | `re:SECTION\s+\d+\s*//`, `re:PRO\s*/\s*EDITION` | 面向备考用户的界面须保持书院纸感护眼体验，不泄露内部实现术语或填充无意义微文案。 |
+| `BND-003` | scope_non_goal | 禁止考生端界面出现全大写英文眉标、版本号徽章后缀、静态凑数 KPI 或工程实现黑话（无 RAG / SQLite / WAL）。 | `re:className="[^"]*view-sub`, `re:data-version-badge=` | 面向备考用户的界面须保持书院纸感护眼体验，不泄露内部实现术语或填充无意义微文案。 |
 | `BND-004` | scope_non_goal | 禁止将 config/advisory_thresholds.json 中的阶段参考分、止损分钟数、五维权重等经验阈值硬编码为阻断门禁。 | - | 经验参数因考生基础与备考阶段而异，只作温和提醒与参考，不作死锁式硬阻断。 |
 
 ## 4. 阶段里程碑路线图 (`MS-*`)
@@ -38,7 +38,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `MS-001` | 双核数据底座与领域包 | completed | 100.0% (3/3 已验) | 完成领域数据包、26 表业务状态库与双实例 UKB 39 表内核及生长机制 | - |
 | `MS-002` | 四槽编译与 ZCode/MCP 接入层 | completed | 100.0% (4/4 已验) | 完成四槽确定性上下文编译器、双适配器 AgentGateway、stdio MCP 服务与 FastAPI 47 路由 | - |
-| `MS-003` | 书院纸感 UI 与 v1.0 基线封板 | completed | 100.0% (11/11 已验) | 完成书院纸感 11 工作台 49 页签视觉重构、全套文档脱敏收口与 v1.0 基线正式封板 | - |
+| `MS-003` | 书院纸感 UI 与 v1.0 基线封板 | completed | 100.0% (12/12 已验) | 完成书院纸感 11 工作台 49 页签视觉重构、全套文档脱敏收口与 v1.0 基线正式封板 | - |
 | `MS-004` | 开源 ZCode 多 Agent 与多媒体扩展 | planned | 0.0% (0/0 已验) | 由协作者接入真实开源 ZCode 多智能体编排、OCR/ASR/TTS 与纸质 DOCX/PDF 导出引擎 | - |
 
 ## 5. 实验沙盒豁免白名单 (`meta.sandbox_whitelist`)

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="al-svg-root" viewBox="0 0 1440 1692" width="1440" height="1692" role="img" aria-labelledby="master-mindmap-title master-mindmap-desc" data-source-sha256="82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5" data-svg-sha256="ec24a4750e63f20c64fb45a10d86da4ff1912453dbbadb7a25a6b5b229e413b5" data-generated-at="2026-12-24T07:54:40+00:00">
+<svg xmlns="http://www.w3.org/2000/svg" class="al-svg-root" viewBox="0 0 1440 1692" width="1440" height="1692" role="img" aria-labelledby="master-mindmap-title master-mindmap-desc" data-source-sha256="d5f27aa70658b79afeafa5a42439ee953de52cf9f9f08e2024fdc9ab29dc6aee" data-svg-sha256="a28b2442c8d315ba53fb95951aa94086ec9245570409b930ea244f6526c3e442" data-generated-at="2026-12-24T18:29:36+00:00">
   <title id="master-mindmap-title">研途 (Yantu · 考研全流程辅导 AI) · 全景思维导图（点击任一节点查看完整白话说明）</title>
   <desc id="master-mindmap-desc">左翼看『对用户的产品价值与核心编排规则』，右翼看『落地的代码模块划分、阶段里程碑与不可逾越红线』。</desc>
   <defs><style>.al-svg-root { --al-paper: #FAFAFA; --al-surface: #FFFFFF; --al-lane_prd: #F0FDFA; --al-lane_prd_stroke: #99F6E4; --al-lane_fn: #EEF2FF; --al-lane_fn_stroke: #C7D2FE; --al-lane_cd: #F8FAFC; --al-lane_cd_stroke: #CBD5E1; --al-ink: #18181B; --al-muted: #52525B; --al-faint: #71717A; --al-rule: #D4D4D8; --al-accent: #0F766E; --al-accent_tint: #CCFBF1; --al-indigo: #4338CA; --al-indigo_tint: #E0E7FF; --al-verified: #15803D; --al-verified_tint: #DCFCE7; --al-active: #B45309; --al-active_tint: #FEF3C7; --al-drift: #B91C1C; --al-drift_tint: #FEE2E2; --al-planned: #52525B; --al-planned_tint: #F4F4F5; --al-polish: #7C3AED; --al-polish_tint: #EDE9FE; } [data-theme="dark"] .al-svg-root { --al-paper: #0B1220; --al-surface: #111827; --al-lane_prd: #0E2A28; --al-lane_prd_stroke: #134E4A; --al-lane_fn: #1E1B4B; --al-lane_fn_stroke: #3730A3; --al-lane_cd: #0F172A; --al-lane_cd_stroke: #334155; --al-ink: #E5E7EB; --al-muted: #9CA3AF; --al-faint: #94A3B8; --al-rule: #374151; --al-accent: #2DD4BF; --al-accent_tint: #134E4A; --al-indigo: #818CF8; --al-indigo_tint: #312E81; --al-verified: #4ADE80; --al-verified_tint: #14532D; --al-active: #FBBF24; --al-active_tint: #78350F; --al-drift: #F87171; --al-drift_tint: #7F1D1D; --al-planned: #9CA3AF; --al-planned_tint: #1F2937; --al-polish: #A78BFA; --al-polish_tint: #312E81; } .al-svg-root text { font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; } .al-svg-root .mono { font-family: 'Cascadia Mono', Consolas, 'SFMono-Regular', monospace; } .al-svg-root .svg-node { cursor: pointer; transition: opacity 0.16s ease; } .al-svg-root .svg-node:hover rect.card-main { stroke-width: 2.4px; filter: drop-shadow(0 2px 6px rgba(15,118,110,0.16)); } .al-svg-root .svg-node.node-selected rect.card-main { stroke: #0F766E !important; stroke-width: 3px !important; }</style></defs>
@@ -25,27 +25,28 @@
   <path d="M 388.0 1134.0 C 368.0 1134.0, 368.0 1486.0, 348.0 1486.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
   <path d="M 388.0 1134.0 C 368.0 1134.0, 368.0 1574.0, 348.0 1574.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
   <path d="M 844.0 854.0 C 870.4 854.0, 865.6 486.0, 892.0 486.0" fill="none" stroke="#0369A1" stroke-width="2.2"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 222.0, 1092.0 222.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 310.0, 1092.0 310.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 398.0, 1092.0 398.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 486.0, 1092.0 486.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 574.0, 1092.0 574.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 662.0, 1092.0 662.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 750.0, 1092.0 750.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 844.0 854.0 C 870.4 854.0, 865.6 1178.0, 892.0 1178.0" fill="none" stroke="var(--al-drift, #B91C1C)" stroke-width="2.2"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 870.0, 1092.0 870.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 958.0, 1092.0 958.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 1046.0, 1092.0 1046.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 1134.0, 1092.0 1134.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 1222.0, 1092.0 1222.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 1310.0, 1092.0 1310.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 1398.0, 1092.0 1398.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
-  <path d="M 1052.0 1178.0 C 1072.0 1178.0, 1072.0 1486.0, 1092.0 1486.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 178.0, 1092.0 178.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 266.0, 1092.0 266.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 354.0, 1092.0 354.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 442.0, 1092.0 442.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 530.0, 1092.0 530.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 618.0, 1092.0 618.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 706.0, 1092.0 706.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 486.0 C 1072.0 486.0, 1072.0 794.0, 1092.0 794.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 844.0 854.0 C 870.4 854.0, 865.6 1222.0, 892.0 1222.0" fill="none" stroke="var(--al-drift, #B91C1C)" stroke-width="2.2"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 914.0, 1092.0 914.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1002.0, 1092.0 1002.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1090.0, 1092.0 1090.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1178.0, 1092.0 1178.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1266.0, 1092.0 1266.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1354.0, 1092.0 1354.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1442.0, 1092.0 1442.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
+  <path d="M 1052.0 1222.0 C 1072.0 1222.0, 1072.0 1530.0, 1092.0 1530.0" fill="none" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.5"/>
   <rect x="596.0" y="800.0" width="248" height="108" rx="8" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-accent, #0F766E)" stroke-width="2.6"/>
   <rect x="596.0" y="800.0" width="248" height="6" rx="3" fill="var(--al-accent, #0F766E)"/>
   <text x="720.0" y="834.0" text-anchor="middle" font-size="15" font-weight="700" fill="var(--al-ink, #18181B)">研途 (Yantu · 考研全流…</text>
   <text x="720.0" y="856.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="var(--al-accent, #0F766E)">综合 100.0% (验真 100.0%)</text>
-  <text x="720.0" y="876.0" text-anchor="middle" font-size="11" fill="var(--al-muted, #52525B)">产品 6 · 功能 6 · 代码 7</text>
+  <text x="720.0" y="876.0" text-anchor="middle" font-size="11" fill="var(--al-muted, #52525B)">产品 6 · 功能 6 · 代码 8</text>
   <text x="720.0" y="894.0" text-anchor="middle" font-size="10.5" fill="var(--al-accent, #0F766E)">滚轮缩放 · 按住拖拽 · 点击节点看详解</text>
   <rect x="388.0" y="334.0" width="160" height="40" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-accent, #0F766E)" stroke-width="1.8"/>
   <text x="468.0" y="359.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--al-accent, #0F766E)">1. 产品场景与动线</text>
@@ -225,155 +226,166 @@
   <text x="972.0" y="491.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">3. 代码模块归属 (CD)</text>
   <g class="svg-node" data-node-id="CD-001">
     <title>CD-001 · 领域包与阈值配置 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="184.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="184.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="202.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-001</text>
-    <rect x="1350.0" y="190.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="201.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="220.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">领域包与阈值配置</text>
-    <text x="1104.0" y="237.0" font-size="10.5" fill="var(--al-muted, #52525B)">领域本体数据包与可调建议阈值配置</text>
+    <rect class="card-main" x="1092.0" y="140.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="140.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="158.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-001</text>
+    <rect x="1350.0" y="146.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="157.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="176.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">领域包与阈值配置</text>
+    <text x="1104.0" y="193.0" font-size="10.5" fill="var(--al-muted, #52525B)">领域本体数据包与可调建议阈值配置</text>
   </g>
   <g class="svg-node" data-node-id="CD-002">
     <title>CD-002 · 业务状态库与种子 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="272.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="272.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="290.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-002</text>
-    <rect x="1350.0" y="278.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="289.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="308.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">业务状态库与种子</text>
-    <text x="1104.0" y="325.0" font-size="10.5" fill="var(--al-muted, #52525B)">业务状态库 26 表与演示种子初始化</text>
+    <rect class="card-main" x="1092.0" y="228.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="228.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="246.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-002</text>
+    <rect x="1350.0" y="234.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="245.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="264.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">业务状态库与种子</text>
+    <text x="1104.0" y="281.0" font-size="10.5" fill="var(--al-muted, #52525B)">业务状态库 26 表与演示种子初始化</text>
   </g>
   <g class="svg-node" data-node-id="CD-003">
     <title>CD-003 · 双实例 UKB 引擎 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="360.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="360.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="378.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-003</text>
-    <rect x="1350.0" y="366.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="377.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="396.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">双实例 UKB 引擎</text>
-    <text x="1104.0" y="413.0" font-size="10.5" fill="var(--al-muted, #52525B)">双实例 UKB 核心引擎与自进化门面</text>
+    <rect class="card-main" x="1092.0" y="316.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="316.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="334.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-003</text>
+    <rect x="1350.0" y="322.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="333.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="352.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">双实例 UKB 引擎</text>
+    <text x="1104.0" y="369.0" font-size="10.5" fill="var(--al-muted, #52525B)">双实例 UKB 核心引擎与自进化门面</text>
   </g>
   <g class="svg-node" data-node-id="CD-004">
     <title>CD-004 · 上下文编译与ZCode桥 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="448.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="448.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="466.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-004</text>
-    <rect x="1350.0" y="454.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="465.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="484.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">上下文编译与ZCode桥</text>
-    <text x="1104.0" y="501.0" font-size="10.5" fill="var(--al-muted, #52525B)">四槽编译器、ZCode 桥接与 MCP 服务</text>
+    <rect class="card-main" x="1092.0" y="404.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="404.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="422.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-004</text>
+    <rect x="1350.0" y="410.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="421.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="440.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">上下文编译与ZCode桥</text>
+    <text x="1104.0" y="457.0" font-size="10.5" fill="var(--al-muted, #52525B)">四槽编译器、ZCode 桥接与 MCP 服务</text>
   </g>
   <g class="svg-node" data-node-id="CD-005">
     <title>CD-005 · FastAPI 路由服务 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="536.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="536.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="554.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-005</text>
-    <rect x="1350.0" y="542.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="553.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="572.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">FastAPI 路由服务</text>
-    <text x="1104.0" y="589.0" font-size="10.5" fill="var(--al-muted, #52525B)">FastAPI 47 路由服务与静态托管</text>
+    <rect class="card-main" x="1092.0" y="492.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="492.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="510.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-005</text>
+    <rect x="1350.0" y="498.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="509.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="528.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">FastAPI 路由服务</text>
+    <text x="1104.0" y="545.0" font-size="10.5" fill="var(--al-muted, #52525B)">FastAPI 47 路由服务与静态托管</text>
   </g>
   <g class="svg-node" data-node-id="CD-006">
     <title>CD-006 · 书院纸感前端与文档 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="624.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="624.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="642.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-006</text>
-    <rect x="1350.0" y="630.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="641.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="660.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">书院纸感前端与文档</text>
-    <text x="1104.0" y="677.0" font-size="10.5" fill="var(--al-muted, #52525B)">书院纸感 11 工作台前端与全套文档</text>
+    <rect class="card-main" x="1092.0" y="580.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="580.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="598.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-006</text>
+    <rect x="1350.0" y="586.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="597.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="616.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">书院纸感前端与文档</text>
+    <text x="1104.0" y="633.0" font-size="10.5" fill="var(--al-muted, #52525B)">书院纸感 11 工作台前端与全套文档</text>
   </g>
   <g class="svg-node" data-node-id="CD-007">
     <title>CD-007 · 内置Skill与基线引擎 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="712.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="712.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="730.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-007</text>
-    <rect x="1350.0" y="718.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="729.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="748.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">内置Skill与基线引擎</text>
-    <text x="1104.0" y="765.0" font-size="10.5" fill="var(--al-muted, #52525B)">内置必备 Skills、基线工作台引擎与多宿主配置</text>
+    <rect class="card-main" x="1092.0" y="668.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="668.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="686.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-007</text>
+    <rect x="1350.0" y="674.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="685.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="704.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">内置Skill与基线引擎</text>
+    <text x="1104.0" y="721.0" font-size="10.5" fill="var(--al-muted, #52525B)">内置必备 Skills、基线工作台引擎与多宿主配置</text>
   </g>
-  <rect x="892.0" y="1158.0" width="160" height="40" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-drift, #B91C1C)" stroke-width="1.8"/>
-  <text x="972.0" y="1183.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--al-drift, #B91C1C)">4. 阶段路线与禁区红线</text>
+  <g class="svg-node" data-node-id="CD-008">
+    <title>CD-008 · 全栈回归与端到端测试集 — 点击查看详细解释</title>
+    <rect class="card-main" x="1092.0" y="756.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="756.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="774.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">CD-008</text>
+    <rect x="1350.0" y="762.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="773.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="792.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">全栈回归与端到端测试集</text>
+    <text x="1104.0" y="809.0" font-size="10.5" fill="var(--al-muted, #52525B)">覆盖双核底座、四槽编译、10角色多Agent、十域交互…</text>
+  </g>
+  <rect x="892.0" y="1202.0" width="160" height="40" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-drift, #B91C1C)" stroke-width="1.8"/>
+  <text x="972.0" y="1227.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--al-drift, #B91C1C)">4. 阶段路线与禁区红线</text>
   <g class="svg-node" data-node-id="BND-001">
     <title>BND-001 · 禁止向量切片 Embedding RAG — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="832.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="832.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
-    <text x="1104.0" y="850.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-001</text>
-    <rect x="1350.0" y="838.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
-    <text x="1384.0" y="849.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
-    <text x="1104.0" y="868.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止向量切片 Embedding RAG</text>
-    <text x="1104.0" y="885.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止引入向量切片 Embedding RAG，所有…</text>
+    <rect class="card-main" x="1092.0" y="876.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="876.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
+    <text x="1104.0" y="894.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-001</text>
+    <rect x="1350.0" y="882.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
+    <text x="1384.0" y="893.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
+    <text x="1104.0" y="912.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止向量切片 Embedding RAG</text>
+    <text x="1104.0" y="929.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止引入向量切片 Embedding RAG，所有…</text>
   </g>
   <g class="svg-node" data-node-id="BND-002">
     <title>BND-002 · 禁止直写 active 与无溯源考情入库 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="920.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="920.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
-    <text x="1104.0" y="938.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-002</text>
-    <rect x="1350.0" y="926.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
-    <text x="1384.0" y="937.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
-    <text x="1104.0" y="956.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止直写 active 与无溯源考情入库</text>
-    <text x="1104.0" y="973.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止自动进化写入直写 active 状态；考…</text>
+    <rect class="card-main" x="1092.0" y="964.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="964.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
+    <text x="1104.0" y="982.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-002</text>
+    <rect x="1350.0" y="970.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
+    <text x="1384.0" y="981.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
+    <text x="1104.0" y="1000.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止直写 active 与无溯源考情入库</text>
+    <text x="1104.0" y="1017.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止自动进化写入直写 active 状态；考…</text>
   </g>
   <g class="svg-node" data-node-id="BND-003">
     <title>BND-003 · 禁止考生界面 AI 味废话与工程黑话 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="1008.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="1008.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
-    <text x="1104.0" y="1026.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-003</text>
-    <rect x="1350.0" y="1014.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
-    <text x="1384.0" y="1025.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
-    <text x="1104.0" y="1044.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止考生界面 AI 味废话与工程黑话</text>
-    <text x="1104.0" y="1061.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止考生端界面出现全大写英文眉标、版…</text>
+    <rect class="card-main" x="1092.0" y="1052.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="1052.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
+    <text x="1104.0" y="1070.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-003</text>
+    <rect x="1350.0" y="1058.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
+    <text x="1384.0" y="1069.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
+    <text x="1104.0" y="1088.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止考生界面 AI 味废话与工程黑话</text>
+    <text x="1104.0" y="1105.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止考生端界面出现全大写英文眉标、版…</text>
   </g>
   <g class="svg-node" data-node-id="BND-004">
     <title>BND-004 · 禁止经验阈值硬阻断 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="1096.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="1096.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
-    <text x="1104.0" y="1114.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-004</text>
-    <rect x="1350.0" y="1102.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
-    <text x="1384.0" y="1113.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
-    <text x="1104.0" y="1132.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止经验阈值硬阻断</text>
-    <text x="1104.0" y="1149.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止将 config/advisory_thresholds.js…</text>
+    <rect class="card-main" x="1092.0" y="1140.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="1140.0" width="5" height="76" rx="2" fill="var(--al-drift, #B91C1C)"/>
+    <text x="1104.0" y="1158.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-drift, #B91C1C)">BND-004</text>
+    <rect x="1350.0" y="1146.0" width="68" height="15" rx="3" fill="var(--al-drift_tint, #FEE2E2)"/>
+    <text x="1384.0" y="1157.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-drift, #B91C1C)">禁区红线</text>
+    <text x="1104.0" y="1176.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">禁止经验阈值硬阻断</text>
+    <text x="1104.0" y="1193.0" font-size="10.5" fill="var(--al-muted, #52525B)">红线禁区 · 禁止将 config/advisory_thresholds.js…</text>
   </g>
   <g class="svg-node" data-node-id="MS-001">
     <title>MS-001 · 双核数据底座与领域包 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="1184.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="1184.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="1202.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-001</text>
-    <rect x="1350.0" y="1190.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="1201.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="1220.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">双核数据底座与领域包</text>
-    <text x="1104.0" y="1237.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成领域数据包、26 表业务状态库与双实例 UKB 39…</text>
+    <rect class="card-main" x="1092.0" y="1228.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="1228.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="1246.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-001</text>
+    <rect x="1350.0" y="1234.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="1245.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="1264.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">双核数据底座与领域包</text>
+    <text x="1104.0" y="1281.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成领域数据包、26 表业务状态库与双实例 UKB 39…</text>
   </g>
   <g class="svg-node" data-node-id="MS-002">
     <title>MS-002 · 四槽编译与 ZCode/MCP 接入层 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="1272.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="1272.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="1290.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-002</text>
-    <rect x="1350.0" y="1278.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="1289.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="1308.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">四槽编译与 ZCode/MCP 接入层</text>
-    <text x="1104.0" y="1325.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成四槽确定性上下文编译器、双适配器 AgentGatewa…</text>
+    <rect class="card-main" x="1092.0" y="1316.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="1316.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="1334.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-002</text>
+    <rect x="1350.0" y="1322.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="1333.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="1352.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">四槽编译与 ZCode/MCP 接入层</text>
+    <text x="1104.0" y="1369.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成四槽确定性上下文编译器、双适配器 AgentGatewa…</text>
   </g>
   <g class="svg-node" data-node-id="MS-003">
     <title>MS-003 · 书院纸感 UI 与 v1.0 基线封板 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="1360.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="1360.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
-    <text x="1104.0" y="1378.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-003</text>
-    <rect x="1350.0" y="1366.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
-    <text x="1384.0" y="1377.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
-    <text x="1104.0" y="1396.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">书院纸感 UI 与 v1.0 基线封板</text>
-    <text x="1104.0" y="1413.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成书院纸感 11 工作台 49 页签视觉重构、全套文档…</text>
+    <rect class="card-main" x="1092.0" y="1404.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="1404.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="1422.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-003</text>
+    <rect x="1350.0" y="1410.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="1421.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="1440.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">书院纸感 UI 与 v1.0 基线封板</text>
+    <text x="1104.0" y="1457.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成书院纸感 11 工作台 49 页签视觉重构、全套文档…</text>
   </g>
   <g class="svg-node" data-node-id="MS-004">
-    <title>MS-004 · 开源 ZCode 多 Agent 与多媒体扩展 — 点击查看详细解释</title>
-    <rect class="card-main" x="1092.0" y="1448.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
-    <rect x="1092.0" y="1448.0" width="5" height="76" rx="2" fill="var(--al-planned, #52525B)"/>
-    <text x="1104.0" y="1466.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-planned, #52525B)">MS-004</text>
-    <rect x="1350.0" y="1454.0" width="68" height="15" rx="3" fill="var(--al-planned_tint, #F4F4F5)"/>
-    <text x="1384.0" y="1465.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-planned, #52525B)">待开发</text>
-    <text x="1104.0" y="1484.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">开源 ZCode 多 Agent 与多媒体扩展</text>
-    <text x="1104.0" y="1501.0" font-size="10.5" fill="var(--al-muted, #52525B)">由协作者接入真实开源 ZCode 多智能体编排、OCR/ASR…</text>
+    <title>MS-004 · v2.0 全量十域闭环、10角色多Agent引擎与纸电导出 — 点击查看详细解释</title>
+    <rect class="card-main" x="1092.0" y="1492.0" width="336" height="76" rx="6" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1.1"/>
+    <rect x="1092.0" y="1492.0" width="5" height="76" rx="2" fill="var(--al-verified, #15803D)"/>
+    <text x="1104.0" y="1510.0" class="mono" font-size="10.5" font-weight="700" fill="var(--al-verified, #15803D)">MS-004</text>
+    <rect x="1350.0" y="1498.0" width="68" height="15" rx="3" fill="var(--al-verified_tint, #DCFCE7)"/>
+    <text x="1384.0" y="1509.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--al-verified, #15803D)">已验真</text>
+    <text x="1104.0" y="1528.0" font-size="12" font-weight="700" fill="var(--al-ink, #18181B)">v2.0 全量十域闭环、10角色多Agent引擎与纸电</text>
+    <text x="1104.0" y="1544.0" font-size="11.5" font-weight="700" fill="var(--al-ink, #18181B)">导出</text>
+    <text x="1104.0" y="1561.0" font-size="10.5" fill="var(--al-muted, #52525B)">完成 10 角色多 Agent 编排、demo/llm/zcode 三通道…</text>
   </g>
   <rect x="48" y="1644" width="1344" height="32" rx="4" fill="var(--al-surface, #FFFFFF)" stroke="var(--al-rule, #D4D4D8)" stroke-width="1"/>
   <text x="64" y="1664" font-size="11" fill="var(--al-muted, #52525B)">操作提示：鼠标滚轮无级缩放 · 按住空白处拖动平移 · 点击任意卡片立即在下方/侧栏展开该节点的完整白话解释、设计初衷与代码契约</text>

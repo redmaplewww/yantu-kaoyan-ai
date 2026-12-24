@@ -30,12 +30,57 @@ def connect(db_path: Path | str) -> sqlite3.Connection:
     return con
 
 
+def _migrate_agent_runs_check(con: sqlite3.Connection) -> None:
+    """幂等升级既有库 agent_runs_and_staging 的 adapter_backend CHECK 约束以支持 llm。"""
+    row = con.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='agent_runs_and_staging'"
+    ).fetchone()
+    if not row or not row[0]:
+        return
+    ddl = row[0]
+    if "'llm'" in ddl:
+        return
+    con.execute("PRAGMA foreign_keys = OFF")
+    try:
+        con.execute("ALTER TABLE agent_runs_and_staging RENAME TO _agent_runs_old")
+        con.execute(
+            """CREATE TABLE agent_runs_and_staging (
+                run_id                    TEXT PRIMARY KEY,
+                user_id                   TEXT NOT NULL DEFAULT '',
+                agent_role                TEXT NOT NULL DEFAULT '',
+                adapter_backend           TEXT NOT NULL DEFAULT 'demo' CHECK (adapter_backend IN ('demo', 'zcode', 'llm')),
+                zcode_session_id          TEXT NOT NULL DEFAULT '',
+                zcode_trace_id            TEXT NOT NULL DEFAULT '',
+                compiled_context_hash     TEXT NOT NULL DEFAULT '',
+                blind_preset              TEXT NOT NULL DEFAULT 'normal_study',
+                evolution_candidates_json TEXT NOT NULL DEFAULT '[]',
+                status                    TEXT NOT NULL DEFAULT 'ok',
+                created_at                TEXT NOT NULL DEFAULT ''
+            )"""
+        )
+        con.execute(
+            """INSERT INTO agent_runs_and_staging(
+                   run_id, user_id, agent_role, adapter_backend, zcode_session_id,
+                   zcode_trace_id, compiled_context_hash, blind_preset,
+                   evolution_candidates_json, status, created_at
+               )
+               SELECT run_id, user_id, agent_role, adapter_backend, zcode_session_id,
+                      zcode_trace_id, compiled_context_hash, blind_preset,
+                      evolution_candidates_json, status, created_at
+               FROM _agent_runs_old"""
+        )
+        con.execute("DROP TABLE _agent_runs_old")
+    finally:
+        con.execute("PRAGMA foreign_keys = ON")
+
+
 def init_app_db(db_path: Path | str) -> Path:
-    """幂等创建 26 张业务表。"""
+    """幂等创建 26 张业务表并执行平滑约束升级。"""
     path = Path(db_path)
     con = connect(path)
     try:
         con.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+        _migrate_agent_runs_check(con)
         con.commit()
     finally:
         con.close()

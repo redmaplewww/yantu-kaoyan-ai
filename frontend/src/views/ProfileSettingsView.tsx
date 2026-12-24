@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Download, Save, Send, ShieldCheck } from "lucide-react";
-import { api } from "../api";
+import { Download, Save, Send, ShieldCheck, UserPlus } from "lucide-react";
+import { api, exportDownloadUrl, getActiveUserId, setActiveUserId } from "../api";
 import { useResource } from "../useResource";
 import type { Booklist, ProfileData, Thresholds } from "../types";
 import {
@@ -71,6 +71,53 @@ export default function ProfileSettingsView() {
   const [fbCat, setFbCat] = useState("feature");
   const [fbText, setFbText] = useState("");
   const [fbContact, setFbContact] = useState("");
+  const [users, setUsers] = useState<any[]>([]);
+  const [newUserName, setNewUserName] = useState("");
+
+  useEffect(() => {
+    api.get<{ users: any[] }>("/api/auth/users").then((res) => setUsers(res.users ?? [])).catch(() => {});
+  }, []);
+
+  const switchAccount = (uid: string) => {
+    setActiveUserId(uid);
+    reload();
+    showNotice("success", `已切换至账号 ${uid}`);
+  };
+
+  const createGuest = async () => {
+    try {
+      const res = await api.post<any>("/api/auth/guest", {});
+      if (res?.user_id) {
+        setActiveUserId(res.user_id);
+        const list = await api.get<{ users: any[] }>("/api/auth/users");
+        setUsers(list.users ?? []);
+        reload();
+        showNotice("success", `已创建并进入独立游客空间：${res.display_name}`);
+      }
+    } catch (e: any) {
+      showNotice("danger", e?.message || "创建游客账号失败");
+    }
+  };
+
+  const registerLocal = async () => {
+    if (!newUserName.trim()) return;
+    try {
+      const res = await api.post<any>("/api/auth/register", {
+        username: newUserName.trim(),
+        display_name: newUserName.trim(),
+      });
+      setNewUserName("");
+      if (res?.user_id) {
+        setActiveUserId(res.user_id);
+        const list = await api.get<{ users: any[] }>("/api/auth/users");
+        setUsers(list.users ?? []);
+        reload();
+        showNotice("success", `已注册并切换至：${res.display_name}`);
+      }
+    } catch (e: any) {
+      showNotice("danger", e?.message || "注册失败");
+    }
+  };
 
   useEffect(() => {
     if (!data) return;
@@ -621,7 +668,7 @@ export default function ProfileSettingsView() {
                   <strong>全量学习数据备份</strong>
                   <div className="small muted">包含画像、目标院校、任务、复盘、错题与个人知识快照</div>
                 </div>
-                <a className="btn btn-primary btn-sm" href="/api/profile/export" download>
+                <a className="btn btn-primary btn-sm" href={exportDownloadUrl("/api/profile/export")} download>
                   <Download size={14} />
                   下载 JSON
                 </a>
@@ -629,16 +676,50 @@ export default function ProfileSettingsView() {
               <div className="row-between card-inner">
                 <div>
                   <strong>纸质错题自测卷</strong>
-                  <div className="small muted">无答案做题卷与独立解析卷（后续接通版式导出）</div>
+                  <div className="small muted">无答案做题卷与分页独立解析卷</div>
                 </div>
-                <Pill>框架就绪</Pill>
+                <div className="actions-row">
+                  <a className="btn btn-primary btn-sm" href={exportDownloadUrl("/api/export/error-paper?format=docx")} download>
+                    DOCX
+                  </a>
+                  <a className="btn btn-sm" href={exportDownloadUrl("/api/export/error-paper?format=html")} target="_blank" rel="noreferrer">
+                    打印版
+                  </a>
+                </div>
               </div>
               <div className="row-between card-inner">
                 <div>
                   <strong>口袋背诵卡包</strong>
-                  <div className="small muted">数学二级结论、熟词僻义与政治帽子题打印卡</div>
+                  <div className="small muted">熟词僻义、数学前提核查与政治定位词对照卡</div>
                 </div>
-                <Pill>框架就绪</Pill>
+                <div className="actions-row">
+                  <a className="btn btn-primary btn-sm" href={exportDownloadUrl("/api/export/pocket-cards?format=docx")} download>
+                    DOCX
+                  </a>
+                  <a className="btn btn-sm" href={exportDownloadUrl("/api/export/pocket-cards?format=html")} target="_blank" rel="noreferrer">
+                    打印版
+                  </a>
+                </div>
+              </div>
+              <div className="card-inner stack-sm">
+                <div className="row-between">
+                  <strong>多账号与游客空间</strong>
+                  <button type="button" className="btn btn-sm" onClick={createGuest}>
+                    <UserPlus size={13} />
+                    体验游客空间
+                  </button>
+                </div>
+                <div className="row wrap">
+                  <select className="select" value={getActiveUserId()} onChange={(e) => switchAccount(e.target.value)} style={{ flex: 1 }}>
+                    {users.map((u) => (
+                      <option key={u.user_id} value={u.user_id}>
+                        {u.display_name || u.username}（{u.user_id}）
+                      </option>
+                    ))}
+                  </select>
+                  <input className="input" placeholder="新本地账号名" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} style={{ width: 150 }} />
+                  <button type="button" className="btn btn-sm" onClick={registerLocal}>注册</button>
+                </div>
               </div>
               <div className="row small muted">
                 <ShieldCheck size={14} />

@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5 -->
-<!-- anchorline-doc-sha256: 8681004fed0cb257279f2fd1e82b5f74236fefba520f2723f798d09b5b5643b0 -->
+<!-- anchorline-source-sha256: d5f27aa70658b79afeafa5a42439ee953de52cf9f9f08e2024fdc9ab29dc6aee -->
+<!-- anchorline-doc-sha256: 46bc32acdf777aa91ab7212ab195808d3e69bbb674980577a2b3147c3f059a36 -->
 # 03 · 代码维度规范与模块解耦边界 (`CD-*`)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.4) ｜ **Revision**：`r20` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.6) ｜ **Revision**：`r33` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 本文档对应架构流程图 [`../diagrams/project-flowchart.svg`](../diagrams/project-flowchart.svg) 底层 **L3 代码架构泳道**。静态依赖审计器会自动扫描源码 `import`，凡命中 `forbidden_dependencies` 跨层逆向引用的改动直接判为路径违规。
@@ -90,4 +90,16 @@
 - **允许依赖模块**：仅标准库/基础层
 - **严禁依赖模块 (`forbidden_dependencies`)**：`frontend/**`
 - **配套测试路径 (`test_paths`)**：`scripts/bootstrap_dev.py`
+
+## `CD-008` （分层：`plugin` · 已验真）
+
+- **白话一句话职责 (`plain_summary`)**：覆盖双核底座、四槽编译、10角色多Agent、十域交互与纸电导出的自动化测试套件
+- **通俗详解 (`plain_detail`)**：统一归口 tests/** 下全部既有回归测试与 v2.0 全量功能闭环测试，防止产生未归属孤儿测试文件。
+- **设计初衷 (`design_rationale`)**：将 tests/** 显式纳入独立测试代码节点，确保新增测试套件通过 PATH-03 归属门禁且不反向污染生产层依赖。
+- **归属路径 (`owned_paths`)**：`tests/**`
+- **核心入口符号 (`entrypoints`)**：`tests/test_domain_and_schema.py`, `tests/test_mcp_api.py`, `tests/test_full_scale_features.py`
+- **承接功能节点 (`function_ids`)**：`FN-001`, `FN-002`, `FN-003`, `FN-004`, `FN-005`, `FN-006`
+- **允许依赖模块**：`CD-001`, `CD-002`, `CD-003`, `CD-004`, `CD-005`
+- **严禁依赖模块 (`forbidden_dependencies`)**：`frontend/**`
+- **配套测试路径 (`test_paths`)**：`tests/test_domain_and_schema.py`, `tests/test_facade_context_bridge.py`, `tests/test_mcp_api.py`, `tests/test_profile_and_kb_center.py`, `tests/test_ukb_core_and_growth.py`, `tests/test_full_scale_features.py`
 

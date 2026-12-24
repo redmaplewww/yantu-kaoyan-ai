@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5 -->
-<!-- anchorline-doc-sha256: 298d1f8b73ba9f6b4864d37cfc8cb4fe565636283bacd0357e3defac71d2ab33 -->
+<!-- anchorline-source-sha256: d5f27aa70658b79afeafa5a42439ee953de52cf9f9f08e2024fdc9ab29dc6aee -->
+<!-- anchorline-doc-sha256: 5044b891b6a4e7cf9084ad40290af970a0c7c0ce45297a77e0588fd3b992303c -->
 # 00 · 最高基线宪章与开发路线 (Supreme Baseline)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.4) ｜ **Revision**：`r20` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.6) ｜ **Revision**：`r33` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 ## 1. 北极星定位与开发主线
@@ -16,12 +16,15 @@
 
 ## 2. 当前修改焦点与下一步航向
 
-- **当前认领节点**：`CD-004, CD-006, CD-007, FN-005, FN-006, PRD-005, PRD-006`
-- **当前修改内容说明**：打包项目内置 8 大必备 Skills、AnchorLine 三视角基线工作台便携运行时、多宿主自动发现配置与一键引导脚本
-- **允许触碰的代码范围**：`.agents/**, .gitignore, .mcp.json, .zcode/**, AGENTS.md, LICENSE, README.md, UKB复用与改造适配方案.md, backend/agent_bridge/**, backend/kb/**, backend/main.py, backend/mcp_server/**, backend/ukb_core/**, config/**, docs/*.md, frontend/index.html, frontend/package.json, frontend/pnpm-lock.yaml, frontend/src/**, frontend/tsconfig.json, frontend/vite.config.ts, pyproject.toml, requirements.txt, scripts/**, scripts/bootstrap_dev.py, skills/**, tests/test_domain_and_schema.py, tests/test_facade_context_bridge.py, tests/test_mcp_api.py, tests/test_profile_and_kb_center.py, tests/test_ukb_core_and_growth.py, zcode-plugin/**, 功能全景设计方案.md, 知识库与自进化设计方案.md`
+- **当前认领节点**：`PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006, FN-001, FN-002, FN-003, FN-004, FN-005, FN-006, CD-001, CD-002, CD-004, CD-005, CD-006, CD-008`
+- **当前修改内容说明**：执行 v2.0 全量开发：数据层微升级、10角色多Agent与LLM通道、零依赖docx/文档解析/十域引擎、FastAPI全路由与11工作台全交互闭环
+- **允许触碰的代码范围**：`.gitignore, LICENSE, README.md, UKB复用与改造适配方案.md, backend/__init__.py, backend/agent_bridge/**, backend/db/**, backend/kb/**, backend/main.py, backend/mcp_server/**, backend/settings.py, backend/ukb_core/**, config/**, docs/*.md, frontend/index.html, frontend/package.json, frontend/pnpm-lock.yaml, frontend/src/**, frontend/tsconfig.json, frontend/vite.config.ts, requirements.txt, tests/**, tests/test_domain_and_schema.py, tests/test_facade_context_bridge.py, tests/test_mcp_api.py, tests/test_profile_and_kb_center.py, tests/test_ukb_core_and_growth.py, zcode-plugin/**, 功能全景设计方案.md, 知识库与自进化设计方案.md`
 - **受牵连耦合面**：产品 `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` ｜ 功能 `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` ｜ 工作流 `WF-001, WF-002, WF-003, WF-004` ｜ 提示词 `PRM-001`
 - **下一步推进方向**：
-  1. 运行 bootstrap_dev.py --check、25 项 pytest、前端构建与 AnchorLine check --strict 并推送 GitHub
+  1. 升级 app_schema.sql CHECK 约束与幂等迁移，补齐五卷种与双英语种子数据
+  1. 新建 backend/agent_bridge/roles.py、llm_adapter.py 与 zcode-plugin 角色技能包
+  1. 新建 backend/kb/export_center.py、doc_ingestor.py、domain_engines.py
+  1. 扩展 backend/main.py 与全部 11 个前端工作台
 
 ## 3. 严禁漂移红线与非目标边界 (`BND-*`)
 
@@ -39,7 +42,7 @@
 | `MS-001` | 双核数据底座与领域包 | completed | 100.0% (3/3 已验) | 完成领域数据包、26 表业务状态库与双实例 UKB 39 表内核及生长机制 | - |
 | `MS-002` | 四槽编译与 ZCode/MCP 接入层 | completed | 100.0% (4/4 已验) | 完成四槽确定性上下文编译器、双适配器 AgentGateway、stdio MCP 服务与 FastAPI 47 路由 | - |
 | `MS-003` | 书院纸感 UI 与 v1.0 基线封板 | completed | 100.0% (12/12 已验) | 完成书院纸感 11 工作台 49 页签视觉重构、全套文档脱敏收口与 v1.0 基线正式封板 | - |
-| `MS-004` | 开源 ZCode 多 Agent 与多媒体扩展 | planned | 0.0% (0/0 已验) | 由协作者接入真实开源 ZCode 多智能体编排、OCR/ASR/TTS 与纸质 DOCX/PDF 导出引擎 | - |
+| `MS-004` | v2.0 全量十域闭环、10角色多Agent引擎与纸电导出 | completed | 100.0% (1/1 已验) | 完成 10 角色多 Agent 编排、demo/llm/zcode 三通道网关、零依赖 docx/HTML 导出、多格式文档/草稿解析以及全部 11 个工作台十域完整交互闭环 | - |
 
 ## 5. 实验沙盒豁免白名单 (`meta.sandbox_whitelist`)
 

@@ -1,6 +1,6 @@
 # 架构与接口参考手册
 
-本文档提供「研途」当前 v1.0 代码基线的精确目录职责、数据边界、REST/SSE 路由清单及 stdio MCP 协议速查。
+本文档提供「研途」当前 v2.0 代码基线的精确目录职责、数据边界、REST/SSE 路由清单及 stdio MCP 协议速查。
 
 ---
 
@@ -9,7 +9,7 @@
 ```text
 .
 ├── backend/
-│   ├── main.py                      # FastAPI 入口、47 条 REST/SSE 路由与 SPA 静态托管
+│   ├── main.py                      # FastAPI 入口、基础 REST/SSE 路由与 SPA 静态托管
 │   ├── settings.py                  # 数据目录与双实例 UKB 路径解析
 │   ├── db/
 │   │   ├── app_schema.sql           # 26 张关系型业务状态表（WAL + 外键约束）
@@ -40,7 +40,7 @@
 │       ├── components/{ShellLayout.tsx,TutorDrawer.tsx,ui.tsx}
 │       └── views/                   # 11 个工作台视图
 ├── zcode-plugin/                    # 开源 ZCode 本地插件骨架与辅导协议 Skill
-├── tests/                           # 5 个测试模块（25 项自动化用例）
+├── tests/                           # 6 个测试模块（29 项自动化用例）
 ├── docs/                            # 设计方案、交接手册与接口文档
 └── .anchorline/                     # 最高基线 v1.0（baseline.json / 图档 / 00–04 文档 / 离线工作台）
 ```
@@ -59,7 +59,7 @@
 
 ---
 
-## 3. FastAPI REST 与 SSE 路由速查（47 项）
+## 3. FastAPI 基础 REST 与 SSE 路由速查
 
 | 域 | 方法与路径 | 说明 |
 | :--- | :--- | :--- |
@@ -95,3 +95,14 @@
 | `kaoyan_read_kb` | `scope`, `entry_id`, `blind_preset` | 越界返回 `OUT_OF_BLIND_SCOPE` |
 | `kaoyan_get_student_twin` | `user_id`, `subject` | 隔离读取指定学生画像与薄弱盲区 |
 | `kaoyan_stage_evolution` | `user_id`, `payload` | 仅允许 `trial / candidate / quarantined`，硬拒 `active` |
+
+---
+
+## 5. v2.0 新增闭环模块与核心路由
+
+- **`backend/agent_bridge/roles.py`**：10 角色专业编排器（系统提示词、协同路由、离线专家推理与可执行动作芯片）。
+- **`backend/agent_bridge/llm_adapter.py`**：OpenAI 兼容流式 `/chat/completions` 适配器（`<think>` 剥离、整块 `latex_block` 拆分、受双盲守卫保护的 4 工具循环）。
+- **`backend/kb/export_center.py`**：纯 Python 零依赖 Word OOXML `.docx` 与 A4 可打印 HTML 导出（无答案错题卷+解析卷、三科口袋卡、复试学术简历）。
+- **`backend/kb/doc_ingestor.py`**：`.txt / .md / .docx / .pdf` 多格式解析、多参考书冲突并存检测与 OCR/草稿题干错步分离器。
+- **`backend/kb/domain_engines.py`**：专业方向诊断、扩充院校池、新旧大纲对比、防崩盘重排、假努力识别、五卷种计算力热身、英语四模式词测与顽固词微短文/精批、政治 A/B 双轨多选刷题与三阶抽背、专业课回忆真题推导与黑话翻译、严格双盲模考运行器、复试导师 50 问/英文自述/套磁信/调剂核验。
+- **`backend/kb/v2_routes.py`**：挂载全部 v2.0 REST 路由（`/api/agent/{config,action}`、`/api/auth/{users,register,guest}`、`/api/export/{error-paper,pocket-cards,resume}`、`/api/kb/upload-doc`、`/api/ocr/parse`、`/api/macro/{diagnose-major,calibrate,syllabus-diff,replan,stage-gate/*}`、`/api/schools/import-preset`、`/api/habits/rest-voucher`、`/api/reviews/auto-score`、`/api/math/{explain,calc-warmup*,radar-quiz*,errors/*/variants}`、`/api/english/{vocab/*,reading/*,corpus,materials}`、`/api/politics/{mcq*,recite-eval,mock-paper}`、`/api/major/{nodes/mastery,past-exam/derive,terms,jargon-translate}`、`/api/subjective/grade`、`/api/mockexam/{start,submit,sprint-state}`、`/api/reexam/{resume,pressure-questions,mock-interview,oral-intro,outreach-email,adjust-check}`、`/api/admin/intake/{id}/decide`）。

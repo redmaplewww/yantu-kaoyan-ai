@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5 -->
-<!-- anchorline-doc-sha256: 93e51b7166504c81313c1065cae388e337534f222729e3a63e72777d1aef259f -->
+<!-- anchorline-source-sha256: d5f27aa70658b79afeafa5a42439ee953de52cf9f9f08e2024fdc9ab29dc6aee -->
+<!-- anchorline-doc-sha256: abe08473785498f41f92aabfaeda4e03db37e15c2137ddf77a757b43990ee09d -->
 # 01 · 产品维度规范与使用逻辑图解说明 (`PRD-*`)
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.4) ｜ **Revision**：`r20` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.6) ｜ **Revision**：`r33` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 本文档对应架构流程图 [`../diagrams/project-flowchart.svg`](../diagrams/project-flowchart.svg) 顶层 **L1 产品维度泳道**。任何代码或功能修改若在未获 `AMD-*` 批准的情况下改变了下述已锁定节点的 `usage_logic`（用户操作序列、系统反馈契约或公共入口），均将被审计器判定为 **`UNAPPROVED_USAGE_DRIFT`**。
@@ -50,15 +50,15 @@
 - [x] 无 source_ref 的考情记录被数据库 CHECK 约束拒绝入库
 - [x] 支持勾选 2–4 所院校展开并排 PK 对比与考务时间轴展示
 
-## `PRD-003` 四科提分工坊集群（v1 · 已验真 · 🔒 已锁定基线）
+## `PRD-003` 四科提分工坊集群（v2 · 已验真 · 🔒 已锁定基线）
 
 - **白话一句话职责 (`plain_summary`)**：数英政专四科全闭环提分工坊
-- **通俗详解 (`plain_detail`)**：包含数学（讲解/错题断点/L1-L3变式/费曼/热力雷达/计算力）、英语（立体翻卡/长难句/四步翻译/写作/意群视读/模拟资料）、政治（五科图谱与史纲时间轴/微习惯/A-B排雷/时政/分析题抽背）与专业课（参考书编译/知识树/真题/文理双轨/跨考护航）。
+- **通俗详解 (`plain_detail`)**：包含数学（五卷种考纲与三层讲解/错题断点与草稿分离/L1-L3变式/费曼追问/热力雷达微测/10分钟计算力热身/纸质docx导出）、英语（四模式立体翻卡与顽固词串词短文/点词精读与六类干扰雷达/四步翻译与作文精批/反模板语料/TTS意群跟读/模拟资料）、政治（五科图谱与史纲时间轴/微习惯/单选与多选A-B双轨排雷刷题/时政映射/分析题三阶抽背评测/模拟卷）与专业课（多格式文件上传编译与多书观点并存/知识树/回忆版真题溯源推导/文理双轨闪卡与精批/跨考先修清单与术语翻译）。
 - **设计初衷 (`design_rationale`)**：四科认知规律不同，分设专用交互工作台以消除通用聊天框低效感。
 - **目标角色与场景**：考研备考考生 — 针对四科不同提分规律执行高频闭环练习与错题彻底销项。
 - **交互入口面**：左侧导航 · 四科工坊（数学/英语/政治/专业课）
 - **受保护公共入口标识**：`/api/math/workspace`, `/api/english/workspace`, `/api/politics/workspace`, `/api/major/workspace`, `/api/subjective/submit`
-- **明确非目标**：不在 v1.0 阶段内置真实 OCR/语音识别模型推理服务
+- **明确非目标**：不强制绑定单一付费云端 OCR/ASR 供应商；采用零依赖本地文档解析、结构化草稿分离与浏览器原生语音能力渐进增强
 
 ### 产品使用逻辑契约（User-Observable Usage Logic）
 
@@ -113,15 +113,15 @@
 - [x] 手动新建知识卡默认进入 personal 库 trial 状态，绝不直写 public 或 active
 - [x] 沙盒在 mock_exam_strict 下返回完整 excluded_categories 且无泄题条目
 
-## `PRD-006` AI 认知档案与流式导师抽屉（v1 · 已验真 · 🔒 已锁定基线）
+## `PRD-006` AI 认知档案与流式导师抽屉（v2 · 已验真 · 🔒 已锁定基线）
 
 - **白话一句话职责 (`plain_summary`)**：流式导师抽屉、认知治理与 ZCode 接入台
-- **通俗详解 (`plain_detail`)**：提供宽屏并排停靠流式 AI 导师抽屉、个人活跃盲区与规则治理（置顶/停用）、10 大 ZCode 角色插槽与安全护栏状态台。
+- **通俗详解 (`plain_detail`)**：提供宽屏并排停靠流式 AI 导师抽屉（含动作芯片一键写回与候选沉淀采纳）、个人活跃盲区与规则治理、内建 10 角色专业编排引擎、demo/llm/zcode 三通道网关切换、安全护栏与公共待审提案审批台。
 - **设计初衷 (`design_rationale`)**：通过统一网关契约把 UI 与底层多 Agent 编排彻底解耦，方便外部团队无缝接入开源 ZCode。
 - **目标角色与场景**：考研备考考生 / 多 Agent 开发者 — 在透明可控的盲测策略下获得分步讲解，并查看 AI 认知状态与多 Agent 接入情况。
 - **交互入口面**：右侧 AI 导师抽屉 & 左侧导航 · AI 认知与接入
-- **受保护公共入口标识**：`/api/ukb/glassbox`, `/api/ukb/rules/{entry_id}`, `/api/agent/status`, `/api/agent/stream`, `/api/admin/overview`
-- **明确非目标**：不在本仓实现完整 10 角色多 Agent 内部编排逻辑（交由 ZCode 协作者扩展）
+- **受保护公共入口标识**：`/api/ukb/glassbox`, `/api/ukb/rules/{entry_id}`, `/api/agent/status`, `/api/agent/config`, `/api/agent/stream`, `/api/agent/action`, `/api/admin/overview`, `/api/admin/intake/{intake_id}/decide`
+- **明确非目标**：不在仓库内硬编码任何真实模型 API Key；外部 LLM/ZCode 凭据仅在运行时通过环境变量或本地内存配置注入
 
 ### 产品使用逻辑契约（User-Observable Usage Logic）
 

@@ -11,17 +11,21 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.agent_bridge.contracts import ROLE_LABELS, AgentTurnRequest
 from backend.agent_bridge.gateway import create_gateway, normalize_backend_name
+from backend.agent_bridge.llm_adapter import is_llm_configured, resolve_llm_config
+from backend.agent_bridge.roles import list_role_specs_payload
 from backend.agent_bridge.zcode_adapter import _resolve_cli
 from backend.db.connection import connect
 from backend.db.seed_demo import DEMO_USER_ID, ensure_data_initialized
 from backend.kb.context_compiler import compile_context
+from backend.kb.domain_engines import detect_fake_effort_and_score, grade_subjective_text
+from backend.kb.v2_routes import router as v2_router
 from backend.settings import (
     FRONTEND_DIST,
     PLUGIN_DIR,
@@ -312,20 +316,31 @@ def _build_full_profile(user_id: str = DEMO_USER_ID) -> dict | None:
     return merged
 
 
+def _header_uid(request: Request | None, explicit: str | None = None) -> str:
+    if explicit and str(explicit).strip():
+        return str(explicit).strip()
+    if request is not None:
+        hdr = request.headers.get("X-Kaoyan-User", "").strip()
+        if hdr:
+            return hdr
+    return DEMO_USER_ID
+
+
 @app.get("/api/profile")
-def get_profile(user_id: str = Query(default=DEMO_USER_ID)):
-    prof = _build_full_profile(user_id)
+def get_profile(request: Request, user_id: str | None = Query(default=None)):
+    uid = _header_uid(request, user_id)
+    prof = _build_full_profile(uid)
     if prof is None:
-        return _api_error(404, "USER_NOT_FOUND", f"user {user_id!r} not found")
+        return _api_error(404, "USER_NOT_FOUND", f"user {uid!r} not found")
     return prof
 
 
 @app.put("/api/profile")
-def update_profile(payload: dict = Body(default={}),
+def update_profile(request: Request, payload: dict = Body(default={}),
                    user_id: str | None = Query(default=None)):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or user_id or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id") or user_id)
     con = _conn()
     try:
         if con.execute("SELECT 1 FROM user_profiles WHERE user_id=?", (uid,)).fetchone() is None:
@@ -465,11 +480,11 @@ def update_profile(payload: dict = Body(default={}),
 
 
 @app.put("/api/profile/thresholds")
-def update_profile_thresholds(payload: dict = Body(default={}),
+def update_profile_thresholds(request: Request, payload: dict = Body(default={}),
                               user_id: str | None = Query(default=None)):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or user_id or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id") or user_id)
     raw = payload.get("thresholds") if isinstance(payload.get("thresholds"), dict) else payload
     changes: dict = {}
     for key in THRESHOLD_KEYS:
@@ -511,8 +526,8 @@ def update_profile_thresholds(payload: dict = Body(default={}),
 
 
 @app.get("/api/profile/export")
-def export_profile(user_id: str = Query(default=DEMO_USER_ID)):
-    uid = user_id
+def export_profile(request: Request, user_id: str | None = Query(default=None)):
+    uid = _header_uid(request, user_id)
     full = _build_full_profile(uid)
     if full is None:
         return _api_error(404, "USER_NOT_FOUND", f"user {uid!r} not found")
@@ -600,13 +615,13 @@ def export_profile(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.post("/api/feedback")
-def submit_feedback(payload: dict = Body(default={})):
+def submit_feedback(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
     content = str(payload.get("content") or "").strip()
     if not content:
         return _api_error(400, "FIELD_MISSING", "content is required")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     category = str(payload.get("category") or "general").strip() or "general"
     contact = str(payload.get("contact") or "").strip()
     rid = "fb_" + uuid.uuid4().hex[:12]
@@ -644,7 +659,8 @@ def health():
 
 
 @app.get("/api/dashboard")
-def dashboard(user_id: str = Query(default=DEMO_USER_ID)):
+def dashboard(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     today = _today()
     con = _conn()
     try:
@@ -795,7 +811,8 @@ def toggle_task(payload: dict = Body(default={})):
 
 
 @app.post("/api/pomodoro/complete")
-def complete_pomodoro(payload: dict = Body(default={})):
+def complete_pomodoro(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     subject = str(payload.get("subject") or "数学")
     planned = int(payload.get("planned_minutes") or 25)
     actual = int(payload.get("actual_minutes") if payload.get("actual_minutes") is not None else planned)
@@ -810,13 +827,13 @@ def complete_pomodoro(payload: dict = Body(default={})):
         con.execute(
             """INSERT INTO pomodoro_sessions(id,user_id,task_id,subject,planned_minutes,actual_minutes,
                    interrupted_count,started_at) VALUES (?,?,?,?,?,?,?,?)""",
-            (pid, DEMO_USER_ID, task_id, subject, planned, actual, interrupted,
+            (pid, uid, task_id, subject, planned, actual, interrupted,
              datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")),
         )
         con.commit()
         total = con.execute(
             "SELECT COALESCE(SUM(actual_minutes),0) AS n FROM pomodoro_sessions WHERE user_id=? AND started_at LIKE ?",
-            (DEMO_USER_ID, f"{today}%"),
+            (uid, f"{today}%"),
         ).fetchone()["n"]
         session = dict(con.execute("SELECT * FROM pomodoro_sessions WHERE id=?", (pid,)).fetchone())
         return {"ok": True, "session": session, "today_total_actual_minutes": total}
@@ -825,22 +842,55 @@ def complete_pomodoro(payload: dict = Body(default={})):
 
 
 @app.post("/api/reviews")
-def submit_review(payload: dict = Body(default={})):
+def submit_review(request: Request, payload: dict = Body(default={})):
     required = ["score_execution", "score_focus", "score_net_gain", "score_habits", "score_reflection"]
-    scores = {}
-    for key in required:
-        if payload.get(key) is None:
-            raise HTTPException(status_code=400, detail=f"{key} required")
-        try:
-            scores[key] = max(0, min(100, int(payload[key])))
-        except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail=f"{key} must be integer")
-    weights = _weights()
-    total = _compute_total(scores, weights)
+    uid = _header_uid(request, payload.get("user_id"))
     d = str(payload.get("review_date") or _today())
     flags = payload.get("fake_effort_flags") or []
     if isinstance(flags, str):
         flags = [flags]
+    auto_compute = bool(payload.get("auto_compute"))
+    scores = {}
+    if auto_compute and any(payload.get(k) is None for k in required):
+        con_tmp = _conn()
+        try:
+            tasks = [dict(r) for r in con_tmp.execute(
+                "SELECT * FROM daily_tasks WHERE user_id=? AND task_date=?", (uid, d)
+            ).fetchall()]
+            pom = con_tmp.execute(
+                "SELECT COUNT(*) AS cnt, COALESCE(SUM(actual_minutes),0) AS mins FROM pomodoro_sessions WHERE user_id=? AND started_at LIKE ?",
+                (uid, f"{d}%"),
+            ).fetchone()
+            habits = [dict(r) for r in con_tmp.execute(
+                """SELECT h.id, COALESCE(c.completed,0) AS completed, COALESCE(c.rest_voucher_used,0) AS rest_voucher_used
+                   FROM habit_definitions h LEFT JOIN habit_checkins c ON c.habit_id=h.id AND c.checkin_date=?
+                   WHERE h.user_id=? AND h.is_enabled=1""", (d, uid)
+            ).fetchall()]
+            err_cnt = con_tmp.execute(
+                "SELECT COUNT(*) AS n FROM error_questions WHERE user_id=? AND created_at LIKE ?",
+                (uid, f"{d}%"),
+            ).fetchone()["n"]
+        finally:
+            con_tmp.close()
+        auto_res = detect_fake_effort_and_score(
+            tasks, int(pom["mins"]), int(pom["cnt"]), habits, int(err_cnt),
+            reflection_text=str(payload.get("blocker_text") or "") + str(payload.get("next_day_fix") or ""),
+            weights=_weights(uid),
+        )
+        for key in required:
+            scores[key] = max(0, min(100, int(payload[key]) if payload.get(key) is not None else int(auto_res["scores"][key])))
+        if not flags:
+            flags = auto_res["fake_effort_flags"]
+    else:
+        for key in required:
+            if payload.get(key) is None:
+                raise HTTPException(status_code=400, detail=f"{key} required")
+            try:
+                scores[key] = max(0, min(100, int(payload[key])))
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=400, detail=f"{key} must be integer")
+    weights = _weights(uid)
+    total = _compute_total(scores, weights)
     con = _conn()
     try:
         con.execute(
@@ -854,14 +904,15 @@ def submit_review(payload: dict = Body(default={})):
                    score_reflection=excluded.score_reflection, total_score=excluded.total_score,
                    mood=excluded.mood, blocker_text=excluded.blocker_text,
                    next_day_fix=excluded.next_day_fix, fake_effort_flags_json=excluded.fake_effort_flags_json""",
-            (f"rev_{d}", DEMO_USER_ID, d, scores["score_execution"], scores["score_focus"],
+            (f"rev_{uid}_{d}" if uid != DEMO_USER_ID else f"rev_{d}", uid, d,
+             scores["score_execution"], scores["score_focus"],
              scores["score_net_gain"], scores["score_habits"], scores["score_reflection"], total,
              str(payload.get("mood") or ""), str(payload.get("blocker_text") or ""),
              str(payload.get("next_day_fix") or ""), json.dumps(flags, ensure_ascii=False)),
         )
         con.commit()
         review = dict(con.execute(
-            "SELECT * FROM daily_reviews WHERE user_id=? AND review_date=?", (DEMO_USER_ID, d)
+            "SELECT * FROM daily_reviews WHERE user_id=? AND review_date=?", (uid, d)
         ).fetchone())
         review["fake_effort_flags"] = _parse_json(review["fake_effort_flags_json"], [])
         return {"ok": True, "review": review, "total_score": total, "weights": weights}
@@ -871,9 +922,10 @@ def submit_review(payload: dict = Body(default={})):
 
 # --------------------------------------------------------------------- 择校与宏观规划
 @app.get("/api/schools")
-def list_schools(zone: str | None = None, math_type: str | None = None,
+def list_schools(request: Request, zone: str | None = None, math_type: str | None = None,
                  tier: str | None = None, province: str | None = None,
-                 user_id: str = Query(default=DEMO_USER_ID)):
+                 user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     con = _conn()
     try:
         targets = [dict(r) for r in con.execute(
@@ -936,7 +988,8 @@ def list_schools(zone: str | None = None, math_type: str | None = None,
 
 
 @app.post("/api/schools/target")
-def set_target_school(payload: dict = Body(default={})):
+def set_target_school(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     school_code = str(payload.get("school_code") or "").strip()
     tier = str(payload.get("tier") or "").strip()
     if not school_code:
@@ -953,7 +1006,7 @@ def set_target_school(payload: dict = Body(default={})):
         note = str(payload.get("calibration_note") or "")
         existing = con.execute(
             "SELECT id FROM user_target_schools WHERE user_id=? AND school_code=?",
-            (DEMO_USER_ID, school_code),
+            (uid, school_code),
         ).fetchone()
         if existing:
             con.execute(
@@ -966,7 +1019,7 @@ def set_target_school(payload: dict = Body(default={})):
             con.execute(
                 """INSERT INTO user_target_schools(id,user_id,school_code,major_code,tier,target_score,
                        calibration_note,created_at) VALUES (?,?,?,?,?,?,?,?)""",
-                (tid, DEMO_USER_ID, school_code, major_code, tier, target_score, note, now_iso()),
+                (tid, uid, school_code, major_code, tier, target_score, note, now_iso()),
             )
         # 动态校准建议：取该校最新 admission fact
         fact = con.execute(
@@ -1004,7 +1057,8 @@ def set_target_school(payload: dict = Body(default={})):
 
 
 @app.get("/api/macro/plan")
-def macro_plan(user_id: str = Query(default=DEMO_USER_ID)):
+def macro_plan(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     thresholds = _effective_thresholds(user_id)
     con = _conn()
     try:
@@ -1055,7 +1109,8 @@ def macro_plan(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.get("/api/macro/milestones")
-def macro_milestones(exam_cycle: int | None = None, user_id: str = Query(default=DEMO_USER_ID)):
+def macro_milestones(request: Request, exam_cycle: int | None = None, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     con = _conn()
     try:
         if exam_cycle is None:
@@ -1102,7 +1157,8 @@ def _node_workspace(con, user_id: str, domain: str) -> list[dict]:
 
 
 @app.get("/api/math/workspace")
-def math_workspace(math_type: str | None = None, user_id: str = Query(default=DEMO_USER_ID)):
+def math_workspace(request: Request, math_type: str | None = None, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     thresholds = _effective_thresholds(user_id)
     con = _conn()
     try:
@@ -1174,11 +1230,11 @@ def _domain_from_node(node_id: str | None, subject: str = "math") -> str:
 
 
 @app.post("/api/math/errors")
-def create_error(payload: dict = Body(default={})):
+def create_error(request: Request, payload: dict = Body(default={})):
     stem = str(payload.get("stem_md") or "").strip()
     if not stem:
         raise HTTPException(status_code=400, detail="stem_md required")
-    user_id = str(payload.get("user_id") or DEMO_USER_ID)
+    user_id = _header_uid(request, payload.get("user_id"))
     node_id = payload.get("node_id")
     subject = str(payload.get("subject") or "math")
     wrong = str(payload.get("user_wrong_process") or "")
@@ -1305,8 +1361,8 @@ def submit_drill(payload: dict = Body(default={})):
 
 
 @app.post("/api/math/feynman/submit")
-def submit_feynman(payload: dict = Body(default={})):
-    user_id = str(payload.get("user_id") or DEMO_USER_ID)
+def submit_feynman(request: Request, payload: dict = Body(default={})):
+    user_id = _header_uid(request, payload.get("user_id"))
     node_id = payload.get("node_id")
     mode = str(payload.get("mode") or "concept")
     if mode not in ("concept", "problem"):
@@ -1375,7 +1431,8 @@ def submit_feynman(payload: dict = Body(default={})):
 
 # --------------------------------------------------------------------- 英语工坊
 @app.get("/api/english/workspace")
-def english_workspace(eng_type: str | None = None, user_id: str = Query(default=DEMO_USER_ID)):
+def english_workspace(request: Request, eng_type: str | None = None, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     thresholds = _effective_thresholds(user_id)
     eng = eng_type or "eng2"
     con = _conn()
@@ -1445,7 +1502,8 @@ def english_workspace(eng_type: str | None = None, user_id: str = Query(default=
 
 
 @app.post("/api/english/vocab/rate")
-def rate_vocab(payload: dict = Body(default={})):
+def rate_vocab(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     word_id = str(payload.get("word_id") or "").strip()
     rating = str(payload.get("rating") or "").strip().lower()
     if not word_id:
@@ -1457,7 +1515,7 @@ def rate_vocab(payload: dict = Body(default={})):
         if con.execute("SELECT 1 FROM vocab_words WHERE word_id=?", (word_id,)).fetchone() is None:
             raise HTTPException(status_code=404, detail="WORD_NOT_FOUND")
         row = con.execute(
-            "SELECT * FROM user_vocab_progress WHERE user_id=? AND word_id=?", (DEMO_USER_ID, word_id)
+            "SELECT * FROM user_vocab_progress WHERE user_id=? AND word_id=?", (uid, word_id)
         ).fetchone()
         reps = int(row["reps"]) if row else 0
         lapses = int(row["lapses"]) if row else 0
@@ -1486,11 +1544,11 @@ def rate_vocab(payload: dict = Body(default={})):
                    reps=excluded.reps, lapses=excluded.lapses,
                    fsrs_stability=excluded.fsrs_stability, fsrs_difficulty=excluded.fsrs_difficulty,
                    due_at=excluded.due_at""",
-            (DEMO_USER_ID, word_id, in_nb, reps + 1, lapses, stab, diff, due),
+            (uid, word_id, in_nb, reps + 1, lapses, stab, diff, due),
         )
         con.commit()
         progress = dict(con.execute(
-            "SELECT * FROM user_vocab_progress WHERE user_id=? AND word_id=?", (DEMO_USER_ID, word_id)
+            "SELECT * FROM user_vocab_progress WHERE user_id=? AND word_id=?", (uid, word_id)
         ).fetchone())
         progress["in_notebook"] = bool(progress["in_notebook"])
         return {"ok": True, "word_id": word_id, "rating": rating, "progress": progress}
@@ -1499,7 +1557,8 @@ def rate_vocab(payload: dict = Body(default={})):
 
 
 @app.post("/api/english/notebook")
-def toggle_notebook(payload: dict = Body(default={})):
+def toggle_notebook(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     word_id = str(payload.get("word_id") or "").strip()
     if not word_id:
         raise HTTPException(status_code=400, detail="word_id required")
@@ -1508,7 +1567,7 @@ def toggle_notebook(payload: dict = Body(default={})):
         if con.execute("SELECT 1 FROM vocab_words WHERE word_id=?", (word_id,)).fetchone() is None:
             raise HTTPException(status_code=404, detail="WORD_NOT_FOUND")
         row = con.execute(
-            "SELECT * FROM user_vocab_progress WHERE user_id=? AND word_id=?", (DEMO_USER_ID, word_id)
+            "SELECT * FROM user_vocab_progress WHERE user_id=? AND word_id=?", (uid, word_id)
         ).fetchone()
         if payload.get("in_notebook") is not None:
             new_val = 1 if payload["in_notebook"] else 0
@@ -1517,16 +1576,16 @@ def toggle_notebook(payload: dict = Body(default={})):
         if row is None:
             con.execute(
                 "INSERT INTO user_vocab_progress(user_id,word_id,in_notebook,reps,lapses,fsrs_stability,fsrs_difficulty,due_at) VALUES (?,?,?,0,0,0,0,?)",
-                (DEMO_USER_ID, word_id, new_val, _today()),
+                (uid, word_id, new_val, _today()),
             )
         else:
             con.execute(
                 "UPDATE user_vocab_progress SET in_notebook=? WHERE user_id=? AND word_id=?",
-                (new_val, DEMO_USER_ID, word_id),
+                (new_val, uid, word_id),
             )
         con.commit()
         count = con.execute(
-            "SELECT COUNT(*) AS n FROM user_vocab_progress WHERE user_id=? AND in_notebook=1", (DEMO_USER_ID,)
+            "SELECT COUNT(*) AS n FROM user_vocab_progress WHERE user_id=? AND in_notebook=1", (uid,)
         ).fetchone()["n"]
         return {"ok": True, "word_id": word_id, "in_notebook": bool(new_val), "notebook_count": count}
     finally:
@@ -1535,7 +1594,8 @@ def toggle_notebook(payload: dict = Body(default={})):
 
 # --------------------------------------------------------------------- 政治与专业课
 @app.get("/api/pol-major/workspace")
-def pol_major_workspace(user_id: str = Query(default=DEMO_USER_ID)):
+def pol_major_workspace(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     con = _conn()
     try:
         profile = _row_to_dict(con.execute(
@@ -1602,7 +1662,8 @@ def pol_major_workspace(user_id: str = Query(default=DEMO_USER_ID)):
 
 # --------------------------------------------------------------------- 模考与复试
 @app.get("/api/exam-reexam/workspace")
-def exam_reexam_workspace(user_id: str = Query(default=DEMO_USER_ID)):
+def exam_reexam_workspace(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     thresholds = _effective_thresholds(user_id)
     con = _conn()
     try:
@@ -1661,8 +1722,8 @@ def exam_reexam_workspace(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.post("/api/exam-reexam/estimate")
-def exam_estimate(payload: dict = Body(default={})):
-    user_id = str(payload.get("user_id") or DEMO_USER_ID)
+def exam_estimate(request: Request, payload: dict = Body(default={})):
+    user_id = _header_uid(request, payload.get("user_id"))
     con = _conn()
     try:
         profile = _row_to_dict(con.execute(
@@ -1672,10 +1733,10 @@ def exam_estimate(payload: dict = Body(default={})):
             "SELECT * FROM growth_curve_snapshots WHERE user_id=? ORDER BY snapshot_date DESC LIMIT 1",
             (user_id,),
         ).fetchone()
-        math_score = payload.get("math_score")
-        eng_score = payload.get("eng_score")
-        pol_score = payload.get("pol_score")
-        major_score = payload.get("major_score")
+        math_score = payload.get("math_score") if payload.get("math_score") is not None else payload.get("math")
+        eng_score = payload.get("eng_score") if payload.get("eng_score") is not None else payload.get("english")
+        pol_score = payload.get("pol_score") if payload.get("pol_score") is not None else payload.get("politics")
+        major_score = payload.get("major_score") if payload.get("major_score") is not None else payload.get("major")
 
         def _num(v, default):
             if v is None:
@@ -1753,7 +1814,8 @@ def exam_estimate(payload: dict = Body(default={})):
 
 # --------------------------------------------------------------------- AI 认知档案
 @app.get("/api/ukb/glassbox")
-def ukb_glassbox(user_id: str = Query(default=DEMO_USER_ID)):
+def ukb_glassbox(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     facade = _facade(user_id)
     snapshot = facade.get_glassbox_snapshot()
     snapshot["agent"] = _agent_status_payload()
@@ -1761,7 +1823,8 @@ def ukb_glassbox(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.patch("/api/ukb/rules/{entry_id}")
-def patch_rule(entry_id: str, payload: dict = Body(default={})):
+def patch_rule(entry_id: str, request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     action = str(payload.get("action") or "").strip().lower()
     if not action:
         if payload.get("pinned") is True:
@@ -1775,7 +1838,7 @@ def patch_rule(entry_id: str, payload: dict = Body(default={})):
     if action not in ("pin", "unpin", "disable", "enable", "delete"):
         raise HTTPException(status_code=400, detail="action must be pin/unpin/disable/enable/delete")
     try:
-        res = _facade().manage_personal_rule(entry_id, action, note=str(payload.get("note") or ""))
+        res = _facade(uid).manage_personal_rule(entry_id, action, note=str(payload.get("note") or ""))
         return res
     except UKBWriteError as exc:
         status_code = 404 if exc.code == "ENTRY_NOT_FOUND" else 400
@@ -1783,8 +1846,8 @@ def patch_rule(entry_id: str, payload: dict = Body(default={})):
 
 
 @app.post("/api/ukb/gaps/{gap_id}/resolve")
-def resolve_gap_endpoint(gap_id: str, payload: dict = Body(default={})):
-    facade = _facade()
+def resolve_gap_endpoint(gap_id: str, request: Request, payload: dict = Body(default={})):
+    facade = _facade(_header_uid(request, payload.get("user_id")))
     try:
         res = facade.resolve_gap(
             gap_id, resolution_note=str(payload.get("resolution_note") or "考生手动确认已掌握"),
@@ -1798,9 +1861,9 @@ def resolve_gap_endpoint(gap_id: str, payload: dict = Body(default={})):
 
 
 @app.post("/api/ukb/gaps")
-def create_gap_endpoint(payload: dict = Body(default={})):
+def create_gap_endpoint(request: Request, payload: dict = Body(default={})):
     try:
-        res = _facade().stage_gap(payload)
+        res = _facade(_header_uid(request, payload.get("user_id"))).stage_gap(payload)
         return res
     except UKBWriteError as exc:
         raise HTTPException(status_code=400, detail={"error": exc.code, "message": str(exc)})
@@ -1814,18 +1877,26 @@ def _agent_status_payload() -> dict:
     env_cli = os.environ.get("ZCODE_CLI_CMD", "")
     env_cjs = os.environ.get("ZCODE_CJS_PATH", "")
     _exe, _args, zcode_ready = _resolve_cli(env_cli or None, env_cjs or None)
+    llm_ready = is_llm_configured()
+    llm_cfg = resolve_llm_config()
+    if backend == "llm":
+        engine_label = f"当前引擎：{llm_cfg['model']}" if llm_ready else "当前引擎：大模型直连（未配置密钥）"
+    elif backend == "zcode":
+        engine_label = "当前引擎：开源 ZCode" if zcode_ready else "当前引擎：开源 ZCode（未配置 CLI 路径）"
+    else:
+        engine_label = "当前引擎：本地演示（10 角色专家引擎）"
     return {
         "current_backend": backend,
         "env_backend": os.environ.get("KAOYAN_AGENT_BACKEND", "demo") or "demo",
-        "engine_label": "当前引擎：本地演示" if backend == "demo" else (
-            "当前引擎：开源 ZCode" if zcode_ready else "当前引擎：开源 ZCode（未配置 CLI 路径）"
-        ),
+        "engine_label": engine_label,
         "adapters": [
-            {"id": "demo", "label": "本地演示", "configured": True},
+            {"id": "demo", "label": "本地演示（10 角色专家）", "configured": True},
+            {"id": "llm", "label": f"大模型直连（{llm_cfg['model']}）", "configured": llm_ready},
             {"id": "zcode", "label": "开源 ZCode", "configured": bool(zcode_ready),
              "env": {"ZCODE_CLI_CMD": bool(env_cli), "ZCODE_CJS_PATH": bool(env_cjs)}},
         ],
         "roles": [{"id": k, "label": v} for k, v in ROLE_LABELS.items()],
+        "multi_agent_roles": list_role_specs_payload(),
         "blind_presets": [
             {"id": k, "label": v.get("label", k),
              "exclude_categories": v.get("exclude_categories", []),
@@ -1972,12 +2043,13 @@ def _normalize_kb_tags(raw_tags) -> tuple[list[dict], set[tuple[str, str]]]:
 
 
 @app.get("/api/kb/overview")
-def kb_overview(user_id: str = Query(default=DEMO_USER_ID)):
-    return _facade(user_id).get_overview()
+def kb_overview(request: Request, user_id: str | None = Query(default=None)):
+    return _facade(_header_uid(request, user_id)).get_overview()
 
 
 @app.get("/api/kb/entries")
 def kb_entries(
+    request: Request,
     scope: str = "all",
     category: str = "",
     domain: str = "",
@@ -1986,9 +2058,9 @@ def kb_entries(
     blind_preset: str = "normal_study",
     exam_cycle: int | None = None,
     limit: int = 100,
-    user_id: str = Query(default=DEMO_USER_ID),
+    user_id: str | None = Query(default=None),
 ):
-    facade = _facade(user_id)
+    facade = _facade(_header_uid(request, user_id))
     entries = facade.list_entries(
         scope=scope, category=category, domain=domain, status=status,
         query=query, exam_cycle=exam_cycle, blind_preset=blind_preset, limit=limit,
@@ -2011,11 +2083,12 @@ def kb_entries(
 @app.get("/api/kb/entries/{entry_id}")
 def kb_entry_detail(
     entry_id: str,
+    request: Request,
     blind_preset: str = "normal_study",
     scope: str = Query(default="auto"),
-    user_id: str = Query(default=DEMO_USER_ID),
+    user_id: str | None = Query(default=None),
 ):
-    facade = _facade(user_id)
+    facade = _facade(_header_uid(request, user_id))
     res = facade.read_entry(entry_id, blind_preset=blind_preset, scope=scope)
     err = res.get("error") if isinstance(res, dict) else None
     if err == "OUT_OF_BLIND_SCOPE":
@@ -2036,10 +2109,10 @@ def kb_entry_detail(
 
 
 @app.post("/api/kb/entries")
-def kb_create_entry(payload: dict = Body(default={})):
+def kb_create_entry(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     explicit_status = payload.get("status")
     if explicit_status not in (None, ""):
         st = str(explicit_status).strip()
@@ -2168,10 +2241,10 @@ def _split_compiled_sections(content_text: str) -> list[dict]:
 
 
 @app.post("/api/kb/compile-doc")
-def kb_compile_doc(payload: dict = Body(default={})):
+def kb_compile_doc(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     filename = str(payload.get("filename") or "").strip()
     content_text = str(payload.get("content_text") or "").strip()
     if not filename:
@@ -2333,15 +2406,15 @@ def _living_graph_payload(user_id: str) -> dict:
 
 
 @app.get("/api/kb/living-graph")
-def kb_living_graph(user_id: str = Query(default=DEMO_USER_ID)):
-    return _living_graph_payload(user_id)
+def kb_living_graph(request: Request, user_id: str | None = Query(default=None)):
+    return _living_graph_payload(_header_uid(request, user_id))
 
 
 @app.post("/api/kb/trials/{entry_id}/validate")
-def kb_validate_trial(entry_id: str, payload: dict = Body(default={})):
+def kb_validate_trial(entry_id: str, request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     round_ref = str(payload.get("round_ref") or payload.get("round") or "").strip()
     if not round_ref:
         return _api_error(400, "FIELD_MISSING", "round_ref is required")
@@ -2360,10 +2433,10 @@ def kb_validate_trial(entry_id: str, payload: dict = Body(default={})):
 
 
 @app.post("/api/kb/context-preview")
-def kb_context_preview(payload: dict = Body(default={})):
+def kb_context_preview(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     role = str(payload.get("agent_role") or payload.get("role") or "math_tutor")
     subject_domain = str(payload.get("subject_domain") or payload.get("domain") or "math2")
     query = str(payload.get("query") or "")
@@ -2427,10 +2500,10 @@ def _parsed_submissions(con, user_id: str, subjects: tuple[str, ...]) -> list[di
 
 
 @app.post("/api/tasks")
-def create_task(payload: dict = Body(default={})):
+def create_task(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     title = str(payload.get("title") or "").strip()
     if not title:
         return _api_error(400, "FIELD_MISSING", "title is required")
@@ -2473,10 +2546,10 @@ def create_task(payload: dict = Body(default={})):
 
 
 @app.post("/api/english/reading/import")
-def import_english_reading(payload: dict = Body(default={})):
+def import_english_reading(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     title = str(payload.get("title") or "").strip()
     if not title:
         return _api_error(400, "FIELD_MISSING", "title is required")
@@ -2535,10 +2608,10 @@ SUBJECTIVE_RUBRIC_SLOTS = {
 
 
 @app.post("/api/subjective/submit")
-def submit_subjective(payload: dict = Body(default={})):
+def submit_subjective(request: Request, payload: dict = Body(default={})):
     if not isinstance(payload, dict):
         return _api_error(400, "PAYLOAD_INVALID", "payload must be an object")
-    uid = str(payload.get("user_id") or DEMO_USER_ID)
+    uid = _header_uid(request, payload.get("user_id"))
     subject = str(payload.get("subject") or "").strip()
     if subject not in SUBJECTIVE_RUBRIC_SLOTS:
         return _api_error(
@@ -2546,20 +2619,30 @@ def submit_subjective(payload: dict = Body(default={})):
             f"subject must be one of {list(SUBJECTIVE_RUBRIC_SLOTS)}",
         )
     slots_def, reviewer_role = SUBJECTIVE_RUBRIC_SLOTS[subject]
-    slots = [
-        {
-            "point": point, "max": max_score, "score": None,
-            "status": "pending_review", "reviewer_role": reviewer_role,
-            "reviewer_label": ROLE_LABELS.get(reviewer_role, reviewer_role),
-        }
-        for point, max_score in slots_def
-    ]
     sid = "sub_" + uuid.uuid4().hex[:10]
     created_at = now_iso()
     prompt_title = str(payload.get("prompt_title") or "")
     user_input = str(payload.get("user_input") or "")
     media_refs = payload.get("media_refs") if isinstance(payload.get("media_refs"), list) else []
-    feedback = f"作答已存档，等待{ROLE_LABELS.get(reviewer_role, '阅卷')}按采分槽位评阅。"
+    auto_grade = bool(payload.get("auto_grade", False))
+    est_score = 0.0
+    status_label = "submitted"
+    if auto_grade and user_input.strip():
+        graded = grade_subjective_text(subject, user_input, prompt_title)
+        slots = graded["rubric_breakdown"]
+        est_score = float(graded["estimated_score"])
+        feedback = str(graded["annotated_feedback_md"])
+        status_label = "graded"
+    else:
+        slots = [
+            {
+                "point": point, "max": max_score, "score": None,
+                "status": "pending_review", "reviewer_role": reviewer_role,
+                "reviewer_label": ROLE_LABELS.get(reviewer_role, reviewer_role),
+            }
+            for point, max_score in slots_def
+        ]
+        feedback = f"作答已存档，等待{ROLE_LABELS.get(reviewer_role, '阅卷')}按采分槽位评阅。"
     con = _conn()
     try:
         con.execute(
@@ -2568,7 +2651,7 @@ def submit_subjective(payload: dict = Body(default={})):
                VALUES (?,?,?,?,?,?,?,?,?,?)""",
             (
                 sid, uid, subject, prompt_title, user_input,
-                json.dumps(media_refs, ensure_ascii=False), 0.0,
+                json.dumps(media_refs, ensure_ascii=False), est_score,
                 json.dumps(slots, ensure_ascii=False), feedback, created_at,
             ),
         )
@@ -2583,14 +2666,14 @@ def submit_subjective(payload: dict = Body(default={})):
         "id": sid,
         "submission_id": sid,
         "subject": subject,
-        "status": "submitted",
+        "status": status_label,
         "reviewer_role": reviewer_role,
         "reviewer_role_label": ROLE_LABELS.get(reviewer_role, reviewer_role),
         "next_role": reviewer_role,
         "rubric_slots": slots,
         "rubric_breakdown": slots,
         "review_slots": slots,
-        "estimated_score": 0.0,
+        "estimated_score": est_score,
         "annotated_feedback_md": feedback,
         "submission": row,
     }
@@ -2619,7 +2702,8 @@ def _pol_subject_of(chapter: str) -> str:
 
 
 @app.get("/api/politics/workspace")
-def politics_workspace(user_id: str = Query(default=DEMO_USER_ID)):
+def politics_workspace(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     con = _conn()
     try:
         profile = _row_to_dict(con.execute(
@@ -2756,7 +2840,8 @@ def politics_workspace(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.get("/api/major/workspace")
-def major_workspace(user_id: str = Query(default=DEMO_USER_ID)):
+def major_workspace(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     con = _conn()
     try:
         profile = _row_to_dict(con.execute(
@@ -2847,7 +2932,8 @@ def major_workspace(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.get("/api/mockexam/workspace")
-def mockexam_workspace(user_id: str = Query(default=DEMO_USER_ID)):
+def mockexam_workspace(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     thresholds = _effective_thresholds(user_id)
     con = _conn()
     try:
@@ -2961,7 +3047,8 @@ def mockexam_workspace(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.get("/api/reexam/workspace")
-def reexam_workspace(user_id: str = Query(default=DEMO_USER_ID)):
+def reexam_workspace(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     con = _conn()
     try:
         profile = _row_to_dict(con.execute(
@@ -3142,7 +3229,8 @@ def reexam_workspace(user_id: str = Query(default=DEMO_USER_ID)):
 
 
 @app.get("/api/admin/overview")
-def admin_overview(user_id: str = Query(default=DEMO_USER_ID)):
+def admin_overview(request: Request, user_id: str | None = Query(default=None)):
+    user_id = _header_uid(request, user_id)
     facade = _facade(user_id)
     pub = open_ukb(facade.public_db, readonly=True)
     try:
@@ -3220,8 +3308,16 @@ def admin_overview(user_id: str = Query(default=DEMO_USER_ID)):
         "blind_presets": presets,
         "recent_agent_runs": runs,
         "agent_runs": runs,
+        "multi_agent_roles": list_role_specs_payload(),
+        "engine_runtime": {
+            "current_backend": normalize_backend_name(),
+            "llm_configured": is_llm_configured(),
+            "llm_model": resolve_llm_config()["model"],
+        },
     }
 
+
+app.include_router(v2_router)
 
 # --------------------------------------------------------------------- 静态前端托管
 if (FRONTEND_DIST / "index.html").is_file():

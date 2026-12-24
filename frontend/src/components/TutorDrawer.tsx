@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Send, Sparkles, Square, X } from "lucide-react";
-import { api, streamAgentTurn } from "../api";
+import { api, getActiveUserId, streamAgentTurn } from "../api";
 import { useResource } from "../useResource";
 import type { RoleOption, StreamEvent } from "../types";
 import { ErrorNotice, FormulaBlock, Loading } from "./ui";
@@ -80,6 +80,7 @@ export default function TutorDrawer({
   const [query, setQuery] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [streaming, setStreaming] = useState(false);
+  const [chipNotice, setChipNotice] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -127,7 +128,7 @@ export default function TutorDrawer({
     try {
       await streamAgentTurn(
         {
-          user_id: "u_demo",
+          user_id: getActiveUserId(),
           role,
           subject_domain: subject,
           query: text.trim(),
@@ -253,7 +254,30 @@ export default function TutorDrawer({
           </div>,
         );
       } else if (ev.type === "action_chips") {
-        const chips: { id: string; label: string; action?: string }[] = ev.data?.chips ?? [];
+        const chips: { id: string; label: string; action?: string; payload?: Record<string, any> }[] =
+          ev.data?.chips ?? [];
+        const runChip = async (chip: { label: string; action?: string; payload?: Record<string, any> }) => {
+          if (chip.action === "continue_prompt" && chip.payload?.prompt) {
+            void runTurn(String(chip.payload.prompt), chip.action);
+            return;
+          }
+          if (chip.action) {
+            try {
+              const res = await api.post<{ message?: string }>("/api/agent/action", {
+                action: chip.action,
+                domain: subject,
+                title: chip.payload?.title ?? "",
+                ...(chip.payload ?? {}),
+              });
+              setChipNotice(res.message || `已执行：${chip.label}`);
+              return;
+            } catch (err: any) {
+              setChipNotice(err?.message || "执行失败");
+              return;
+            }
+          }
+          void runTurn(`${chip.label}：围绕刚才的问题继续`, chip.action);
+        };
         nodes.push(
           <div className="chips" key={`chips-${key++}`}>
             {chips.map((chip) => (
@@ -262,7 +286,7 @@ export default function TutorDrawer({
                 type="button"
                 className="chip-button"
                 disabled={streaming}
-                onClick={() => void runTurn(`${chip.label}：围绕刚才的问题继续`, chip.action)}
+                onClick={() => void runChip(chip)}
               >
                 {chip.label}
               </button>
@@ -270,17 +294,40 @@ export default function TutorDrawer({
           </div>,
         );
       } else if (ev.type === "writeback_proposal") {
-        const items: { title?: string; target_status?: string }[] = ev.data?.items ?? [];
+        const items: { title?: string; target_status?: string; payload?: Record<string, any> }[] =
+          ev.data?.items ?? [];
+        const acceptItem = async (item: { title?: string; payload?: Record<string, any> }) => {
+          try {
+            const res = await api.post<{ message?: string }>("/api/agent/action", {
+              action: "accept_proposal",
+              domain: subject,
+              title: item.title ?? "待验证经验",
+              fix: item.payload?.goal ?? item.payload?.missing_mechanism ?? "",
+            });
+            setChipNotice(res.message || "已采纳写入个人库");
+          } catch (err: any) {
+            setChipNotice(err?.message || "采纳失败");
+          }
+        };
         nodes.push(
           <div className="proposal-box" key={`proposal-${key++}`}>
             <strong>候选沉淀</strong>
             {items.length ? (
               items.map((item, idx) => (
-                <div key={idx} className="tiny muted">
-                  {item.title ?? "待验证经验"}
-                  <span className="tag" style={{ marginLeft: 6 }}>
-                    {item.target_status === "candidate" ? "候选" : "待验证"}
+                <div key={idx} className="row-between tiny muted" style={{ marginTop: 4 }}>
+                  <span>
+                    {item.title ?? "待验证经验"}
+                    <span className="tag" style={{ marginLeft: 6 }}>
+                      {item.target_status === "candidate" ? "候选" : "待验证"}
+                    </span>
                   </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => void acceptItem(item)}
+                  >
+                    采纳
+                  </button>
                 </div>
               ))
             ) : (
@@ -351,6 +398,14 @@ export default function TutorDrawer({
       </div>
 
       <div className="drawer-scroll" ref={scrollRef}>
+        {chipNotice ? (
+          <div className="notice success" role="status" style={{ marginBottom: 8 }}>
+            <span>{chipNotice}</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setChipNotice("")}>
+              关闭
+            </button>
+          </div>
+        ) : null}
         {turns.length === 0 ? (
           <div className="empty">
             选好角色与学科，描述你卡住的题目或复习问题，导师会结合当前情境给出分步提示。

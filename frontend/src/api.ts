@@ -1,6 +1,23 @@
 import type { StreamEvent } from "./types";
 
 export const OFFLINE_MESSAGE = "暂时无法连接本地服务，请确认研途服务已启动后重试。";
+const USER_KEY = "yantu.user_id";
+
+export function getActiveUserId(): string {
+  try {
+    return window.localStorage.getItem(USER_KEY) || "u_demo";
+  } catch {
+    return "u_demo";
+  }
+}
+
+export function setActiveUserId(userId: string): void {
+  try {
+    window.localStorage.setItem(USER_KEY, userId || "u_demo");
+  } catch {
+    /* 忽略存储不可用 */
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -14,10 +31,18 @@ export class ApiError extends Error {
   }
 }
 
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  return {
+    "X-Kaoyan-User": getActiveUserId(),
+    ...(extra ?? {}),
+  };
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, init);
+    const headers = authHeaders(init?.headers as Record<string, string> | undefined);
+    res = await fetch(path, { ...init, headers });
   } catch {
     throw new ApiError(0, OFFLINE_MESSAGE, null);
   }
@@ -58,7 +83,28 @@ export const api = {
       body: JSON.stringify(body),
     });
   },
+  async upload<T>(path: string, formData: FormData): Promise<T> {
+    let res: Response;
+    try {
+      res = await fetch(path, {
+        method: "POST",
+        headers: authHeaders({ Accept: "application/json" }),
+        body: formData,
+      });
+    } catch {
+      throw new ApiError(0, OFFLINE_MESSAGE, null);
+    }
+    if (!res.ok) {
+      throw new ApiError(res.status, `上传失败（${res.status}）`, null);
+    }
+    return (await res.json()) as T;
+  },
 };
+
+export function exportDownloadUrl(path: string): string {
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}user_id=${encodeURIComponent(getActiveUserId())}`;
+}
 
 export async function streamAgentTurn(
   payload: Record<string, unknown>,
@@ -69,8 +115,8 @@ export async function streamAgentTurn(
   try {
     res = await fetch("/api/agent/stream", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify(payload),
+      headers: authHeaders({ "Content-Type": "application/json", Accept: "text/event-stream" }),
+      body: JSON.stringify({ user_id: getActiveUserId(), ...payload }),
       signal,
     });
   } catch (err) {

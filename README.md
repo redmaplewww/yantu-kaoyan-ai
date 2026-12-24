@@ -1,6 +1,6 @@
 # 研途（Yantu）
 
-覆盖考研全流程的**无 RAG 双核知识库（UKB v3.1 适配）+ 书院纸感学习书桌 + 开源 ZCode 多 Agent 接入框架**。
+覆盖考研全流程的**无 RAG 双核知识库（UKB v3.1 适配）+ 书院纸感 11 工作台全闭环 + 10 角色多 Agent 三通道引擎（本地专家 / 大模型直连 / 开源 ZCode）**。
 
 面向考研备考全周期（择校定专、宏观规划、日常五维打分与成长曲线、数/英/政/专业课四科提分闭环、双盲全真模考、考后复试与调剂），以确定性四槽位上下文编译取代传统的向量切片 RAG，以双实例 UKB 联邦挂载与 `5A+5B` 三轮验证实现个人认知受控自进化。
 
@@ -10,13 +10,14 @@
 
 ```mermaid
 flowchart LR
-  UI["React 18 前端书桌<br/>5 分组 · 11 工作台 · 49 页签"] --> API["FastAPI 服务<br/>47 条 REST + SSE 路由"]
+  UI["React 18 前端书桌<br/>5 分组 · 11 工作台 · 全闭环交互"] --> API["FastAPI 服务<br/>全量 REST + SSE + DOCX 导出"]
   API --> APPDB["app_state.sqlite<br/>26 张业务状态表"]
   API --> CC["四槽位确定性上下文编译器<br/>Zero-RAG ContextCompiler"]
   CC --> PUB["Public UKB（只读联邦）<br/>考纲 / 真题 / 规则"]
   CC --> PER["Personal UKB（每生读写）<br/>错因 / 盲区 / 原理桥"]
-  API --> GW["AgentGateway"]
-  GW --> DEMO["DemoRuleAdapter<br/>（默认零依赖演示）"]
+  API --> GW["AgentGateway（三通道）"]
+  GW --> DEMO["DemoRuleAdapter<br/>（10 角色本地专家引擎）"]
+  GW --> LLM["OpenAICompatibleAdapter<br/>（KAOYAN_LLM_API_KEY）"]
   GW --> ZCODE["ZCodeOpenSourceAdapter<br/>（KAOYAN_AGENT_BACKEND=zcode）"]
   ZCODE --> MCP["stdio MCP Server<br/>kaoyan_mcp.py（4 工具）"]
   MCP --> PUB
@@ -115,9 +116,19 @@ pnpm.cmd --dir frontend run build
 python skills/anchorline-architect/runtime/scripts/anchorline_cli.py --root . check --strict
 ```
 
-### 切换至开源 ZCode 多 Agent 后端
+### 切换大模型直连或开源 ZCode 后端
 
 ```powershell
+# 通道 1（默认）：本地 10 角色专家引擎（零外部依赖）
+$env:KAOYAN_AGENT_BACKEND = "demo"
+
+# 通道 2：任意 OpenAI 兼容流式大模型（运行时注入密钥，勿写入代码仓）
+$env:KAOYAN_AGENT_BACKEND = "llm"
+$env:KAOYAN_LLM_BASE_URL = "https://api.deepseek.com/v1"
+$env:KAOYAN_LLM_MODEL = "deepseek-chat"
+$env:KAOYAN_LLM_API_KEY = "<YOUR_API_KEY>"
+
+# 通道 3：开源 ZCode CLI 子进程隔离
 $env:KAOYAN_AGENT_BACKEND = "zcode"
 $env:ZCODE_CJS_PATH = "<ZCODE_CLI_PATH>"
 ```

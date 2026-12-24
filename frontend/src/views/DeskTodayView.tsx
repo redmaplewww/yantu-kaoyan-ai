@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Flame, Pause, Play, Plus, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Flame, Pause, Play, Plus, RotateCcw, Sparkles, Wind } from "lucide-react";
 import { api } from "../api";
 import { useResource } from "../useResource";
 import type { DashboardData } from "../types";
@@ -131,17 +131,8 @@ function GrowthLineChart({ points }: { points: any[] }) {
           const val = Math.round(minV + t * span);
           return (
             <g key={t}>
-              <line
-                x1={left}
-                y1={y}
-                x2={right}
-                y2={y}
-                stroke="var(--border)"
-                strokeDasharray={t === 0 ? undefined : "3 3"}
-              />
-              <text x={left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="var(--text-tertiary)">
-                {val}
-              </text>
+              <line x1={left} y1={y} x2={right} y2={y} stroke="var(--border)" strokeDasharray={t === 0 ? undefined : "3 3"} />
+              <text x={left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="var(--text-tertiary)">{val}</text>
             </g>
           );
         })}
@@ -150,12 +141,8 @@ function GrowthLineChart({ points }: { points: any[] }) {
         {coords.map((c, idx) => (
           <g key={idx}>
             <circle cx={c.x} cy={c.y} r="4.2" fill="var(--bg-elevated)" stroke="var(--vermilion)" strokeWidth="2.2" />
-            <text x={c.x} y={c.y - 10} textAnchor="middle" fontSize="10.5" fontWeight="650" fill="var(--text-primary)">
-              {c.v}
-            </text>
-            <text x={c.x} y={bottom + 18} textAnchor="middle" fontSize="10.5" fill="var(--text-tertiary)">
-              {c.d}
-            </text>
+            <text x={c.x} y={c.y - 10} textAnchor="middle" fontSize="10.5" fontWeight="650" fill="var(--text-primary)">{c.v}</text>
+            <text x={c.x} y={bottom + 18} textAnchor="middle" fontSize="10.5" fill="var(--text-tertiary)">{c.d}</text>
           </g>
         ))}
       </svg>
@@ -183,6 +170,15 @@ export default function DeskTodayView() {
   const [mood, setMood] = useState("平稳");
   const [blocker, setBlocker] = useState("");
   const [nextFix, setNextFix] = useState("");
+  const [autoFlags, setAutoFlags] = useState<string[]>([]);
+  const [scoreExec, setScoreExec] = useState(80);
+  const [scoreFocus, setScoreFocus] = useState(80);
+  const [scoreNet, setScoreNet] = useState(78);
+  const [scoreHab, setScoreHab] = useState(80);
+  const [scoreRefl, setScoreRefl] = useState(76);
+
+  const [breathRunning, setBreathRunning] = useState(false);
+  const [breathSec, setBreathSec] = useState(0);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -192,6 +188,29 @@ export default function DeskTodayView() {
     }, 1000);
     return () => window.clearInterval(t);
   }, [pomoRun]);
+
+  useEffect(() => {
+    if (!breathRunning) return;
+    const t = window.setInterval(() => setBreathSec((s) => (s + 1) % 19), 1000);
+    return () => window.clearInterval(t);
+  }, [breathRunning]);
+
+  const openReviewModal = async () => {
+    setReviewOpen(true);
+    try {
+      const auto = await api.get<any>("/api/reviews/auto-score");
+      if (auto?.scores) {
+        setScoreExec(auto.scores.score_execution ?? 80);
+        setScoreFocus(auto.scores.score_focus ?? 80);
+        setScoreNet(auto.scores.score_net_gain ?? 78);
+        setScoreHab(auto.scores.score_habits ?? 80);
+        setScoreRefl(auto.scores.score_reflection ?? 76);
+      }
+      setAutoFlags(auto?.fake_effort_flags ?? []);
+    } catch {
+      /* 保留默认值 */
+    }
+  };
 
   const toggleTask = async (taskId: string) => {
     try {
@@ -208,6 +227,16 @@ export default function DeskTodayView() {
       reload();
     } catch (e: any) {
       setNotice(e?.message || "更新习惯失败");
+    }
+  };
+
+  const useVoucher = async (habitId: string) => {
+    try {
+      const res = await api.post<any>("/api/habits/rest-voucher", { habit_id: habitId });
+      setNotice(res?.message || "已使用休息券保住不断签");
+      reload();
+    } catch (e: any) {
+      setNotice(e?.message || "操作失败");
     }
   };
 
@@ -231,6 +260,23 @@ export default function DeskTodayView() {
     }
   };
 
+  const addIcebreakerTask = async () => {
+    try {
+      await api.post("/api/tasks", {
+        title: "5 分钟破冰：重做 1 道旧错题到卡壳步",
+        subject: "数学",
+        slot_type: "fragment",
+        period_label: "即刻启动",
+        est_minutes: 5,
+        priority_tier: "core",
+      });
+      setNotice("已加入 5 分钟破冰微任务，做完就算今日不断线");
+      reload();
+    } catch (e: any) {
+      setNotice(e?.message || "添加失败");
+    }
+  };
+
   const completePomodoro = async () => {
     try {
       await api.post("/api/pomodoro/complete", {
@@ -250,9 +296,15 @@ export default function DeskTodayView() {
   const saveReview = async () => {
     try {
       await api.post("/api/reviews", {
+        score_execution: scoreExec,
+        score_focus: scoreFocus,
+        score_net_gain: scoreNet,
+        score_habits: scoreHab,
+        score_reflection: scoreRefl,
         mood,
         blocker_text: blocker.trim(),
         next_day_fix: nextFix.trim(),
+        fake_effort_flags: autoFlags,
       });
       setReviewOpen(false);
       setNotice("晚间复盘已保存并刷新今日综合分");
@@ -279,12 +331,15 @@ export default function DeskTodayView() {
   const dashOffset = circumference * (1 - progress);
 
   const radarScores = [
-    { label: "达成", value: rev?.score_execution ?? 20, max: 25 },
-    { label: "专注", value: rev?.score_focus ?? 16, max: 20 },
-    { label: "净增", value: rev?.score_net_gain ?? 19, max: 25 },
-    { label: "习惯", value: rev?.score_habits ?? 12, max: 15 },
-    { label: "复盘", value: rev?.score_reflection ?? 11, max: 15 },
+    { label: "达成", value: rev?.score_execution ?? 80, max: 100 },
+    { label: "专注", value: rev?.score_focus ?? 78, max: 100 },
+    { label: "净增", value: rev?.score_net_gain ?? 76, max: 100 },
+    { label: "习惯", value: rev?.score_habits ?? 82, max: 100 },
+    { label: "复盘", value: rev?.score_reflection ?? 76, max: 100 },
   ];
+
+  const breathPhase =
+    breathSec < 4 ? `吸气（${4 - breathSec} 秒）` : breathSec < 11 ? `屏息（${11 - breathSec} 秒）` : `呼气（${19 - breathSec} 秒）`;
 
   return (
     <div className="view">
@@ -295,7 +350,7 @@ export default function DeskTodayView() {
             <Plus size={14} />
             新增任务
           </button>
-          <button type="button" className="btn btn-vermilion btn-sm" onClick={() => setReviewOpen(true)}>
+          <button type="button" className="btn btn-vermilion btn-sm" onClick={openReviewModal}>
             晚间复盘
           </button>
         </div>
@@ -355,20 +410,27 @@ export default function DeskTodayView() {
 
           <FrameSection title="微习惯打卡">
             <div className="stack-sm">
-              {data.habits.map((h) => (
+              {data.habits.map((h: any) => (
                 <div key={h.id} className="task-item">
                   <div className="grow">
                     <div className="task-title">{h.title}</div>
                     {h.subject ? <div className="tiny muted">{h.subject}</div> : null}
                   </div>
-                  <button
-                    type="button"
-                    className="habit-stamp"
-                    aria-pressed={Boolean(h.completed)}
-                    onClick={() => toggleHabit(h.id)}
-                  >
-                    {h.completed ? "已印" : "打卡"}
-                  </button>
+                  <div className="actions-row">
+                    {!h.completed ? (
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => useVoucher(h.id)}>
+                        {h.rest_voucher_used ? "已护签" : "休息券"}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="habit-stamp"
+                      aria-pressed={Boolean(h.completed)}
+                      onClick={() => toggleHabit(h.id)}
+                    >
+                      {h.completed ? "已印" : "打卡"}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -388,14 +450,7 @@ export default function DeskTodayView() {
           <div className="pomo-stage">
             <div className="pomo-dial" aria-label={`倒计时 ${mm}:${ss}`}>
               <svg viewBox="0 0 220 220">
-                <circle
-                  cx="110"
-                  cy="110"
-                  r={radius}
-                  fill="none"
-                  stroke="var(--border)"
-                  strokeWidth="10"
-                />
+                <circle cx="110" cy="110" r={radius} fill="none" stroke="var(--border)" strokeWidth="10" />
                 <circle
                   cx="110"
                   cy="110"
@@ -417,12 +472,7 @@ export default function DeskTodayView() {
 
             <div className="stack">
               <div className="row wrap">
-                <select
-                  className="select"
-                  style={{ width: 150 }}
-                  value={pomoSubject}
-                  onChange={(e) => setPomoSubject(e.target.value)}
-                >
+                <select className="select" style={{ width: 150 }} value={pomoSubject} onChange={(e) => setPomoSubject(e.target.value)}>
                   <option value="数学二">数学二</option>
                   <option value="英语二">英语二</option>
                   <option value="政治">政治</option>
@@ -444,11 +494,7 @@ export default function DeskTodayView() {
                 ))}
               </div>
               <div className="actions-row">
-                <button
-                  type="button"
-                  className="btn btn-vermilion"
-                  onClick={() => setPomoRun((v) => !v)}
-                >
+                <button type="button" className="btn btn-vermilion" onClick={() => setPomoRun((v) => !v)}>
                   {pomoRun ? <Pause size={15} /> : <Play size={15} />}
                   {pomoRun ? "暂停" : "开始专注"}
                 </button>
@@ -484,11 +530,11 @@ export default function DeskTodayView() {
             <div className="stack">
               <FiveDimRadar scores={radarScores} />
               <div className="stack-sm">
-                <Bar label="计划达成度" value={rev?.score_execution ?? 20} max={25} />
-                <Bar label="有效专注度" value={rev?.score_focus ?? 16} max={20} />
-                <Bar label="知识净增度" value={rev?.score_net_gain ?? 19} max={25} tone="success" />
-                <Bar label="习惯达标度" value={rev?.score_habits ?? 12} max={15} />
-                <Bar label="复盘质量分" value={rev?.score_reflection ?? 11} max={15} tone="warning" />
+                <Bar label="计划达成度" value={rev?.score_execution ?? 80} max={100} />
+                <Bar label="有效专注度" value={rev?.score_focus ?? 78} max={100} />
+                <Bar label="知识净增度" value={rev?.score_net_gain ?? 76} max={100} tone="success" />
+                <Bar label="习惯达标度" value={rev?.score_habits ?? 82} max={100} />
+                <Bar label="复盘质量分" value={rev?.score_reflection ?? 76} max={100} tone="warning" />
               </div>
             </div>
           </FrameSection>
@@ -532,7 +578,7 @@ export default function DeskTodayView() {
           <FrameSection
             title="晚间复盘时间线"
             actions={
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => setReviewOpen(true)}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={openReviewModal}>
                 填写今日复盘
               </button>
             }
@@ -542,17 +588,12 @@ export default function DeskTodayView() {
             ) : (
               <div className="timeline">
                 {(data.recent_reviews ?? []).map((r: any, idx: number) => (
-                  <div
-                    key={r.id ?? idx}
-                    className={`timeline-item${idx === 0 ? " vermilion" : " past"}`}
-                  >
+                  <div key={r.id ?? idx} className={`timeline-item${idx === 0 ? " vermilion" : " past"}`}>
                     <div className="row-between">
                       <strong className="num">{r.review_date}</strong>
                       <Pill tone="primary">{r.total_score ?? "--"} 分</Pill>
                     </div>
-                    <div className="small" style={{ marginTop: 4 }}>
-                      卡点：{r.blocker_text || "无记录"}
-                    </div>
+                    <div className="small" style={{ marginTop: 4 }}>卡点：{r.blocker_text || "无记录"}</div>
                     <div className="small muted">改进：{r.next_day_fix || "保持节奏"}</div>
                   </div>
                 ))}
@@ -569,21 +610,34 @@ export default function DeskTodayView() {
             }
           >
             <div className="stack-sm">
-              {[
-                ["壹", "模考崩盘急救", "把情绪转为排雷价值，先拆出 10 分钟内能立刻补上的 2 个失分点。"],
-                ["贰", "5 分钟微启动", "学不进去时只做 1 道热身题或背 10 个熟词，破冰后再进入整块状态。"],
-                ["叁", "4-7-8 呼吸放松", "吸气 4 秒、屏息 7 秒、呼气 8 秒，循环 4 次缓解考前紧张与失眠。"],
-              ].map(([no, title, desc]) => (
-                <div key={no} className="card-inner row">
-                  <span className="seal-stamp" style={{ width: 28, height: 28, fontSize: 13 }}>
-                    {no}
-                  </span>
-                  <div className="grow">
-                    <strong>{title}</strong>
-                    <div className="small muted">{desc}</div>
+              <div className="card-inner row-between">
+                <div className="row">
+                  <Wind size={16} color="var(--primary)" />
+                  <div>
+                    <strong>4-7-8 呼吸放松节奏器</strong>
+                    <div className="small muted">{breathRunning ? breathPhase : "吸气 4 秒 · 屏息 7 秒 · 呼气 8 秒"}</div>
                   </div>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    setBreathRunning((v) => !v);
+                    setBreathSec(0);
+                  }}
+                >
+                  {breathRunning ? "停止" : "开始引导"}
+                </button>
+              </div>
+              <div className="card-inner row-between">
+                <div>
+                  <strong>5 分钟破冰微启动</strong>
+                  <div className="small muted">学不进去时先只做 1 道旧错题，破冰后自然进入整块。</div>
+                </div>
+                <button type="button" className="btn btn-sm" onClick={addIcebreakerTask}>
+                  一键加入
+                </button>
+              </div>
               <TutorActionButton
                 role="planner"
                 domain="macro_policy"
@@ -621,7 +675,7 @@ export default function DeskTodayView() {
       <ModalDialog
         open={reviewOpen}
         onClose={() => setReviewOpen(false)}
-        title="晚间复盘"
+        title="晚间复盘（已预填客观五维分）"
         actions={
           <>
             <button type="button" className="btn" onClick={() => setReviewOpen(false)}>取消</button>
@@ -630,7 +684,17 @@ export default function DeskTodayView() {
         }
       >
         <div className="stack-sm">
-          <label className="field"><span>今日心态</span><select className="select" value={mood} onChange={(e) => setMood(e.target.value)}><option value="充实">充实</option><option value="平稳">平稳</option><option value="疲惫">疲惫</option><option value="焦虑">焦虑</option></select></label>
+          {autoFlags.length > 0 ? (
+            <div className="notice warning small">{autoFlags.join("；")}</div>
+          ) : null}
+          <div className="form-grid-3">
+            <label className="field"><span>达成（0-100）</span><input className="input num" type="number" min={0} max={100} value={scoreExec} onChange={(e) => setScoreExec(Number(e.target.value))} /></label>
+            <label className="field"><span>专注（0-100）</span><input className="input num" type="number" min={0} max={100} value={scoreFocus} onChange={(e) => setScoreFocus(Number(e.target.value))} /></label>
+            <label className="field"><span>净增（0-100）</span><input className="input num" type="number" min={0} max={100} value={scoreNet} onChange={(e) => setScoreNet(Number(e.target.value))} /></label>
+            <label className="field"><span>习惯（0-100）</span><input className="input num" type="number" min={0} max={100} value={scoreHab} onChange={(e) => setScoreHab(Number(e.target.value))} /></label>
+            <label className="field"><span>复盘（0-100）</span><input className="input num" type="number" min={0} max={100} value={scoreRefl} onChange={(e) => setScoreRefl(Number(e.target.value))} /></label>
+            <label className="field"><span>今日心态</span><select className="select" value={mood} onChange={(e) => setMood(e.target.value)}><option value="充实">充实</option><option value="平稳">平稳</option><option value="疲惫">疲惫</option><option value="焦虑">焦虑</option></select></label>
+          </div>
           <label className="field"><span>今天真正卡住的地方</span><textarea className="textarea" rows={3} value={blocker} onChange={(e) => setBlocker(e.target.value)} /></label>
           <label className="field"><span>明日具体改进动作</span><textarea className="textarea" rows={2} value={nextFix} onChange={(e) => setNextFix(e.target.value)} /></label>
         </div>

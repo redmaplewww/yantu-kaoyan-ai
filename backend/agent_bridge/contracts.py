@@ -26,8 +26,29 @@ class AgentRole(str, Enum):
     def coerce(cls, value: Any) -> "AgentRole":
         if isinstance(value, cls):
             return value
+        raw = str(value or "").strip().lower()
+        alias_map = {
+            "feynman_coach": cls.feynman_challenger,
+            "feynman": cls.feynman_challenger,
+            "politics_tutor": cls.politics_guard,
+            "politics": cls.politics_guard,
+            "major_tutor": cls.major_ta,
+            "major": cls.major_ta,
+            "drill_generator": cls.examiner,
+            "variant_examiner": cls.examiner,
+            "exam_grader": cls.grader,
+            "essay_grader": cls.grader,
+            "reexam": cls.reexam_interviewer,
+            "interviewer": cls.reexam_interviewer,
+            "school": cls.school_advisor,
+            "english": cls.english_coach,
+            "math": cls.math_tutor,
+            "plan": cls.planner,
+        }
+        if raw in alias_map:
+            return alias_map[raw]
         try:
-            return cls(str(value))
+            return cls(raw)
         except ValueError:
             return cls.math_tutor
 

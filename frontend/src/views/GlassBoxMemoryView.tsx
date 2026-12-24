@@ -14,7 +14,7 @@ import {
 
 const GB_TABS = [
   { id: "me", label: "AI 脑中的我" },
-  { id: "zcode", label: "开源 ZCode 多 Agent 接入" },
+  { id: "zcode", label: "多智能体引擎与 10 角色" },
   { id: "admin", label: "安全护栏与管理后台" },
 ];
 
@@ -24,8 +24,12 @@ export default function GlassBoxMemoryView() {
     () => api.get("/api/ukb/glassbox"),
     [],
   );
-  const { data: admin } = useResource<AdminOverview>(() => api.get("/api/admin/overview"), []);
+  const { data: admin, reload: reloadAdmin } = useResource<AdminOverview>(() => api.get("/api/admin/overview"), []);
+  const { data: agentStatus, reload: reloadStatus } = useResource<Record<string, any>>(() => api.get("/api/agent/status"), []);
   const [notice, setNotice] = useState("");
+  const [llmUrl, setLlmUrl] = useState("https://api.openai.com/v1");
+  const [llmModel, setLlmModel] = useState("deepseek-chat");
+  const [llmKey, setLlmKey] = useState("");
 
   const manageRule = async (entryId: string, action: "pin" | "disable" | "enable") => {
     try {
@@ -37,19 +41,61 @@ export default function GlassBoxMemoryView() {
     }
   };
 
+  const switchBackend = async (backend: string) => {
+    try {
+      await api.post("/api/agent/config", { backend });
+      setNotice(`已切换对话引擎为：${backend}`);
+      reloadStatus();
+      reloadAdmin();
+    } catch (e: any) {
+      setNotice(e?.message || "切换失败");
+    }
+  };
+
+  const saveLlmRuntime = async () => {
+    try {
+      await api.post("/api/agent/config", {
+        backend: "llm",
+        base_url: llmUrl.trim(),
+        model: llmModel.trim(),
+        api_key: llmKey.trim() || undefined,
+      });
+      setLlmKey("");
+      setNotice("已写入本次运行时模型配置（仅驻留内存，不写入代码仓库）");
+      reloadStatus();
+      reloadAdmin();
+    } catch (e: any) {
+      setNotice(e?.message || "保存失败");
+    }
+  };
+
+  const decideIntake = async (intakeId: string, decision: "approve" | "reject") => {
+    try {
+      await api.post(`/api/admin/intake/${encodeURIComponent(intakeId)}/decide`, { decision });
+      setNotice(decision === "approve" ? "已批准该公共提案" : "已驳回该公共提案");
+      reloadAdmin();
+    } catch (e: any) {
+      setNotice(e?.message || "审批失败");
+    }
+  };
+
   if (loading && !gb) return <Loading label="正在读取 AI 认知档案…" />;
   if (error && !gb) return <ErrorNotice message={error} onRetry={reload} />;
 
-  const gaps: any[] = gb?.open_gaps ?? [];
-  const rules: any[] = gb?.personal_rules ?? gb?.rules ?? [];
+  const gaps: any[] = gb?.open_gaps ?? gb?.personal?.open_gaps ?? [];
+  const rules: any[] = gb?.personal_rules ?? gb?.personal?.rules ?? gb?.rules ?? [];
+  const roleDetails: any[] = admin?.multi_agent_roles ?? agentStatus?.multi_agent_roles ?? [];
   const slots = admin?.agent_role_slots ?? admin?.role_slots ?? [];
   const guardrails = admin?.safety_guardrails ?? admin?.guardrails ?? [];
   const runs = admin?.recent_agent_runs ?? admin?.agent_runs ?? [];
+  const queue = admin?.public_intake_queue ?? [];
+  const currentBackend = agentStatus?.current_backend ?? admin?.engine_runtime?.current_backend ?? "demo";
 
   return (
     <div className="view">
       <div className="view-head">
         <h2>AI 认知与接入</h2>
+        <Pill tone="primary">{agentStatus?.engine_label ?? "本地专家引擎"}</Pill>
       </div>
 
       {notice ? (
@@ -106,21 +152,49 @@ export default function GlassBoxMemoryView() {
 
       <TabPanel idPrefix="gb" id="zcode" active={tab === "zcode"}>
         <div className="stack">
-          <FrameSection title="预留 10 大智能体角色插槽（可接入开源 ZCode）">
-            {slots.length === 0 ? (
-              <Empty>暂无角色插槽信息。</Empty>
+          <FrameSection title="对话引擎切换（三通道）">
+            <div className="stack-sm">
+              <div className="actions-row wrap">
+                {[
+                  ["demo", "本地 10 角色专家"],
+                  ["llm", "大模型直连"],
+                  ["zcode", "开源 ZCode"],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`btn btn-sm${currentBackend === id ? " btn-primary" : ""}`}
+                    onClick={() => switchBackend(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="form-grid-3">
+                <label className="field"><span>接口地址</span><input className="input" value={llmUrl} onChange={(e) => setLlmUrl(e.target.value)} /></label>
+                <label className="field"><span>模型名</span><input className="input" value={llmModel} onChange={(e) => setLlmModel(e.target.value)} /></label>
+                <label className="field"><span>密钥（仅内存）</span><input className="input" type="password" placeholder="留空读取环境变量" value={llmKey} onChange={(e) => setLlmKey(e.target.value)} /></label>
+              </div>
+              <div>
+                <button type="button" className="btn btn-sm" onClick={saveLlmRuntime}>应用大模型运行时配置</button>
+              </div>
+            </div>
+          </FrameSection>
+
+          <FrameSection title="10 大专业角色编排表">
+            {roleDetails.length === 0 && slots.length === 0 ? (
+              <Empty>暂无角色信息。</Empty>
             ) : (
               <div className="table-wrap">
                 <table className="data-table">
-                  <thead><tr><th>序号</th><th>角色标识</th><th>职责名称</th><th>运行通道</th><th>状态</th></tr></thead>
+                  <thead><tr><th>角色</th><th>核心职责</th><th>协同伙伴</th><th>状态</th></tr></thead>
                   <tbody>
-                    {slots.map((s) => (
-                      <tr key={s.slot_id}>
-                        <td className="num">{s.slot_index}</td>
-                        <td className="small">{s.role_id}</td>
-                        <td>{s.label}</td>
-                        <td className="small muted">{s.runtime}</td>
-                        <td><Pill tone={s.status === "active" ? "success" : "primary"}>{s.status}</Pill></td>
+                    {(roleDetails.length ? roleDetails : slots).map((r: any) => (
+                      <tr key={r.role_id}>
+                        <td><strong>{r.label}</strong></td>
+                        <td className="small">{r.mission || "多角色协同"}</td>
+                        <td className="small muted">{(r.collaborators ?? []).join("、") || "—"}</td>
+                        <td><Pill tone="success">已就绪</Pill></td>
                       </tr>
                     ))}
                   </tbody>
@@ -163,17 +237,17 @@ export default function GlassBoxMemoryView() {
           </FrameSection>
 
           <FrameSection title="公共知识待审队列">
-            <div className="small muted" style={{ marginBottom: 8 }}>
-              待审单：{admin?.intake_pending_count ?? 0} 条 · 年度大纲切版入口已预留
-            </div>
-            {(admin?.recent_intake ?? []).length === 0 ? (
-              <Empty>当前没有待人工审核的公共入库提案。</Empty>
+            {queue.length === 0 ? (
+              <Empty>当前没有待审核的公共入库提案。</Empty>
             ) : (
               <div className="stack-sm">
-                {(admin?.recent_intake ?? []).slice(0, 5).map((item: any) => (
+                {queue.map((item: any) => (
                   <div key={item.intake_id} className="card-inner row-between small">
                     <span>{item.submitter} · {item.mode}</span>
-                    <Pill>{item.state}</Pill>
+                    <div className="actions-row">
+                      <button type="button" className="btn btn-success btn-sm" onClick={() => decideIntake(item.intake_id, "approve")}>批准</button>
+                      <button type="button" className="btn btn-danger btn-sm" onClick={() => decideIntake(item.intake_id, "reject")}>驳回</button>
+                    </div>
                   </div>
                 ))}
               </div>

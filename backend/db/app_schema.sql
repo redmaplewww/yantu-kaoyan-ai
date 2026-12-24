@@ -315,7 +315,7 @@ CREATE TABLE IF NOT EXISTS agent_runs_and_staging (
     run_id                    TEXT PRIMARY KEY,
     user_id                   TEXT NOT NULL DEFAULT '',
     agent_role                TEXT NOT NULL DEFAULT '',
-    adapter_backend           TEXT NOT NULL DEFAULT 'demo' CHECK (adapter_backend IN ('demo', 'zcode')),
+    adapter_backend           TEXT NOT NULL DEFAULT 'demo' CHECK (adapter_backend IN ('demo', 'zcode', 'llm')),
     zcode_session_id          TEXT NOT NULL DEFAULT '',
     zcode_trace_id            TEXT NOT NULL DEFAULT '',
     compiled_context_hash     TEXT NOT NULL DEFAULT '',

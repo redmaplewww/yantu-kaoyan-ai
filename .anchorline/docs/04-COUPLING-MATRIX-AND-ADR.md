@@ -1,8 +1,8 @@
-<!-- anchorline-source-sha256: 82fe8587e32bc425a2505e1bdf37a0c46c4f11cfed964ab06228cc18d18a51f5 -->
-<!-- anchorline-doc-sha256: f6fd7f580ae674b1a41350e5a6cc0f0c930f4400c0a9583d38ddede69db502cd -->
+<!-- anchorline-source-sha256: d5f27aa70658b79afeafa5a42439ee953de52cf9f9f08e2024fdc9ab29dc6aee -->
+<!-- anchorline-doc-sha256: 2764d9ee0854c385cd67abd2432367867674137cb6592d2b054abe53e4842277 -->
 # 04 · 代码·功能·产品三维耦合矩阵与受控变更日志
 
-> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.4) ｜ **Revision**：`r20` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
+> **所属项目**：研途 (Yantu · 考研全流程辅导 AI) ｜ **基线状态**：已锁定 (v1.6) ｜ **Revision**：`r33` ｜ **同源渲染**：由 `.anchorline/baseline.json` 自动生成，严禁手改本文档
 
 
 ## 1. 全链路三维耦合追踪表 (`Product ↔ Function ↔ Workflow/Prompt ↔ Code`)
@@ -28,6 +28,8 @@ _暂无待审或已裁决的 `PAMD-*` 变更单。_
 | `AMD-002` | `v1.1` → `v1.2` | `PRM-001` | 将 PRM-001 的 must_never_patterns 改为精确禁止字面量，避免匹配到 SKILL.md 正文中的禁令声明（如「严禁直写 active」）造成假阳性漂移告警 | 零业务逻辑变更，仅消除 AnchorLine 字面量正则误报，保持全部防剧透与防直写 active 约束不变 | redmaple | 2026-12-24T07:33:44+00:00 |
 | `AMD-003` | `v1.2` → `v1.3` | `PRM-001` | 将 PRM-001 的 must_keep_invariants 对齐为 SKILL.md 中真实存在的精确锚点字面量，以启用严格实盘子串防漂移核验 | 零业务逻辑变更，强化 AnchorLine 对真实提示词锚点的精确防漂移检测 | redmaple | 2026-12-24T07:34:26+00:00 |
 | `AMD-004` | `v1.3` → `v1.4` | `BND-003` | 内置 skills/clean-ui-copy/SKILL.md 包含反例教学文本（SECTION 02 // 与 PRO / EDITION），将 BND-003 静态拦截正则收窄至真实前端 JSX/HTML 代码特征，避免误伤技能规范文档 | 零产品使用逻辑变更，仍严格执行考生端去 AI 味规范与禁 .view-sub 复读副标题红线 | redmaple | 2026-12-24T07:54:16+00:00 |
+| `AMD-005` | `v1.4` → `v1.5` | `PRD-003` | 用户明确授权全量自研，将四科工坊由框架态升级为完整交互、多格式文档/草稿解析与纸电 docx 导出闭环 | 扩展四科工坊真实交互与导出能力，保留既有五卷种/双英语隔离与三振圆点不变量 | user-explicit | 2026-12-24T17:59:55+00:00 |
+| `AMD-006` | `v1.5` → `v1.6` | `PRD-006` | 用户明确授权本仓直接实现完整 10 角色多 Agent 编排与 OpenAI 兼容 LLM/ZCode/本地专家三通道网关 | 补齐 10 角色编排、实时 LLM 流式通道与动作芯片写回闭环，保留 latex_block 整块输出与 ZCode shell=False 隔离不变量 | user-explicit | 2026-12-24T17:59:55+00:00 |
 
 ## 4. 三线验证证据台账 (`EVD-*`)
 
@@ -42,3 +44,9 @@ _暂无待审或已裁决的 `PAMD-*` 变更单。_
 | `EVD-007` | `code` | `CD-001, CD-002, CD-003, CD-004, CD-005, CD-006, CD-007` | `py -3.10 -m pytest tests -q --tb=short && pnpm.cmd --dir frontend run build && bundled anchorline CLI` | 25 passed; frontend build exit 0 (1598 modules); all 8 skills bundled; both architect runtime and governor forwarder CLIs verified. | **PASS** |
 | `EVD-008` | `function` | `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` | `py -3.10 -m pytest tests -q --tb=short && scripts/bootstrap_dev.py --check (config/skills/runtime)` | 25/25 backend/UKB/MCP tests passed; 4 JSON configs valid; all 8 skills present and discoverable. | **PASS** |
 | `EVD-009` | `product` | `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` | `clean-ui-copy audit + bundled skills/AGENTS/README documentation + privacy scan` | 8 essential skills (incl. AnchorLine 3-view workbench runtime) bundled under skills/, multi-host configs committed, README/handoff synced. | **PASS** |
+| `EVD-010` | `code` | `CD-002, CD-004, CD-005, CD-006, CD-008` | `py -3.10 -m pytest tests -q --tb=short; pnpm.cmd --dir frontend run build` | 29 passed (25 既有回归 + 4 组全量 v2.0 端到端测试)；frontend tsc --noEmit && vite build 0 errors (1598 modules, 9.82s) | **PASS** |
+| `EVD-011` | `function` | `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` | `py -3.10 -m pytest tests/test_full_scale_features.py tests/test_mcp_api.py -q --tb=short` | 全量十域闭环（专业诊断/扩充院校/校准/大纲对比/防崩盘重排/阶段微考/五卷种独立节点/计算热身/英语四模式与精批/政治A-B排雷/专业课文件上传与黑话翻译/严格双盲模考/复试50问与调剂/docx导出与解析/多用户隔离）全部通过 | **PASS** |
+| `EVD-012` | `product` | `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` | `Select-String clean-ui-copy scan + pnpm.cmd --dir frontend run build + kaoyan_ui_preview.html Artifact sync` | 11 个工作台全部移除占位文案并接入真实交互与 DOCX/HTML 导出；clean-ui-copy 静态扫描 0 命中；书院纸感视觉保持一致且同步 AGY 侧边栏预览 Artifact | **PASS** |
+| `EVD-013` | `code` | `CD-001, CD-002, CD-003, CD-004, CD-005, CD-006, CD-007, CD-008` | `py -3.10 -m pytest tests -q --tb=short; pnpm.cmd --dir frontend run build` | pytest 29 passed (含跨账号 X-Kaoyan-User 写隔离与 v2.0 全量 E2E); tsc --noEmit && vite build 0 errors | **PASS** |
+| `EVD-014` | `function` | `FN-001, FN-002, FN-003, FN-004, FN-005, FN-006` | `py -3.10 -m pytest tests/test_full_scale_features.py tests/test_mcp_api.py -q --tb=short` | 十域 API、10角色三通道 AgentGateway、Word/A4 纸电导出、多书冲突/OCR 草稿入库与双盲防剧透全绿通过 | **PASS** |
+| `EVD-015` | `product` | `PRD-001, PRD-002, PRD-003, PRD-004, PRD-005, PRD-006` | `clean-ui-copy 静态扫描 frontend/src/**/*.tsx + Vite 生产包与 AGY 预览 Artifact 核验` | 11 工作台交互闭环、TutorDrawer 动作芯片一键写回、多账号/访客隔离与 clean-ui-copy 零违规验收通过 | **PASS** |

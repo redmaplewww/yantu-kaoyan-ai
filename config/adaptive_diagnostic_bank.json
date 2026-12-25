@@ -1,0 +1,1311 @@
+{
+  "bank_version": "1.0",
+  "title": "研途 · 自适应知识摸底题库与前置知识图谱",
+  "diagnostic_defaults": {
+    "min_questions": 5,
+    "max_questions": 8,
+    "default_target_questions": 7,
+    "se_stop_threshold": 0.54,
+    "soft_time_warning_ratio": 1.8,
+    "initial_theta_by_self_level": {
+      "beginner": -0.6,
+      "standard": 0.0,
+      "solid": 0.6
+    },
+    "staging_allowed_statuses": ["trial", "candidate"]
+  },
+  "domains": {
+    "math2": {
+      "label": "数学二",
+      "subject_group": "math",
+      "description": "面向工科专硕，重点考察高等数学基础与线代核心计算，先查清极限、求导、积分的衔接链条。"
+    },
+    "math1": {
+      "label": "数学一",
+      "subject_group": "math",
+      "description": "覆盖高数、线代与概率三科，重点摸清多元积分、特征值与随机变量的基础衔接。"
+    },
+    "math3": {
+      "label": "数学三",
+      "subject_group": "math",
+      "description": "面向经管类考生，重点摸清微积分、幂级数、线代与概率基础的薄弱环节。"
+    },
+    "eng2": {
+      "label": "英语二",
+      "subject_group": "english",
+      "description": "重点摸底熟词僻义、长难句主干、转折信号与阅读干扰项辨别能力。"
+    },
+    "eng1": {
+      "label": "英语一",
+      "subject_group": "english",
+      "description": "重点摸底多层嵌套长难句、语境词义、指代追踪与深层态度判断。"
+    },
+    "politics": {
+      "label": "考研政治",
+      "subject_group": "politics",
+      "description": "重点摸底马原基础概念、史纲会议时间线、帽子题定位词与多选题干扰辨别。"
+    },
+    "major_408": {
+      "label": "408 计算机基础",
+      "subject_group": "major",
+      "description": "重点摸底数据结构复杂度、树图遍历、操作系统同步互斥与计算机网络可靠传输。"
+    }
+  },
+  "knowledge_nodes": [
+    {
+      "node_id": "math_prereq_func",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "预备知识",
+      "title": "基本初等函数与定义域边界",
+      "prerequisites": [],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-prereq-domain-bound",
+      "remedy_tip": "动笔前先花 10 秒看分母、对数真数和偶次根号的范围，补齐这一步能避免后面一连串算错。"
+    },
+    {
+      "node_id": "math2_limit",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "函数极限与连续",
+      "title": "等价无穷小、洛必达与泰勒展开",
+      "prerequisites": ["math_prereq_func"],
+      "mechanism_anchor": "math:taylor_local_linearization",
+      "topic_slug": "math-limit-equiv-taylor",
+      "remedy_tip": "先定极限类型（0/0 或 ∞/∞），加减法慎用等价替换，遇到高阶幂优先展开到与分母同阶。"
+    },
+    {
+      "node_id": "math2_derivative",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "一元微分学",
+      "title": "求导法则、中值定理与前提核查",
+      "prerequisites": ["math2_limit"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-derivative-mvt-precondition",
+      "remedy_tip": "练熟复合函数链式求导后，用罗尔/拉格朗日中值定理前一定先逐条核对闭区间连续与开区间可导。"
+    },
+    {
+      "node_id": "math2_integral",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "一元积分学",
+      "title": "换元分部积分与对称化简",
+      "prerequisites": ["math2_derivative"],
+      "mechanism_anchor": "math:symmetry_invariance",
+      "topic_slug": "math-integral-symmetry-parts",
+      "remedy_tip": "先巩固基本求导与凑微分，再看对称区间奇偶性，能直接省掉一半计算量。"
+    },
+    {
+      "node_id": "math2_double_integral",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "多元积分学",
+      "title": "二重积分区域草图与极坐标定限",
+      "prerequisites": ["math2_integral"],
+      "mechanism_anchor": "math:dual_representation_transform",
+      "topic_slug": "math-double-integral-polar",
+      "remedy_tip": "做二重积分一定先画积分区域草图，极坐标变换别漏掉面积微元 r，先找原点射线的穿入和穿出曲线。"
+    },
+    {
+      "node_id": "math2_diff_eq",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "常微分方程",
+      "title": "可分离变量与二阶常系数方程",
+      "prerequisites": ["math2_integral"],
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "math-ode-basic-sanity",
+      "remedy_tip": "解完微分方程随手把通解代回原方程验一下，能立刻发现漏掉常数项或特征根算错的问题。"
+    },
+    {
+      "node_id": "math1_linalg",
+      "domains": ["math1", "math2", "math3"],
+      "chapter": "线性代数",
+      "title": "矩阵秩、特征值与实对称对角化",
+      "prerequisites": ["math_prereq_func"],
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "math-linalg-eigen-trace",
+      "remedy_tip": "牢记特征值之和等于矩阵的迹、之积等于行列式，算完立刻用这两条做快速复核。"
+    },
+    {
+      "node_id": "math1_triple_integral",
+      "domains": ["math1"],
+      "chapter": "多元积分拓展",
+      "title": "三重积分与高斯公式前提",
+      "prerequisites": ["math2_double_integral"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math1-gauss-precondition",
+      "remedy_tip": "用高斯公式前先看三件事：曲面是否封闭、方向是否朝外、内部有无奇点需要挖去补面。"
+    },
+    {
+      "node_id": "math1_prob",
+      "domains": ["math1", "math3"],
+      "chapter": "概率论与数理统计",
+      "title": "独立性、期望方差与常见分布",
+      "prerequisites": ["math2_integral"],
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "math-prob-indep-variance",
+      "remedy_tip": "把“互斥”与“独立”、“不相关”与“独立”做成对照表，每次做题先分清再套公式。"
+    },
+    {
+      "node_id": "math3_series",
+      "domains": ["math1", "math3"],
+      "chapter": "无穷级数",
+      "title": "常数项级数敛散与幂级数收敛域",
+      "prerequisites": ["math2_limit"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-series-radius-boundary",
+      "remedy_tip": "求收敛域分两步：先算收敛半径，再把左右两个端点代回去单独判敛散，千万别漏查端点。"
+    },
+    {
+      "node_id": "eng_polysemy",
+      "domains": ["eng1", "eng2"],
+      "chapter": "词汇基础",
+      "title": "高频熟词僻义与语境词义",
+      "prerequisites": [],
+      "mechanism_anchor": "cog:active_retrieval_vs_fluency",
+      "topic_slug": "eng-polysemy-context",
+      "remedy_tip": "背词时重点记一词在真题句子里的搭配和引申义，合上词表用自己的话复述比反复盯着看更管用。"
+    },
+    {
+      "node_id": "eng_syntax",
+      "domains": ["eng1", "eng2"],
+      "chapter": "长难句拆解",
+      "title": "剥离修饰找主谓宾主干",
+      "prerequisites": ["eng_polysemy"],
+      "mechanism_anchor": "ling:cohesion_reference_trace",
+      "topic_slug": "eng-syntax-main-clause",
+      "remedy_tip": "碰到超过两行的句子先别逐字翻译，先括出介词短语和从句，把主句的主语和谓语动词圈出来。"
+    },
+    {
+      "node_id": "eng_cohesion",
+      "domains": ["eng1", "eng2"],
+      "chapter": "篇章衔接",
+      "title": "代词回指与段落逻辑线索",
+      "prerequisites": ["eng_syntax"],
+      "mechanism_anchor": "ling:cohesion_reference_trace",
+      "topic_slug": "eng-cohesion-reference",
+      "remedy_tip": "看到 it / this / such 等指代词时，顺着往前找最近且单复数一致的名词或整句事件。"
+    },
+    {
+      "node_id": "eng_pivot",
+      "domains": ["eng1", "eng2"],
+      "chapter": "观点与态度",
+      "title": "让步转折信号与作者真实立场",
+      "prerequisites": ["eng_syntax"],
+      "mechanism_anchor": "ling:concession_pivot_signal",
+      "topic_slug": "eng-pivot-attitude",
+      "remedy_tip": "看到 although / while / however / yet 时，把注意力放在转折后面的主句，前面往往只是铺垫。"
+    },
+    {
+      "node_id": "eng_distractor",
+      "domains": ["eng1", "eng2"],
+      "chapter": "阅读排雷",
+      "title": "识别偷换概念与绝对化干扰项",
+      "prerequisites": ["eng_pivot", "eng_cohesion"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "eng-reading-distractor-audit",
+      "remedy_tip": "核对选项时逐一比对主语、程度词（may vs must）和因果方向，原文没说的绝不脑补。"
+    },
+    {
+      "node_id": "pol_base_cat",
+      "domains": ["politics"],
+      "chapter": "马原入门",
+      "title": "物质意识与实践基本范畴",
+      "prerequisites": [],
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-maoyuan-base-concepts",
+      "remedy_tip": "先把唯物论和辩证法里几组最核心的成对概念用生活例子讲明白，不要死背长句子。"
+    },
+    {
+      "node_id": "pol_maoyuan",
+      "domains": ["politics"],
+      "chapter": "马克思主义基本原理",
+      "title": "矛盾规律与实践检验真理",
+      "prerequisites": ["pol_base_cat"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "pol-maoyuan-contradiction-truth",
+      "remedy_tip": "做马原题先看题干强调哪一层关系，防止把“说法本身正确但答非所问”的选项误选进去。"
+    },
+    {
+      "node_id": "pol_shi_gang",
+      "domains": ["politics"],
+      "chapter": "中国近现代史纲要",
+      "title": "关键会议与历史阶段时间线",
+      "prerequisites": [],
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-shigang-conference-timeline",
+      "remedy_tip": "按时间顺序列一张 10 行会议对照表，重点记“哪次会议解决了什么头号问题”。"
+    },
+    {
+      "node_id": "pol_hat",
+      "domains": ["politics"],
+      "chapter": "毛中特与习思想",
+      "title": "根本·首要·本质·关键帽子题区分",
+      "prerequisites": ["pol_base_cat"],
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-hat-keyword-matrix",
+      "remedy_tip": "每天碎片时间看 5 组帽子词对照，把主语和后面的定位词绑在一起记。"
+    },
+    {
+      "node_id": "pol_multi_ab",
+      "domains": ["politics"],
+      "chapter": "多选实战排雷",
+      "title": "多选题表述错误与答非所问双轨排雷",
+      "prerequisites": ["pol_maoyuan", "pol_hat"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "pol-multi-ab-screening",
+      "remedy_tip": "多选先排掉明显违背原理的表述错误，再逐条核对剩下的选项是否紧扣题干设问。"
+    },
+    {
+      "node_id": "major_408_ds_base",
+      "domains": ["major_408"],
+      "chapter": "数据结构基础",
+      "title": "线性表、栈队列与时间复杂度估算",
+      "prerequisites": [],
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "major-408-ds-complexity",
+      "remedy_tip": "先练熟数组与链表在查找、插入上的耗时差别，再学会数清循环执行次数估出量级。"
+    },
+    {
+      "node_id": "major_408_ds",
+      "domains": ["major_408"],
+      "chapter": "树与图",
+      "title": "二叉树遍历、堆与最短路径条件",
+      "prerequisites": ["major_408_ds_base"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "major-408-tree-graph-bounds",
+      "remedy_tip": "记算法时把适用前提一起背，比如 Dijkstra 不能处理负权边、折半查找要求有序顺序表。"
+    },
+    {
+      "node_id": "major_408_os_base",
+      "domains": ["major_408"],
+      "chapter": "操作系统基础",
+      "title": "进程线程区分与调度基本概念",
+      "prerequisites": [],
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "major-408-os-process-thread",
+      "remedy_tip": "记住一句话：进程是资源分配的基本单位，线程是调度的基本单位，共享地址空间但各有独立栈。"
+    },
+    {
+      "node_id": "major_408_os",
+      "domains": ["major_408"],
+      "chapter": "同步互斥与死锁",
+      "title": "信号量 PV 操作与死锁四条件",
+      "prerequisites": ["major_408_os_base"],
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "major-408-os-semaphore-deadlock",
+      "remedy_tip": "写 PV 操作前先分清同步信号量（初值常为资源数或 0）与互斥信号量（初值为 1），并先申请同步再申请互斥防死锁。"
+    },
+    {
+      "node_id": "major_408_net",
+      "domains": ["major_408"],
+      "chapter": "计算机网络",
+      "title": "TCP 拥塞控制与可靠传输机制",
+      "prerequisites": ["major_408_os_base"],
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "major-408-net-tcp-congestion",
+      "remedy_tip": "把流量控制（接收窗口 rwnd）与拥塞控制（拥塞窗口 cwnd）分开记，画一张慢开始到快恢复折线图就清晰了。"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "m_pre_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math_prereq_func",
+      "difficulty_level": 1,
+      "irt_b": -1.5,
+      "irt_a": 1.25,
+      "estimated_seconds": 45,
+      "stem": "函数 f(x) = ln(x - 1) / (x - 3) 的自然定义域是？",
+      "options": [
+        {"key": "A", "text": "x > 1", "misconception": "只检查了对数真数大于零，漏掉了分母不能为零"},
+        {"key": "B", "text": "x > 1 且 x ≠ 3", "misconception": ""},
+        {"key": "C", "text": "x ≥ 1 且 x ≠ 3", "misconception": "对数真数必须严格大于零，不能等于零"},
+        {"key": "D", "text": "x ≠ 3", "misconception": "只检查了分母，漏掉了对数真数的定义域限制"}
+      ],
+      "answer": "B",
+      "explanation": "求定义域要逐项检查：对数 ln(x-1) 要求真数 x-1 > 0（即 x > 1），分母 x-3 不能等于 0（即 x ≠ 3），两者合并就是 x > 1 且 x ≠ 3。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-prereq-domain-bound"
+    },
+    {
+      "item_id": "m_pre_2",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math_prereq_func",
+      "difficulty_level": 2,
+      "irt_b": -0.8,
+      "irt_a": 1.2,
+      "estimated_seconds": 55,
+      "stem": "当 x → 0 时，下面哪一组表达式等价（比值极限为 1）？",
+      "options": [
+        {"key": "A", "text": "sin(2x) 与 x", "misconception": "忽略了系数 2，sin(2x) 等价于 2x"},
+        {"key": "B", "text": "1 - cos x 与 x² / 2", "misconception": ""},
+        {"key": "C", "text": "e^x - 1 与 x²", "misconception": "阶数记错，e^x - 1 等价于 x"},
+        {"key": "D", "text": "ln(1 + x) 与 1 + x", "misconception": "x → 0 时 1+x 趋近 1 而非 0，ln(1+x) 等价于 x"}
+      ],
+      "answer": "B",
+      "explanation": "当 x → 0 时，最常用的四组等价无穷小要熟记：sin(ax)~ax、e^x-1~x、ln(1+x)~x、1-cos x ~ x²/2。",
+      "mechanism_anchor": "math:taylor_local_linearization",
+      "topic_slug": "math-prereq-domain-bound"
+    },
+    {
+      "item_id": "m_lim_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_limit",
+      "difficulty_level": 1,
+      "irt_b": -1.3,
+      "irt_a": 1.2,
+      "estimated_seconds": 50,
+      "stem": "计算极限 lim(x→0) [sin(3x) / (2x)] 的值：",
+      "options": [
+        {"key": "A", "text": "3/2", "misconception": ""},
+        {"key": "B", "text": "1", "misconception": "直接把 sin(3x)/x 当成了 1，忽略了系数 3"},
+        {"key": "C", "text": "2/3", "misconception": "分子分母系数写反了"},
+        {"key": "D", "text": "0", "misconception": "误以为 0/0 型极限结果一定是 0", "target_prereq_node": "math_prereq_func"}
+      ],
+      "answer": "A",
+      "explanation": "这是 0/0 型未定式，乘除因子里可以直接用等价无穷小 sin(3x) ~ 3x，化简为 3x / (2x) = 3/2。",
+      "mechanism_anchor": "math:taylor_local_linearization",
+      "topic_slug": "math-limit-equiv-taylor"
+    },
+    {
+      "item_id": "m_lim_2",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_limit",
+      "difficulty_level": 3,
+      "irt_b": 0.1,
+      "irt_a": 1.45,
+      "estimated_seconds": 90,
+      "stem": "计算极限 lim(x→0) [(tan x - sin x) / x³] 时，下列做法中哪一步是正确且稳妥的？",
+      "options": [
+        {"key": "A", "text": "分子直接替换成 x - x = 0，因此极限等于 0", "misconception": "加减项里盲目做一阶等价替换导致精度丢失", "target_prereq_node": "math_prereq_func"},
+        {"key": "B", "text": "提取公因子 sin x 化为 (sin x / x) · [(1 - cos x) / (x² cos x)]，得 1/2", "misconception": ""},
+        {"key": "C", "text": "直接套用洛必达一次即可看出极限等于 1", "misconception": "一次洛必达后仍是 0/0 型，没有算完就猜结论"},
+        {"key": "D", "text": "把 tan x 换成 x，sin x 保留，得极限为 1/6", "misconception": "只替换加减法中的一项破坏了高阶抵消"}
+      ],
+      "answer": "B",
+      "explanation": "加减法里不能把 tan x 和 sin x 直接换成 x（相减抵消掉了主项）。提取 sin x 后变成乘除形式：sin x ~ x、1-cos x ~ x²/2、cos x → 1，立刻稳稳算出 1/2；也可以直接泰勒展开到 x³ 项。",
+      "mechanism_anchor": "math:taylor_local_linearization",
+      "topic_slug": "math-limit-equiv-taylor"
+    },
+    {
+      "item_id": "m_lim_3",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_limit",
+      "difficulty_level": 4,
+      "irt_b": 0.9,
+      "irt_a": 1.4,
+      "estimated_seconds": 110,
+      "stem": "已知 lim(x→0) [(e^x - 1 - x - ax²) / x³] = b（b 为有限常数），则 a 与 b 分别为：",
+      "options": [
+        {"key": "A", "text": "a = 1, b = 1/3", "misconception": "泰勒展开系数忘记除以阶乘 2! 和 3!"},
+        {"key": "B", "text": "a = 1/2, b = 1/6", "misconception": ""},
+        {"key": "C", "text": "a = 1/2, b = 1/3", "misconception": "三阶项系数 1/3! 错记成了 1/3"},
+        {"key": "D", "text": "a = 0, b = 1/6", "misconception": "没有让低阶 x² 项系数抵消为零", "target_prereq_node": "math_prereq_func"}
+      ],
+      "answer": "B",
+      "explanation": "把 e^x 展开到 x³ 项：e^x = 1 + x + x²/2 + x³/6 + o(x³)。要让除以 x³ 后极限有限，x² 项系数必须为 0，所以 a = 1/2；剩下 x³ 项系数就是 b = 1/6。",
+      "mechanism_anchor": "math:taylor_local_linearization",
+      "topic_slug": "math-limit-equiv-taylor"
+    },
+    {
+      "item_id": "m_der_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_derivative",
+      "difficulty_level": 2,
+      "irt_b": -0.6,
+      "irt_a": 1.25,
+      "estimated_seconds": 60,
+      "stem": "设 y = ln(x² + 1)，则导数 y' 等于：",
+      "options": [
+        {"key": "A", "text": "1 / (x² + 1)", "misconception": "复合函数求导漏乘了内层导数 2x"},
+        {"key": "B", "text": "2x / (x² + 1)", "misconception": ""},
+        {"key": "C", "text": "2 / (x² + 1)", "misconception": "内层 x² 求导误算成 2"},
+        {"key": "D", "text": "x / (x² + 1)", "misconception": "内层求导漏掉了系数 2"}
+      ],
+      "answer": "B",
+      "explanation": "复合函数求导要“由外向内层层相乘”：外层 ln(u) 求导得 1/(x²+1)，再乘以内层 x²+1 的导数 2x，结果是 2x/(x²+1)。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-derivative-mvt-precondition"
+    },
+    {
+      "item_id": "m_der_2",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_derivative",
+      "difficulty_level": 3,
+      "irt_b": 0.2,
+      "irt_a": 1.4,
+      "estimated_seconds": 85,
+      "stem": "函数 f(x) = |x| 在闭区间 [-1, 1] 上满足 f(-1) = f(1) = 1，但区间内不存在使 f'(ξ) = 0 的点，这是因为违背了罗尔定理的哪条前提？",
+      "options": [
+        {"key": "A", "text": "在闭区间 [-1, 1] 上不连续", "misconception": "把“可导”与“连续”弄混了，|x| 在 0 点连续但不可导", "target_prereq_node": "math2_limit"},
+        {"key": "B", "text": "在开区间 (-1, 1) 内并非处处可导（在 x = 0 处不可导）", "misconception": ""},
+        {"key": "C", "text": "两端点函数值不相等", "misconception": "题目已给 f(-1)=f(1)=1"},
+        {"key": "D", "text": "函数在区间内没有最小值", "misconception": "最小值与罗尔定理三条前提无关"}
+      ],
+      "answer": "B",
+      "explanation": "罗尔定理要求：闭区间连续、开区间可导、端点值相等。f(x)=|x| 在 x=0 处是尖点，左导数 -1、右导数 +1，不满足开区间处处可导。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-derivative-mvt-precondition"
+    },
+    {
+      "item_id": "m_der_3",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_derivative",
+      "difficulty_level": 5,
+      "irt_b": 1.5,
+      "irt_a": 1.5,
+      "estimated_seconds": 130,
+      "stem": "若 f(x) 在 [0, 1] 上连续、(0, 1) 内可导，且 f(0) = f(1) = 0，要证明存在 ξ ∈ (0, 1) 使得 f'(ξ) + 2f(ξ) = 0，最标准的辅助函数构造是：",
+      "options": [
+        {"key": "A", "text": "F(x) = e^{2x} · f(x)", "misconception": ""},
+        {"key": "B", "text": "F(x) = e^{-2x} · f(x)", "misconception": "求导后出现减号 f'-2f，与目标加号相反"},
+        {"key": "C", "text": "F(x) = x² · f(x)", "misconception": "多项式因子求导会留下 2x，凑不出常系数 2"},
+        {"key": "D", "text": "F(x) = f(x) + 2x", "misconception": "直接相加求导是 f'+2，不是 f'+2f", "target_prereq_node": "math2_derivative"}
+      ],
+      "answer": "A",
+      "explanation": "看到 f'(x) + k·f(x) = 0 结构，立刻想到乘以积分因子 e^{kx}。对 F(x)=e^{2x}f(x) 求导得 e^{2x}[f'(x)+2f(x)]，再用罗尔定理即可一步到位。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-derivative-mvt-precondition"
+    },
+    {
+      "item_id": "m_int_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_integral",
+      "difficulty_level": 2,
+      "irt_b": -0.5,
+      "irt_a": 1.3,
+      "estimated_seconds": 65,
+      "stem": "计算定积分 ∫_{-1}^{1} (x³·cos x + 2) dx 的值：",
+      "options": [
+        {"key": "A", "text": "0", "misconception": "把常数项 2 也当成奇函数抵消掉了"},
+        {"key": "B", "text": "2", "misconception": "对称区间积分忘记乘 2（区间长度是 2）"},
+        {"key": "C", "text": "4", "misconception": ""},
+        {"key": "D", "text": "2 + sin 1", "misconception": "没有利用对称区间奇函数积分为 0 的性质，硬算出错"}
+      ],
+      "answer": "C",
+      "explanation": "区间 [-1, 1] 关于原点对称：x³·cos x 是奇函数，积分直接为 0；常数 2 是偶函数，积分就是 2 × (1 - (-1)) = 4。先看对称性能省掉大量计算。",
+      "mechanism_anchor": "math:symmetry_invariance",
+      "topic_slug": "math-integral-symmetry-parts"
+    },
+    {
+      "item_id": "m_int_2",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_integral",
+      "difficulty_level": 3,
+      "irt_b": 0.3,
+      "irt_a": 1.35,
+      "estimated_seconds": 95,
+      "stem": "用分部积分求不定积分 ∫ x·e^x dx，结果是：",
+      "options": [
+        {"key": "A", "text": "(x + 1)e^x + C", "misconception": "分部积分公式 uv - ∫v du 里的减号算成了加号"},
+        {"key": "B", "text": "(x - 1)e^x + C", "misconception": ""},
+        {"key": "C", "text": "x·e^x + C", "misconception": "漏掉了后面的 -∫e^x dx", "target_prereq_node": "math2_derivative"},
+        {"key": "D", "text": "(1/2)x²·e^x + C", "misconception": "把两个因子分别积分后直接相乘", "target_prereq_node": "math2_derivative"}
+      ],
+      "answer": "B",
+      "explanation": "令 u = x, dv = e^x dx，则 ∫x e^x dx = x e^x - ∫e^x dx = (x - 1)e^x + C。不放心的话把结果求一次导，立刻能验出是否回到 x·e^x。",
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "math-integral-symmetry-parts"
+    },
+    {
+      "item_id": "m_int_3",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_integral",
+      "difficulty_level": 4,
+      "irt_b": 1.0,
+      "irt_a": 1.4,
+      "estimated_seconds": 100,
+      "stem": "判断反常积分 ∫_{1}^{+∞} (1 / x^p) dx 收敛的充要条件是：",
+      "options": [
+        {"key": "A", "text": "p > 0", "misconception": "p=1 时原函数是 ln x，在 +∞ 发散"},
+        {"key": "B", "text": "p ≥ 1", "misconception": "漏查了临界值 p=1，1/x 在 [1,+∞) 发散"},
+        {"key": "C", "text": "p > 1", "misconception": ""},
+        {"key": "D", "text": "0 < p < 1", "misconception": "把无穷区间 [1,+∞) 和瑕积分 (0,1] 的收敛条件记反了"}
+      ],
+      "answer": "C",
+      "explanation": "无穷区间 ∫_{1}^{+∞} dx/x^p 要衰减得足够快才收敛，充要条件是 p > 1；而 (0,1] 上的瑕积分才是 p < 1 收敛。用“大区间看大 p，小区间看小 p”记住就不混了。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "math-integral-symmetry-parts"
+    },
+    {
+      "item_id": "m_dbl_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_double_integral",
+      "difficulty_level": 3,
+      "irt_b": 0.4,
+      "irt_a": 1.4,
+      "estimated_seconds": 95,
+      "stem": "将直角坐标二重积分 ∬_D f(x, y) dxdy 化为极坐标时，面积微元 dxdy 应替换为：",
+      "options": [
+        {"key": "A", "text": "dr dθ", "misconception": "最常见易错点：漏掉了极坐标雅可比因子 r"},
+        {"key": "B", "text": "r dr dθ", "misconception": ""},
+        {"key": "C", "text": "r² dr dθ", "misconception": "和球坐标体积微元混淆了"},
+        {"key": "D", "text": "(1/r) dr dθ", "misconception": "把雅可比因子写到了分母", "target_prereq_node": "math2_integral"}
+      ],
+      "answer": "B",
+      "explanation": "极坐标下扇形小块的弧长是 r dθ、径向宽度是 dr，面积微元是 r dr dθ。每次换元时养成圈出“r”的习惯，就能避开这一高频扣分坑。",
+      "mechanism_anchor": "math:dual_representation_transform",
+      "topic_slug": "math-double-integral-polar"
+    },
+    {
+      "item_id": "m_dbl_2",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_double_integral",
+      "difficulty_level": 4,
+      "irt_b": 1.15,
+      "irt_a": 1.45,
+      "estimated_seconds": 120,
+      "stem": "设区域 D 由圆 x² + y² ≤ 2x 围成（圆心在 (1,0)、半径为 1），在极坐标下角度 θ 与半径 r 的范围是：",
+      "options": [
+        {"key": "A", "text": "θ ∈ [0, 2π], r ∈ [0, 2cosθ]", "misconception": "没有画图：圆完全位于右半平面，θ 在 (π/2, 3π/2) 时 cosθ 为负"},
+        {"key": "B", "text": "θ ∈ [-π/2, π/2], r ∈ [0, 2cosθ]", "misconception": ""},
+        {"key": "C", "text": "θ ∈ [0, π], r ∈ [0, 2sinθ]", "misconception": "把圆心在 x 轴和 y 轴的偏心圆方程写混了"},
+        {"key": "D", "text": "θ ∈ [-π/2, π/2], r ∈ [0, 1]", "misconception": "误把圆心当成了原点", "target_prereq_node": "math_prereq_func"}
+      ],
+      "answer": "B",
+      "explanation": "先画图：圆 (x-1)²+y²≤1 整个在 y 轴右侧且过原点，所以射线角度只在 [-π/2, π/2]；代入 x=r cosθ 得 r²≤2r cosθ，即 r ∈ [0, 2cosθ]。",
+      "mechanism_anchor": "math:dual_representation_transform",
+      "topic_slug": "math-double-integral-polar"
+    },
+    {
+      "item_id": "m_ode_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math2_diff_eq",
+      "difficulty_level": 3,
+      "irt_b": 0.25,
+      "irt_a": 1.3,
+      "estimated_seconds": 85,
+      "stem": "二阶常系数齐次微分方程 y'' - 3y' + 2y = 0 的通解是：",
+      "options": [
+        {"key": "A", "text": "y = C₁e^x + C₂e^{2x}", "misconception": ""},
+        {"key": "B", "text": "y = C₁e^{-x} + C₂e^{-2x}", "misconception": "特征方程解错了正负号"},
+        {"key": "C", "text": "y = (C₁ + C₂x)e^x", "misconception": "把两个不同实根当成了重根"},
+        {"key": "D", "text": "y = C₁cos x + C₂sin 2x", "misconception": "误把实根套用了复根形式", "target_prereq_node": "math2_integral"}
+      ],
+      "answer": "A",
+      "explanation": "写出特征方程 r² - 3r + 2 = 0，因式分解得 (r-1)(r-2)=0，两不同实根 r₁=1, r₂=2，所以通解是 C₁e^x + C₂e^{2x}。",
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "math-ode-basic-sanity"
+    },
+    {
+      "item_id": "m_lin_1",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math1_linalg",
+      "difficulty_level": 2,
+      "irt_b": -0.4,
+      "irt_a": 1.3,
+      "estimated_seconds": 65,
+      "stem": "设二阶矩阵 A = [[2, 1], [1, 2]]，它的两个特征值之和与乘积分别是：",
+      "options": [
+        {"key": "A", "text": "和为 4，积为 3", "misconception": ""},
+        {"key": "B", "text": "和为 4，积为 4", "misconception": "行列式算成主对角线相乘，漏减副对角线 1×1"},
+        {"key": "C", "text": "和为 3，积为 4", "misconception": "把迹和行列式的位置记反了"},
+        {"key": "D", "text": "和为 2，积为 1", "misconception": "对特征值与迹/行列式关系不熟"}
+      ],
+      "answer": "A",
+      "explanation": "特征值之和等于主对角线元素之和（迹）2+2=4，特征值之积等于行列式 2×2-1×1=3。这两条性质是线代最省时的验算工具。",
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "math-linalg-eigen-trace"
+    },
+    {
+      "item_id": "m_lin_2",
+      "domains": ["math1", "math2", "math3"],
+      "node_id": "math1_linalg",
+      "difficulty_level": 4,
+      "irt_b": 1.1,
+      "irt_a": 1.4,
+      "estimated_seconds": 100,
+      "stem": "关于 n 阶实对称矩阵 A，下列结论中一定成立的是：",
+      "options": [
+        {"key": "A", "text": "A 一定可逆", "misconception": "零矩阵也是实对称矩阵但不可逆"},
+        {"key": "B", "text": "A 一定可以通过正交变换化为对角矩阵", "misconception": ""},
+        {"key": "C", "text": "A 的特征值一定全大于零", "misconception": "把一般实对称矩阵和正定矩阵混为一谈"},
+        {"key": "D", "text": "A 的所有特征向量两两正交", "misconception": "仅不同特征值对应的特征向量必然正交，重根内部需施密特正交化"}
+      ],
+      "answer": "B",
+      "explanation": "实对称矩阵最核心的优良性质就是“必存在正交矩阵 Q，使 QᵀAQ 为对角阵”，且特征值全为实数、不同特征值的特征向量正交。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-linalg-eigen-trace"
+    },
+    {
+      "item_id": "m1_tri_1",
+      "domains": ["math1"],
+      "node_id": "math1_triple_integral",
+      "difficulty_level": 5,
+      "irt_b": 1.55,
+      "irt_a": 1.45,
+      "estimated_seconds": 125,
+      "stem": "对第二类曲面积分使用高斯公式将曲面转为三重积分时，若被积向量场在区域内部原点处无定义，正确做法是：",
+      "options": [
+        {"key": "A", "text": "直接忽略原点套用高斯公式，因为单点体积为零", "misconception": "奇点处散度不连续，直接套用会得出错误结果", "target_prereq_node": "math2_double_integral"},
+        {"key": "B", "text": "围绕原点挖去一个极小球面补成无奇点闭区域，再扣除补面上的积分（注意补面取内侧）", "misconception": ""},
+        {"key": "C", "text": "把曲面积分直接改写成二重积分投影即可", "misconception": "未处理奇点且未利用高斯公式结构"},
+        {"key": "D", "text": "因为有奇点，该曲面积分一定发散", "misconception": "曲面本身不经过原点，积分值完全存在"}
+      ],
+      "answer": "B",
+      "explanation": "高斯公式要求 P、Q、R 在闭区域内处处有一阶连续偏导。含奇点时，标准手法是“挖洞补面”，并牢记外侧边界包含内球面的内侧方向。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math1-gauss-precondition"
+    },
+    {
+      "item_id": "m1_prob_1",
+      "domains": ["math1", "math3"],
+      "node_id": "math1_prob",
+      "difficulty_level": 3,
+      "irt_b": 0.35,
+      "irt_a": 1.35,
+      "estimated_seconds": 80,
+      "stem": "已知事件 A 与 B 满足 P(A)=0.4, P(B)=0.5，且 A 与 B 相互独立，则 P(A ∪ B) 等于：",
+      "options": [
+        {"key": "A", "text": "0.9", "misconception": "把“相互独立”错当成了“互不相容（互斥）”"},
+        {"key": "B", "text": "0.7", "misconception": ""},
+        {"key": "C", "text": "0.2", "misconception": "算成了交事件 P(AB) 而非并事件 P(A∪B)"},
+        {"key": "D", "text": "0.5", "misconception": "误认为独立时以较大概率为准"}
+      ],
+      "answer": "B",
+      "explanation": "独立意味着 P(AB)=P(A)P(B)=0.4×0.5=0.2，再代加法公式 P(A∪B)=0.4+0.5-0.2=0.7。切记区分“互斥”（交为空）与“独立”（互不影响）。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "math-prob-indep-variance"
+    },
+    {
+      "item_id": "m3_ser_1",
+      "domains": ["math1", "math3"],
+      "node_id": "math3_series",
+      "difficulty_level": 4,
+      "irt_b": 0.95,
+      "irt_a": 1.4,
+      "estimated_seconds": 100,
+      "stem": "幂级数 Σ_{n=1}^{∞} (x^n / n) 的收敛域是：",
+      "options": [
+        {"key": "A", "text": "(-1, 1)", "misconception": "算出收敛半径 R=1 后忘记检查左右端点"},
+        {"key": "B", "text": "[-1, 1)", "misconception": ""},
+        {"key": "C", "text": "(-1, 1]", "misconception": "把 x=1（调和级数发散）和 x=-1（交错级数收敛）判反了"},
+        {"key": "D", "text": "[-1, 1]", "misconception": "误以为调和级数 Σ(1/n) 收敛", "target_prereq_node": "math2_limit"}
+      ],
+      "answer": "B",
+      "explanation": "先求收敛半径得 R=1；再逐个查端点：x=1 时是调和级数 Σ(1/n) 发散，x=-1 时是交错调和级数由莱布尼茨判别法收敛，故收敛域为 [-1, 1)。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "math-series-radius-boundary"
+    },
+
+    {
+      "item_id": "e_poly_1",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_polysemy",
+      "difficulty_level": 1,
+      "irt_b": -1.4,
+      "irt_a": 1.25,
+      "estimated_seconds": 40,
+      "stem": "在考研真题句 \"Researchers must address the root cause of the bias.\" 中，address 最贴合语境的意思是：",
+      "options": [
+        {"key": "A", "text": "填写通信地址", "misconception": "直接套用小学/中学第一义，忽略了动宾搭配"},
+        {"key": "B", "text": "处理、解决", "misconception": ""},
+        {"key": "C", "text": "公开发表赞扬", "misconception": "把“致辞”和“赞扬”混在一起"},
+        {"key": "D", "text": "刻意回避", "misconception": "词义方向记反了"}
+      ],
+      "answer": "B",
+      "explanation": "address 后接 problem / issue / cause / concern 时，几乎固定译为“处理、解决”，这是考研英语最高频的熟词僻义之一。",
+      "mechanism_anchor": "cog:active_retrieval_vs_fluency",
+      "topic_slug": "eng-polysemy-context"
+    },
+    {
+      "item_id": "e_poly_2",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_polysemy",
+      "difficulty_level": 2,
+      "irt_b": -0.7,
+      "irt_a": 1.3,
+      "estimated_seconds": 45,
+      "stem": "句子 \"The team proposed a novel approach to reducing energy waste.\" 中，novel 的意思是：",
+      "options": [
+        {"key": "A", "text": "长篇小说", "misconception": "未看词性：novel 在冠词 a 和名词 approach 之间作形容词"},
+        {"key": "B", "text": "新颖的、前所未有的", "misconception": ""},
+        {"key": "C", "text": "过时的、陈旧的", "misconception": "词义方向记反"},
+        {"key": "D", "text": "昂贵的、耗时的", "misconception": "凭主观臆测词义"}
+      ],
+      "answer": "B",
+      "explanation": "看位置定词性：a novel approach 里 novel 修饰名词 approach，作形容词表示“新颖的、新奇的”，与“小说”无关。",
+      "mechanism_anchor": "cog:active_retrieval_vs_fluency",
+      "topic_slug": "eng-polysemy-context"
+    },
+    {
+      "item_id": "e_poly_3",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_polysemy",
+      "difficulty_level": 3,
+      "irt_b": 0.1,
+      "irt_a": 1.35,
+      "estimated_seconds": 55,
+      "stem": "句子 \"Shortcuts in verification may compromise the reliability of the entire study.\" 中，compromise 的意思是：",
+      "options": [
+        {"key": "A", "text": "达成双赢协议", "misconception": "只记住了“妥协”，没有结合后面的宾语 reliability 判断褒贬"},
+        {"key": "B", "text": "损害、削弱", "misconception": ""},
+        {"key": "C", "text": "完全保证", "misconception": "情感色彩判反"},
+        {"key": "D", "text": "仔细记录", "misconception": "与 compose / compile 混淆"}
+      ],
+      "answer": "B",
+      "explanation": "compromise 作及物动词接 safety / reliability / quality / judgment 等正面名词时，常表示“损害、危及、削弱”，带明显负面色彩。",
+      "mechanism_anchor": "cog:active_retrieval_vs_fluency",
+      "topic_slug": "eng-polysemy-context"
+    },
+    {
+      "item_id": "e_syn_1",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_syntax",
+      "difficulty_level": 2,
+      "irt_b": -0.5,
+      "irt_a": 1.3,
+      "estimated_seconds": 60,
+      "stem": "阅读句子：\"The policy announced by the committee last autumn aims to ease housing pressure.\" 这句话的主句主干是：",
+      "options": [
+        {"key": "A", "text": "The committee aims to ease housing pressure.", "misconception": "把介词短语里的 committee 当成了主语"},
+        {"key": "B", "text": "The policy aims to ease housing pressure.", "misconception": ""},
+        {"key": "C", "text": "The policy announced last autumn.", "misconception": "把过去分词后置定语 announced 当成了主句谓语动词"},
+        {"key": "D", "text": "Last autumn aims to ease pressure.", "misconception": "把时间状语当成了主语", "target_prereq_node": "eng_polysemy"}
+      ],
+      "answer": "B",
+      "explanation": "announced by the committee last autumn 是过去分词短语作后置定语修饰 policy，括号剥离后，主干一目了然：The policy aims to ease housing pressure。",
+      "mechanism_anchor": "ling:cohesion_reference_trace",
+      "topic_slug": "eng-syntax-main-clause"
+    },
+    {
+      "item_id": "e_syn_2",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_syntax",
+      "difficulty_level": 4,
+      "irt_b": 0.85,
+      "irt_a": 1.4,
+      "estimated_seconds": 80,
+      "stem": "句子：\"What worries educators who track reading habits is not the lack of access to texts, but the decline in sustained attention.\" 作者真正担心的核心是：",
+      "options": [
+        {"key": "A", "text": "学生缺少获取文本的渠道", "misconception": "看漏了 not ... but ... 的否定转移结构"},
+        {"key": "B", "text": "持续专注力的下降", "misconception": ""},
+        {"key": "C", "text": "教育者不再追踪阅读习惯", "misconception": "把主语从句里的定语从句当成了主句结论", "target_prereq_node": "eng_polysemy"},
+        {"key": "D", "text": "文本数量过多导致印刷困难", "misconception": "无中生有"}
+      ],
+      "answer": "B",
+      "explanation": "整个 What...habits 作主语从句，系动词是 is，后面接 not A, but B（不是 A，而是 B），所以核心落脚点在 but 后的 the decline in sustained attention。",
+      "mechanism_anchor": "ling:cohesion_reference_trace",
+      "topic_slug": "eng-syntax-main-clause"
+    },
+    {
+      "item_id": "e_coh_1",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_cohesion",
+      "difficulty_level": 3,
+      "irt_b": 0.2,
+      "irt_a": 1.35,
+      "estimated_seconds": 70,
+      "stem": "两句话：\"Many students reread highlighted notes until every page feels familiar. Yet this fluency often masks fragile recall during timed exams.\" 其中 this fluency 指代的是：",
+      "options": [
+        {"key": "A", "text": "限时考试中的稳定回忆能力", "misconception": "把后文被掩盖的对象当成了前文指代对象"},
+        {"key": "B", "text": "反复重读笔记带来的熟悉感", "misconception": ""},
+        {"key": "C", "text": "高亮笔的颜色搭配技巧", "misconception": "抓住局部细节词，忽略了整句核心行为"},
+        {"key": "D", "text": "考试时间的合理分配", "misconception": "脱离上下文语境", "target_prereq_node": "eng_syntax"}
+      ],
+      "answer": "B",
+      "explanation": "看到 this + 抽象名词（fluency）时，向上一句找对应的状态或行为：reread...until every page feels familiar（反复重读产生的熟悉感）。",
+      "mechanism_anchor": "ling:cohesion_reference_trace",
+      "topic_slug": "eng-cohesion-reference"
+    },
+    {
+      "item_id": "e_piv_1",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_pivot",
+      "difficulty_level": 3,
+      "irt_b": 0.3,
+      "irt_a": 1.4,
+      "estimated_seconds": 75,
+      "stem": "句子：\"Although automated summaries save time at first glance, they rarely replace the deep judgment built through slow reading.\" 作者对自动摘要工具的态度最接近：",
+      "options": [
+        {"key": "A", "text": "完全赞成并主张全面替代精读", "misconception": "被 Although 让步分句里的 save time 吸引，忽略了主句重心"},
+        {"key": "B", "text": "承认省时但认为难以替代深度判断（审慎保留）", "misconception": ""},
+        {"key": "C", "text": "认为它完全不能节省任何时间", "misconception": "绝对化，违背了 Although 分句的客观承认"},
+        {"key": "D", "text": "漠不关心", "misconception": "忽略了 rarely replace 传达的明确评价"}
+      ],
+      "answer": "B",
+      "explanation": "Although 引导让步，真正表达作者重心的是主句 they rarely replace the deep judgment，属于考研阅读典型的“先扬后抑、审慎保留”立场。",
+      "mechanism_anchor": "ling:concession_pivot_signal",
+      "topic_slug": "eng-pivot-attitude"
+    },
+    {
+      "item_id": "e_piv_2",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_pivot",
+      "difficulty_level": 4,
+      "irt_b": 1.0,
+      "irt_a": 1.4,
+      "estimated_seconds": 85,
+      "stem": "句子：\"Critics argue that strict pacing rules create anxiety; however, field data show that a clear stop-loss rule protects high-value answers later in the test.\" 作者引用批评者的观点是为了：",
+      "options": [
+        {"key": "A", "text": "支持取消所有限时规则", "misconception": "把树靶子的反面观点误当成作者立场"},
+        {"key": "B", "text": "引出转折后的实证数据，论证止损规则的积极作用", "misconception": ""},
+        {"key": "C", "text": "证明现场数据并不可靠", "misconception": "逻辑方向读反", "target_prereq_node": "eng_syntax"},
+        {"key": "D", "text": "说明考生都不应该参加模考", "misconception": "过度推断"}
+      ],
+      "answer": "B",
+      "explanation": "分号后的 however 是强转折信号，前文的 Critics argue 属于“先立靶子”，真正立场在 however 之后的 field data show...",
+      "mechanism_anchor": "ling:concession_pivot_signal",
+      "topic_slug": "eng-pivot-attitude"
+    },
+    {
+      "item_id": "e_dis_1",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_distractor",
+      "difficulty_level": 4,
+      "irt_b": 0.9,
+      "irt_a": 1.45,
+      "estimated_seconds": 75,
+      "stem": "原文说 \"Irregular sleep may contribute to weaker working memory among undergraduates.\" 某选项改写为 \"Irregular sleep inevitably destroys memory in all adults.\" 该选项最典型的干扰陷阱是：",
+      "options": [
+        {"key": "A", "text": "同义完美改写，可以放心选", "misconception": "没有核对程度词 may→inevitably 与人群范围 undergraduates→all adults", "target_prereq_node": "eng_pivot"},
+        {"key": "B", "text": "程度绝对化 + 扩大范围", "misconception": ""},
+        {"key": "C", "text": "因果倒置", "misconception": "因果方向未颠倒，问题出在程度和范围被夸大"},
+        {"key": "D", "text": "答非所问", "misconception": "谈的是同一主题，属于偷换限定条件"}
+      ],
+      "answer": "B",
+      "explanation": "考研阅读最爱在情态词和范围词上动手脚：may contribute to 被改写成 inevitably destroys（程度绝对化），undergraduates 被拉大成 all adults（扩大范围）。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "eng-reading-distractor-audit"
+    },
+    {
+      "item_id": "e_dis_2",
+      "domains": ["eng1", "eng2"],
+      "node_id": "eng_distractor",
+      "difficulty_level": 5,
+      "irt_b": 1.5,
+      "irt_a": 1.5,
+      "estimated_seconds": 95,
+      "stem": "原文：\"While remote study tools widen access for working learners, their effectiveness still hinges on structured feedback rather than sheer video hours.\" 下列哪项最符合文意？",
+      "options": [
+        {"key": "A", "text": "视频时长越长，在职考生的学习效果就越好", "misconception": "忽略了 rather than sheer video hours 的否定比较"},
+        {"key": "B", "text": "远程工具能否真正有效，关键在于是否有结构化反馈", "misconception": ""},
+        {"key": "C", "text": "远程工具对在职考生扩大学习机会毫无帮助", "misconception": "违背了 While 分句中 widen access 的事实"},
+        {"key": "D", "text": "所有传统线下课堂都将迅速消失", "misconception": "无中生有", "target_prereq_node": "eng_cohesion"}
+      ],
+      "answer": "B",
+      "explanation": "先看 While 让步承认扩大机会，主句用 hinges on A rather than B 点明核心：效果取决于 structured feedback，而不是单纯堆视频时长。",
+      "mechanism_anchor": "ling:concession_pivot_signal",
+      "topic_slug": "eng-reading-distractor-audit"
+    },
+    {
+      "item_id": "e1_syn_3",
+      "domains": ["eng1"],
+      "node_id": "eng_syntax",
+      "difficulty_level": 5,
+      "irt_b": 1.4,
+      "irt_a": 1.45,
+      "estimated_seconds": 90,
+      "stem": "英一长难句：\"Not until the replication crisis drew public scrutiny did journals begin requiring authors to share raw protocols.\" 这句话的核心意思是：",
+      "options": [
+        {"key": "A", "text": "期刊至今仍拒绝作者公开原始实验方案", "misconception": "被句首 Not until 误导，把否定范围搞错了"},
+        {"key": "B", "text": "直到复现危机引发公众审视，期刊才开始要求作者共享原始方案", "misconception": ""},
+        {"key": "C", "text": "公众审视直接导致了复现危机的爆发", "misconception": "因果关系读反"},
+        {"key": "D", "text": "作者一直主动要求期刊公开所有数据", "misconception": "主语与宾语关系错位", "target_prereq_node": "eng_polysemy"}
+      ],
+      "answer": "B",
+      "explanation": "Not until... 置于句首引起主句部分倒装（did journals begin...），固定译为“直到……才……”。拆开倒装语序就能准确抓到因果与先后顺序。",
+      "mechanism_anchor": "ling:cohesion_reference_trace",
+      "topic_slug": "eng-syntax-main-clause"
+    },
+
+    {
+      "item_id": "p_base_1",
+      "domains": ["politics"],
+      "node_id": "pol_base_cat",
+      "difficulty_level": 1,
+      "irt_b": -1.4,
+      "irt_a": 1.25,
+      "estimated_seconds": 40,
+      "stem": "马克思主义哲学认为，物质的唯一特性是：",
+      "options": [
+        {"key": "A", "text": "运动变化性", "misconception": "运动是物质的根本属性和存在方式，不是“唯一特性”"},
+        {"key": "B", "text": "客观实在性", "misconception": ""},
+        {"key": "C", "text": "可知性", "misconception": "这是认识论属性，并非物质的唯一特性"},
+        {"key": "D", "text": "绝对静止性", "misconception": "静止是相对的，运动才是绝对的"}
+      ],
+      "answer": "B",
+      "explanation": "这是马原最基础的一组对照：物质的“唯一特性”是客观实在性，物质的“根本属性和存在方式”是运动，成对记住就不会混。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-maoyuan-base-concepts"
+    },
+    {
+      "item_id": "p_base_2",
+      "domains": ["politics"],
+      "node_id": "pol_base_cat",
+      "difficulty_level": 2,
+      "irt_b": -0.65,
+      "irt_a": 1.25,
+      "estimated_seconds": 45,
+      "stem": "关于认识的来源，下列判断准确的是：",
+      "options": [
+        {"key": "A", "text": "书本知识也是认识的来源之一，与实践并列", "misconception": "把获取认识的“途径”（直接经验与间接经验）和“唯一来源”（实践）混为一谈"},
+        {"key": "B", "text": "实践是认识的唯一来源，读书和听课属于获取间接经验的途径", "misconception": ""},
+        {"key": "C", "text": "感性认识不需要通过实践，理性认识才需要实践", "misconception": "感性认识同样直接源于实践"},
+        {"key": "D", "text": "认识一经形成就会自动转化为现实", "misconception": "认识只有通过实践才能改造客观世界"}
+      ],
+      "answer": "B",
+      "explanation": "区分“来源”和“途径”：实践是认识的唯一来源；直接经验和间接经验（如读书）是获得认识的两种途径。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-maoyuan-base-concepts"
+    },
+    {
+      "item_id": "p_mao_1",
+      "domains": ["politics"],
+      "node_id": "pol_maoyuan",
+      "difficulty_level": 3,
+      "irt_b": 0.15,
+      "irt_a": 1.35,
+      "estimated_seconds": 60,
+      "stem": "实践之所以成为检验真理的唯一标准，从根本上是因为实践具有：",
+      "options": [
+        {"key": "A", "text": "社会历史性", "misconception": "表述正确，但不是使其成为唯一标准的决定性品格"},
+        {"key": "B", "text": "直接现实性", "misconception": ""},
+        {"key": "C", "text": "自觉能动性", "misconception": "能动性说明实践有目的，但无法直接把主观与客观对照起来"},
+        {"key": "D", "text": "普遍认同性", "misconception": "真理不以多数人同意为标准", "target_prereq_node": "pol_base_cat"}
+      ],
+      "answer": "B",
+      "explanation": "直接现实性意味着实践能把头脑里的观念变成实实在在的客观结果，从而把主观认识和客观实际直接对照，因此是检验真理的唯一标准。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "pol-maoyuan-contradiction-truth"
+    },
+    {
+      "item_id": "p_mao_2",
+      "domains": ["politics"],
+      "node_id": "pol_maoyuan",
+      "difficulty_level": 4,
+      "irt_b": 0.9,
+      "irt_a": 1.4,
+      "estimated_seconds": 70,
+      "stem": "俗话说“一把钥匙开一把锁”，这在唯物辩证法中主要体现的方法论要求是：",
+      "options": [
+        {"key": "A", "text": "坚持矛盾的普遍性，所有问题套用同一方案", "misconception": "正好说反了"},
+        {"key": "B", "text": "坚持具体问题具体分析（由矛盾的特殊性决定）", "misconception": ""},
+        {"key": "C", "text": "只抓次要矛盾就能解决全部问题", "misconception": "混淆了主次矛盾关系"},
+        {"key": "D", "text": "否认不同事物之间存在共同规律", "misconception": "强调特殊性并不否认普遍性", "target_prereq_node": "pol_base_cat"}
+      ],
+      "answer": "B",
+      "explanation": "不同锁对应不同钥匙，体现的是事物矛盾各有特殊性，因此要求具体问题具体分析——这也是马克思主义活的灵魂。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "pol-maoyuan-contradiction-truth"
+    },
+    {
+      "item_id": "p_his_1",
+      "domains": ["politics"],
+      "node_id": "pol_shi_gang",
+      "difficulty_level": 1,
+      "irt_b": -1.2,
+      "irt_a": 1.25,
+      "estimated_seconds": 40,
+      "stem": "在党的历史上，事实上确立了毛泽东在党中央和红军领导地位的会议是：",
+      "options": [
+        {"key": "A", "text": "八七会议", "misconception": "八七会议确立的是土地革命和武装反抗国民党反动派总方针"},
+        {"key": "B", "text": "遵义会议", "misconception": ""},
+        {"key": "C", "text": "古田会议", "misconception": "古田会议确立了思想建党、政治建军原则"},
+        {"key": "D", "text": "瓦窑堡会议", "misconception": "瓦窑堡会议确立了建立抗日民族统一战线策略"}
+      ],
+      "answer": "B",
+      "explanation": "1935 年 1 月遵义会议开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位，是生死攸关的转折点。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-shigang-conference-timeline"
+    },
+    {
+      "item_id": "p_his_2",
+      "domains": ["politics"],
+      "node_id": "pol_shi_gang",
+      "difficulty_level": 3,
+      "irt_b": 0.25,
+      "irt_a": 1.35,
+      "estimated_seconds": 55,
+      "stem": "下列四次重要会议按召开时间从早到晚排列正确的一组是：",
+      "options": [
+        {"key": "A", "text": "八七会议 → 古田会议 → 遵义会议 → 瓦窑堡会议", "misconception": ""},
+        {"key": "B", "text": "古田会议 → 八七会议 → 遵义会议 → 瓦窑堡会议", "misconception": "八七会议（1927.8）早于古田会议（1929.12）"},
+        {"key": "C", "text": "八七会议 → 遵义会议 → 古田会议 → 瓦窑堡会议", "misconception": "古田会议（1929）在长征和遵义会议（1935）之前"},
+        {"key": "D", "text": "八七会议 → 古田会议 → 瓦窑堡会议 → 遵义会议", "misconception": "遵义会议在 1935 年 1 月，瓦窑堡会议在 1935 年 12 月"}
+      ],
+      "answer": "A",
+      "explanation": "记住时间主线：1927.8 八七会议 → 1929.12 古田会议 → 1935.1 遵义会议 → 1935.12 瓦窑堡会议，按故事先后记就不容易乱。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-shigang-conference-timeline"
+    },
+    {
+      "item_id": "p_hat_1",
+      "domains": ["politics"],
+      "node_id": "pol_hat",
+      "difficulty_level": 2,
+      "irt_b": -0.5,
+      "irt_a": 1.3,
+      "estimated_seconds": 45,
+      "stem": "在新发展理念的定位中，被称为“引领发展的第一动力”的是：",
+      "options": [
+        {"key": "A", "text": "协调", "misconception": "协调是持续健康发展的内在要求"},
+        {"key": "B", "text": "创新", "misconception": ""},
+        {"key": "C", "text": "开放", "misconception": "开放是国家繁荣发展的必由之路"},
+        {"key": "D", "text": "共享", "misconception": "共享是中国特色社会主义的本质要求"}
+      ],
+      "answer": "B",
+      "explanation": "五句定位词成组记：创新—第一动力、协调—内在要求、绿色—必要条件、开放—必由之路、共享—本质要求。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-hat-keyword-matrix"
+    },
+    {
+      "item_id": "p_hat_2",
+      "domains": ["politics"],
+      "node_id": "pol_hat",
+      "difficulty_level": 4,
+      "irt_b": 0.95,
+      "irt_a": 1.4,
+      "estimated_seconds": 60,
+      "stem": "关于全面依法治国基本格局“科学立法、严格执法、公正司法、全民守法”的对应定位，错误的一项是：",
+      "options": [
+        {"key": "A", "text": "科学立法是前提", "misconception": "这一项表述正确"},
+        {"key": "B", "text": "严格执法是关键", "misconception": "这一项表述正确"},
+        {"key": "C", "text": "公正司法是基础", "misconception": ""},
+        {"key": "D", "text": "全民守法是基础", "misconception": "这一项表述正确"}
+      ],
+      "answer": "C",
+      "explanation": "准确对应为：科学立法是前提、严格执法是关键、公正司法是防线、全民守法是基础。C 项把“防线”错换成了“基础”。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "pol-hat-keyword-matrix"
+    },
+    {
+      "item_id": "p_mul_1",
+      "domains": ["politics"],
+      "node_id": "pol_multi_ab",
+      "difficulty_level": 4,
+      "irt_b": 1.05,
+      "irt_a": 1.45,
+      "estimated_seconds": 75,
+      "stem": "政治多选题排雷：题干问“为什么实践是检验真理的唯一标准”，某选项写“逻辑证明可以作为检验真理的补充手段”。该选项应当不选，原因是：",
+      "options": [
+        {"key": "A", "text": "表述本身违背马克思主义原理", "misconception": "逻辑证明确实能起补充作用，错在答非所问而非表述错误", "target_prereq_node": "pol_maoyuan"},
+        {"key": "B", "text": "表述本身正确，但与题干“为何是唯一标准”无关（答非所问）", "misconception": ""},
+        {"key": "C", "text": "时间线错位", "misconception": "马原原理题不涉及史纲年代问题"},
+        {"key": "D", "text": "其实这个选项应该选", "misconception": "忽略了题干设问焦点，掉进“正确但无关”陷阱", "target_prereq_node": "pol_maoyuan"}
+      ],
+      "answer": "B",
+      "explanation": "多选题失分大头就是把“本身没错但和题干没关系”的选项勾上了。做多选要过两关：先判对错，再判是否紧扣题干。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "pol-multi-ab-screening"
+    },
+    {
+      "item_id": "p_mul_2",
+      "domains": ["politics"],
+      "node_id": "pol_multi_ab",
+      "difficulty_level": 5,
+      "irt_b": 1.5,
+      "irt_a": 1.5,
+      "estimated_seconds": 80,
+      "stem": "材料讲“某地因地制宜培育特色产业带动乡村振兴”，若设问“这给我们的唯物辩证法启示是”，下列哪项属于典型的“范围越界/偷换板块”干扰项？",
+      "options": [
+        {"key": "A", "text": "坚持具体问题具体分析", "misconception": "这是唯物辩证法矛盾特殊性的正确启示"},
+        {"key": "B", "text": "把握矛盾普遍性与特殊性的统一", "misconception": "属于唯物辩证法核心原理"},
+        {"key": "C", "text": "实践是检验真理的唯一标准", "misconception": ""},
+        {"key": "D", "text": "用联系和发展的眼光看问题", "misconception": "属于唯物辩证法总特征"}
+      ],
+      "answer": "C",
+      "explanation": "审题一定看清限定板块：题干明确限定“唯物辩证法”，而“实践是检验真理的唯一标准”属于“认识论”板块，即使本身正确也必须排除。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "pol-multi-ab-screening"
+    },
+
+    {
+      "item_id": "c_dsb_1",
+      "domains": ["major_408"],
+      "node_id": "major_408_ds_base",
+      "difficulty_level": 1,
+      "irt_b": -1.4,
+      "irt_a": 1.25,
+      "estimated_seconds": 45,
+      "stem": "在顺序表（数组）中按索引下标直接访问第 i 个元素，时间复杂度是：",
+      "options": [
+        {"key": "A", "text": "O(1)", "misconception": ""},
+        {"key": "B", "text": "O(log n)", "misconception": "和二分查找的复杂度混淆了"},
+        {"key": "C", "text": "O(n)", "misconception": "这是单链表按位查找的复杂度，数组支持随机存取"},
+        {"key": "D", "text": "O(n²)", "misconception": "对复杂度量级概念尚需夯实"}
+      ],
+      "answer": "A",
+      "explanation": "顺序表在内存中连续存放，知道首地址和下标 i 就能一步算出元素位置，因此按位访问是 O(1) 随机存取。",
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "major-408-ds-complexity"
+    },
+    {
+      "item_id": "c_dsb_2",
+      "domains": ["major_408"],
+      "node_id": "major_408_ds_base",
+      "difficulty_level": 2,
+      "irt_b": -0.6,
+      "irt_a": 1.3,
+      "estimated_seconds": 55,
+      "stem": "对一段包含 n 个元素的有序数组执行折半（二分）查找，最坏情况下的时间复杂度是：",
+      "options": [
+        {"key": "A", "text": "O(1)", "misconception": "O(1) 仅是一次命中时的最好情况"},
+        {"key": "B", "text": "O(log n)", "misconception": ""},
+        {"key": "C", "text": "O(n)", "misconception": "每次比较都能折半丢掉一半区间，不需要逐个扫描"},
+        {"key": "D", "text": "O(n log n)", "misconception": "和归并/快速排序的平均复杂度混了"}
+      ],
+      "answer": "B",
+      "explanation": "折半查找每一步把搜索范围缩小一半，最多比较约 log₂n 次，因此最坏时间复杂度是 O(log n)。注意它要求数据有序且支持随机存取。",
+      "mechanism_anchor": "math:conservation_sanity_check",
+      "topic_slug": "major-408-ds-complexity"
+    },
+    {
+      "item_id": "c_ds_1",
+      "domains": ["major_408"],
+      "node_id": "major_408_ds",
+      "difficulty_level": 3,
+      "irt_b": 0.25,
+      "irt_a": 1.4,
+      "estimated_seconds": 75,
+      "stem": "使用 Dijkstra 算法求单源最短路径时，若图中存在负权边，可能出现的问题是：",
+      "options": [
+        {"key": "A", "text": "算法仍然一定能算出所有顶点的正确最短路径", "misconception": "忽略了贪心算法的前提条件"},
+        {"key": "B", "text": "已确定最短路径的顶点可能被后面的负权边松弛，导致结果出错", "misconception": ""},
+        {"key": "C", "text": "时间复杂度会自动降为 O(1)", "misconception": "与复杂度无关", "target_prereq_node": "major_408_ds_base"},
+        {"key": "D", "text": "无法处理任何有向图", "misconception": "Dijkstra 完全支持非负权有向图"}
+      ],
+      "answer": "B",
+      "explanation": "Dijkstra 基于“路径越走不会变短”的贪心前提。一旦出现负权边，后续绕路反而可能更短，已锁定的顶点距离就不再可靠。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "major-408-tree-graph-bounds"
+    },
+    {
+      "item_id": "c_ds_2",
+      "domains": ["major_408"],
+      "node_id": "major_408_ds",
+      "difficulty_level": 4,
+      "irt_b": 1.0,
+      "irt_a": 1.4,
+      "estimated_seconds": 85,
+      "stem": "对一棵非空二叉排序树（BST）进行哪种遍历，得到的节点关键字序列必然是严格递增有序的？",
+      "options": [
+        {"key": "A", "text": "先序遍历", "misconception": "先序先访问根，根夹在左右子树值之间，不是有序的"},
+        {"key": "B", "text": "中序遍历", "misconception": ""},
+        {"key": "C", "text": "后序遍历", "misconception": "后序最后访问根，无序"},
+        {"key": "D", "text": "层次遍历", "misconception": "层次遍历按深度访问，不按大小有序"}
+      ],
+      "answer": "B",
+      "explanation": "二叉排序树满足“左子树 < 根 < 右子树”，正好与中序遍历“左—根—右”的访问顺序一致，因此中序序列必然递增有序。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "major-408-tree-graph-bounds"
+    },
+    {
+      "item_id": "c_osb_1",
+      "domains": ["major_408"],
+      "node_id": "major_408_os_base",
+      "difficulty_level": 1,
+      "irt_b": -1.3,
+      "irt_a": 1.25,
+      "estimated_seconds": 45,
+      "stem": "在引入线程的现代操作系统中，同一进程内的多个线程之间通常不共享的资源是：",
+      "options": [
+        {"key": "A", "text": "进程的代码段", "misconception": "代码段由同进程线程共享"},
+        {"key": "B", "text": "已打开的文件描述符", "misconception": "打开的文件属于进程级资源，线程共享"},
+        {"key": "C", "text": "各自的线程栈与寄存器现场", "misconception": ""},
+        {"key": "D", "text": "堆空间中的全局变量", "misconception": "堆与全局变量在进程地址空间内共享"}
+      ],
+      "answer": "C",
+      "explanation": "每个线程独立执行函数调用，因此必须拥有自己的栈、程序计数器和寄存器现场；代码段、堆、打开文件等则归进程所有，由线程共享。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "major-408-os-process-thread"
+    },
+    {
+      "item_id": "c_osb_2",
+      "domains": ["major_408"],
+      "node_id": "major_408_os_base",
+      "difficulty_level": 2,
+      "irt_b": -0.55,
+      "irt_a": 1.3,
+      "estimated_seconds": 55,
+      "stem": "在时间片轮转（RR）进程调度中，如果时间片设置得过小，最直接的影响是：",
+      "options": [
+        {"key": "A", "text": "上下文切换过于频繁，系统额外开销增大、有效吞吐量下降", "misconception": ""},
+        {"key": "B", "text": "系统退化为先来先服务（FCFS），交互响应变慢", "misconception": "这是时间片设置得“过大”时出现的问题"},
+        {"key": "C", "text": "完全不会再发生进程切换", "misconception": "时间片越短切换反而越频繁"},
+        {"key": "D", "text": "所有进程同时占满 CPU 不再排队", "misconception": "单核同一时刻只能运行一个进程"}
+      ],
+      "answer": "A",
+      "explanation": "时间片太小会导致 CPU 把大量时间浪费在频繁保存和恢复现场上；时间片太大则会退化成先来先服务，交互变卡顿。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "major-408-os-process-thread"
+    },
+    {
+      "item_id": "c_os_1",
+      "domains": ["major_408"],
+      "node_id": "major_408_os",
+      "difficulty_level": 3,
+      "irt_b": 0.2,
+      "irt_a": 1.35,
+      "estimated_seconds": 65,
+      "stem": "在经典“生产者—消费者”问题中，如果生产者把 P(mutex) 写在 P(empty) 前面，最可能引发什么风险？",
+      "options": [
+        {"key": "A", "text": "运行速度会明显加快", "misconception": "交换锁顺序不会提速，反而埋下死锁隐患"},
+        {"key": "B", "text": "缓冲区满时生产者拿着互斥锁阻塞，导致消费者也进不去从而死锁", "misconception": ""},
+        {"key": "C", "text": "没有任何影响，两条 P 操作顺序可以任意互换", "misconception": "忽视了持有互斥锁等待同步条件会构成循环等待", "target_prereq_node": "major_408_os_base"},
+        {"key": "D", "text": "会自动释放所有信号量", "misconception": "阻塞不会自动释放已持有的锁"}
+      ],
+      "answer": "B",
+      "explanation": "口诀：先同步、后互斥。若先拿 mutex 再等 empty，缓冲区满时生产者占着锁睡着，消费者拿不到锁就取不出数据，双方永久互等形成死锁。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "major-408-os-semaphore-deadlock"
+    },
+    {
+      "item_id": "c_os_2",
+      "domains": ["major_408"],
+      "node_id": "major_408_os",
+      "difficulty_level": 4,
+      "irt_b": 0.95,
+      "irt_a": 1.4,
+      "estimated_seconds": 75,
+      "stem": "下列哪种策略是通过破坏死锁的“循环等待”条件来预防死锁的？",
+      "options": [
+        {"key": "A", "text": "允许系统强行剥夺进程已占有的资源", "misconception": "这是破坏“不可抢占”条件"},
+        {"key": "B", "text": "给所有资源统一编号，规定进程必须按编号递增顺序申请资源", "misconception": ""},
+        {"key": "C", "text": "要求进程在运行前一次性申请全部所需资源", "misconception": "这是破坏“请求并保持”条件"},
+        {"key": "D", "text": "把所有独占设备都改成同时读写", "misconception": "这是尝试破坏“互斥”条件"}
+      ],
+      "answer": "B",
+      "explanation": "按顺序编号递增申请资源，意味着不会出现“拿了大号等小号”的闭环，直接打破死锁四个必要条件中的循环等待。",
+      "mechanism_anchor": "cog:boundary_condition_audit",
+      "topic_slug": "major-408-os-semaphore-deadlock"
+    },
+    {
+      "item_id": "c_net_1",
+      "domains": ["major_408"],
+      "node_id": "major_408_net",
+      "difficulty_level": 3,
+      "irt_b": 0.35,
+      "irt_a": 1.35,
+      "estimated_seconds": 70,
+      "stem": "在 TCP 传输中，当发送方连续收到 3 个冗余 ACK（触发快重传与快恢复）时，慢开始门限 ssthresh 通常调整为：",
+      "options": [
+        {"key": "A", "text": "保持不变，拥塞窗口直接加倍", "misconception": "丢包信号说明网络可能拥塞，不能继续加速"},
+        {"key": "B", "text": "当前拥塞窗口的一半，且拥塞窗口直接从新门限开始线性增长", "misconception": ""},
+        {"key": "C", "text": "直接清零并断开连接", "misconception": "TCP 不会因单次丢包断开连接"},
+        {"key": "D", "text": "固定重置为 1 个报文段并重新慢开始", "misconception": "重置 cwnd=1 是“超时重传”的处理，3 个冗余 ACK 走快恢复"}
+      ],
+      "answer": "B",
+      "explanation": "区分两种拥塞信号：超时说明网络拥塞较严重，cwnd 跌回 1 重新慢开始；连续 3 个冗余 ACK 说明后续包还能到，ssthresh 减半后直接进入拥塞避免线性增长。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "major-408-net-tcp-congestion"
+    },
+    {
+      "item_id": "c_net_2",
+      "domains": ["major_408"],
+      "node_id": "major_408_net",
+      "difficulty_level": 5,
+      "irt_b": 1.45,
+      "irt_a": 1.45,
+      "estimated_seconds": 85,
+      "stem": "关于 TCP 流量控制与拥塞控制的区别，下列表述最准确的是：",
+      "options": [
+        {"key": "A", "text": "两者控制目标完全相同，都只看接收方缓存大小", "misconception": "忽略了网络中间链路拥塞"},
+        {"key": "B", "text": "流量控制是端到端防止接收方来不及收，拥塞控制是全局防止网络过载，发送窗口取 rwnd 与 cwnd 的较小值", "misconception": ""},
+        {"key": "C", "text": "发送窗口取 rwnd 与 cwnd 的较大值以保证吞吐", "misconception": "取较大值会超过接收方缓存或把网络压垮"},
+        {"key": "D", "text": "UDP 也具备完整的拥塞控制和流量控制机制", "misconception": "UDP 无连接、无拥塞控制"}
+      ],
+      "answer": "B",
+      "explanation": "接收窗口 rwnd 保护接收方不被淹没，拥塞窗口 cwnd 保护网络链路不堵死，实际发送窗口 swnd = min(rwnd, cwnd)，兼顾两头安全。",
+      "mechanism_anchor": "cog:contrastive_confusion_matrix",
+      "topic_slug": "major-408-net-tcp-congestion"
+    }
+  ]
+}

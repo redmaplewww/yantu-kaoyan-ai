@@ -2674,7 +2674,7 @@ dialog.modal[data-size="lg"] {
 }
 
 .pol-stat-stem {
-  max-width: 340px;
+  max-width: 520px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

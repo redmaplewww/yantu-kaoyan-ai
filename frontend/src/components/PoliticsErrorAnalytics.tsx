@@ -456,89 +456,87 @@ export default function PoliticsErrorAnalytics({
         )}
       </FrameSection>
 
-      <div className="grid-2">
-        <FrameSection title="高频错题明细表">
-          {top_wrong_questions.length === 0 ? (
-            <Empty>还没有错题记录，在「帽子题 500 题库」作答后会自动汇总于此。</Empty>
-          ) : (
-            <div className="pol-stat-table-scroll">
-              <table className="pol-stat-table">
-                <caption className="pol517-sr-only">个人高频错题列表</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">题号</th>
-                    <th scope="col">题目与章节</th>
-                    <th scope="col">错次</th>
-                    <th scope="col">状态</th>
-                    <th scope="col">操作</th>
+      <FrameSection title="高频错题明细表">
+        {top_wrong_questions.length === 0 ? (
+          <Empty>还没有错题记录，在「帽子题 500 题库」作答后会自动汇总于此。</Empty>
+        ) : (
+          <div className="pol-stat-table-scroll">
+            <table className="pol-stat-table">
+              <caption className="pol517-sr-only">个人高频错题列表</caption>
+              <thead>
+                <tr>
+                  <th scope="col">题号</th>
+                  <th scope="col">题目与章节</th>
+                  <th scope="col">错次</th>
+                  <th scope="col">状态</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {top_wrong_questions.map((item) => (
+                  <tr key={item.id}>
+                    <td className="num">#{pad3(item.id)}</td>
+                    <td>
+                      <div className="pol-stat-stem">{item.stem}</div>
+                      <div className="tiny muted">
+                        {item.type} · {item.subject} 第{pad2(item.chapterNo)}章 {item.chapter}
+                      </div>
+                    </td>
+                    <td className="num">{item.wrong_count}</td>
+                    <td>
+                      <Pill tone={item.mastered ? "success" : "danger"}>
+                        {item.mastered ? "已掌握" : "未掌握"}
+                      </Pill>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => onDrillQuestion(item.id, !item.mastered)}
+                      >
+                        去重刷
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {top_wrong_questions.map((item) => (
-                    <tr key={item.id}>
-                      <td className="num">#{pad3(item.id)}</td>
-                      <td>
-                        <div className="pol-stat-stem">{item.stem}</div>
-                        <div className="tiny muted">
-                          {item.type} · {item.subject} 第{pad2(item.chapterNo)}章 {item.chapter}
-                        </div>
-                      </td>
-                      <td className="num">{item.wrong_count}</td>
-                      <td>
-                        <Pill tone={item.mastered ? "success" : "danger"}>
-                          {item.mastered ? "已掌握" : "未掌握"}
-                        </Pill>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => onDrillQuestion(item.id, !item.mastered)}
-                        >
-                          去重刷
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </FrameSection>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </FrameSection>
 
-        <FrameSection title="薄弱知识点排行">
-          {by_knowledge.length === 0 ? (
-            <Empty>暂无错题知识点分布。</Empty>
-          ) : (
-            <div className="stack-sm">
-              {by_knowledge.map((kp) => (
-                <div key={`${kp.kp_no}-${kp.title}`} className="card-inner row-between">
-                  <div>
-                    <strong className="small">
-                      知识点 {pad3(kp.kp_no)} {kp.title}
-                    </strong>
-                    <div className="tiny muted">
-                      {kp.subject} · 第{pad2(kp.chapter_no)}章 {kp.chapter}
-                    </div>
-                  </div>
-                  <div className="actions-row">
-                    <Pill tone={kp.wrong_unmastered > 0 ? "danger" : "warning"}>
-                      错 {kp.wrong_hits} 次
-                    </Pill>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => onDrillChapter(kp.chapter_no)}
-                    >
-                      刷本章
-                    </button>
+      <FrameSection title="薄弱知识点排行">
+        {by_knowledge.length === 0 ? (
+          <Empty>暂无错题知识点分布。</Empty>
+        ) : (
+          <div className="grid-2">
+            {by_knowledge.map((kp) => (
+              <div key={`${kp.kp_no}-${kp.title}`} className="card-inner row-between">
+                <div>
+                  <strong className="small">
+                    知识点 {pad3(kp.kp_no)} {kp.title}
+                  </strong>
+                  <div className="tiny muted">
+                    {kp.subject} · 第{pad2(kp.chapter_no)}章 {kp.chapter}
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </FrameSection>
-      </div>
+                <div className="actions-row">
+                  <Pill tone={kp.wrong_unmastered > 0 ? "danger" : "warning"}>
+                    错 {kp.wrong_hits} 次
+                  </Pill>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => onDrillChapter(kp.chapter_no)}
+                  >
+                    刷本章
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </FrameSection>
     </div>
   );
 }

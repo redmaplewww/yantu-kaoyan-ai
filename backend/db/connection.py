@@ -74,6 +74,14 @@ def _migrate_agent_runs_check(con: sqlite3.Connection) -> None:
         con.execute("PRAGMA foreign_keys = ON")
 
 
+def _migrate_error_questions_count(con: sqlite3.Connection) -> None:
+    """幂等为既有库 error_questions 补 error_count 列。"""
+    cols = {row[1] for row in con.execute("PRAGMA table_info(error_questions)").fetchall()}
+    if not cols or "error_count" in cols:
+        return
+    con.execute("ALTER TABLE error_questions ADD COLUMN error_count INTEGER NOT NULL DEFAULT 1")
+
+
 def init_app_db(db_path: Path | str) -> Path:
     """幂等创建 26 张业务表并执行平滑约束升级。"""
     path = Path(db_path)
@@ -81,6 +89,7 @@ def init_app_db(db_path: Path | str) -> Path:
     try:
         con.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
         _migrate_agent_runs_check(con)
+        _migrate_error_questions_count(con)
         con.commit()
     finally:
         con.close()

@@ -1346,3 +1346,226 @@ def decide_public_intake(intake_id: str, payload: dict = Body(default={})):
     finally:
         con.close()
     return {"ok": True, "intake_id": intake_id, "decision": decision, "state": new_state}
+
+
+# ===================================================================== 12. 专业课错题本
+def _parse_major_error_row(row: Any) -> dict[str, Any]:
+    d = dict(row)
+    for key in ("error_causes_json", "socratic_hints_json", "media_refs_json"):
+        raw = d.get(key)
+        parsed: list[Any] = []
+        if isinstance(raw, list):
+            parsed = raw
+        elif isinstance(raw, str) and raw.strip():
+            try:
+                val = json.loads(raw)
+                if isinstance(val, list):
+                    parsed = val
+            except (TypeError, ValueError):
+                parsed = []
+        d[key] = parsed
+    try:
+        ec = int(d.get("error_count") or 1)
+    except (TypeError, ValueError):
+        ec = 1
+    d["error_count"] = max(1, ec)
+    return d
+
+
+def _major_domain_for_node(node_id: Any) -> str:
+    nid = str(node_id or "").strip()
+    if not nid:
+        return "major_408"
+    con = _con()
+    try:
+        row = con.execute("SELECT domain FROM syllabus_nodes_index WHERE node_id=?", (nid,)).fetchone()
+        if row and row["domain"]:
+            return str(row["domain"])
+    finally:
+        con.close()
+    for prefix in ("major_408", "major_312", "major_333", "major_custom"):
+        if nid.startswith(prefix):
+            return prefix
+    return "major_408"
+
+
+@router.get("/api/major/errors")
+def list_major_errors(
+    request: Request,
+    status: str = Query(default="all"),
+    q: str = Query(default=""),
+    user_id: str | None = Query(default=None),
+):
+    if status not in ("all", "active", "graduated"):
+        raise HTTPException(status_code=400, detail="invalid status")
+    uid = _uid(request, explicit=user_id)
+    sql = "SELECT * FROM error_questions WHERE user_id=? AND subject='major'"
+    params: list[Any] = [uid]
+    if status != "all":
+        sql += " AND status=?"
+        params.append(status)
+    kw = q.strip()
+    if kw:
+        like = f"%{kw}%"
+        sql += (" AND (stem_md LIKE ? OR user_wrong_process LIKE ?"
+                " OR correct_solution_md LIKE ? OR breakpoint_diagnosis LIKE ?)")
+        params.extend([like, like, like, like])
+    sql += " ORDER BY status ASC, error_count DESC, created_at DESC"
+    con = _con()
+    try:
+        items = [_parse_major_error_row(r) for r in con.execute(sql, params).fetchall()]
+    finally:
+        con.close()
+    return {"ok": True, "items": items, "total": len(items)}
+
+
+@router.post("/api/major/errors")
+def create_major_error(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    stem_md = str(payload.get("stem_md") or "").strip()
+    if not stem_md:
+        raise HTTPException(status_code=400, detail="stem_md required")
+    wrong = str(payload.get("user_wrong_process") or "")
+    solution = str(payload.get("correct_solution_md") or "")
+    diagnosis = str(payload.get("breakpoint_diagnosis") or "").strip()
+    node_id = str(payload.get("node_id") or "").strip() or None
+    raw_count = payload.get("error_count")
+    try:
+        error_count = max(1, int(raw_count)) if raw_count is not None else 1
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="error_count must be an integer")
+
+    error_id = "err_" + uuid.uuid4().hex[:10]
+    gap_title = (diagnosis or stem_md)[:48]
+    try:
+        gap_res = _facade(uid).stage_gap({
+            "domain": _major_domain_for_node(node_id),
+            "gap_kind": "blocker",
+            "title": gap_title,
+            "goal": f"攻克专业课错题：{stem_md[:36]}",
+            "missing_mechanism": diagnosis or "专业课错题解题断点待强化",
+            "topic_slug": error_id,
+        })
+        gap_id = gap_res.get("gap_id")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"BLIND_SPOT_SYNC_FAILED: {exc}") from exc
+
+    con = _con()
+    try:
+        con.execute(
+            """INSERT INTO error_questions(
+                   error_id,user_id,subject,node_id,stem_md,user_wrong_process,breakpoint_diagnosis,
+                   error_causes_json,correct_solution_md,socratic_hints_json,media_refs_json,
+                   strike_pass_count,error_count,status,personal_ukb_gap_id,created_at)
+               VALUES (?,?,?,?,?,?,?,'[]',?,'[]','[]',0,?,'active',?,?)""",
+            (error_id, uid, "major", node_id, stem_md, wrong, diagnosis,
+             solution, error_count, gap_id, now_iso()),
+        )
+        con.commit()
+        row = con.execute("SELECT * FROM error_questions WHERE error_id=?", (error_id,)).fetchone()
+    finally:
+        con.close()
+    return {"ok": True, "error": _parse_major_error_row(row), "gap_id": gap_id}
+
+
+@router.patch("/api/major/errors/{error_id}")
+def update_major_error(error_id: str, request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    con = _con()
+    try:
+        existing = con.execute(
+            "SELECT * FROM error_questions WHERE error_id=? AND user_id=? AND subject='major'",
+            (error_id, uid),
+        ).fetchone()
+        if existing is None:
+            raise HTTPException(status_code=404, detail="ERROR_NOT_FOUND")
+
+        updates: dict[str, Any] = {}
+        if "stem_md" in payload:
+            stem = str(payload.get("stem_md") or "").strip()
+            if not stem:
+                raise HTTPException(status_code=400, detail="stem_md required")
+            updates["stem_md"] = stem
+        if "user_wrong_process" in payload:
+            updates["user_wrong_process"] = str(payload.get("user_wrong_process") or "")
+        if "correct_solution_md" in payload:
+            updates["correct_solution_md"] = str(payload.get("correct_solution_md") or "")
+        if "breakpoint_diagnosis" in payload:
+            updates["breakpoint_diagnosis"] = str(payload.get("breakpoint_diagnosis") or "")
+        if "node_id" in payload:
+            updates["node_id"] = str(payload.get("node_id") or "").strip() or None
+        if "status" in payload:
+            new_status = str(payload.get("status") or "").strip()
+            if new_status not in ("active", "graduated"):
+                raise HTTPException(status_code=400, detail="invalid status")
+            updates["status"] = new_status
+        if "error_count" in payload:
+            try:
+                ec = int(payload.get("error_count"))
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=400, detail="error_count must be >= 1")
+            if ec < 1:
+                raise HTTPException(status_code=400, detail="error_count must be >= 1")
+            updates["error_count"] = ec
+
+        if updates:
+            cols = ", ".join(f"{k}=?" for k in updates)
+            con.execute(
+                f"UPDATE error_questions SET {cols} WHERE error_id=? AND user_id=? AND subject='major'",
+                (*updates.values(), error_id, uid),
+            )
+            con.commit()
+        row = con.execute(
+            "SELECT * FROM error_questions WHERE error_id=? AND user_id=? AND subject='major'",
+            (error_id, uid),
+        ).fetchone()
+    finally:
+        con.close()
+    return {"ok": True, "error": _parse_major_error_row(row)}
+
+
+@router.post("/api/major/errors/{error_id}/hit")
+def hit_major_error(error_id: str, request: Request):
+    uid = _uid(request)
+    con = _con()
+    try:
+        existing = con.execute(
+            "SELECT status FROM error_questions WHERE error_id=? AND user_id=? AND subject='major'",
+            (error_id, uid),
+        ).fetchone()
+        if existing is None:
+            raise HTTPException(status_code=404, detail="ERROR_NOT_FOUND")
+        was_graduated = existing["status"] == "graduated"
+        con.execute(
+            """UPDATE error_questions
+               SET error_count = COALESCE(error_count, 1) + 1,
+                   status = CASE WHEN status='graduated' THEN 'active' ELSE status END
+               WHERE error_id=? AND user_id=? AND subject='major'""",
+            (error_id, uid),
+        )
+        con.commit()
+        row = con.execute(
+            "SELECT * FROM error_questions WHERE error_id=? AND user_id=? AND subject='major'",
+            (error_id, uid),
+        ).fetchone()
+    finally:
+        con.close()
+    return {"ok": True, "error": _parse_major_error_row(row), "reopened": was_graduated}
+
+
+@router.delete("/api/major/errors/{error_id}")
+def delete_major_error(error_id: str, request: Request):
+    uid = _uid(request)
+    con = _con()
+    try:
+        cur = con.execute(
+            "DELETE FROM error_questions WHERE error_id=? AND user_id=? AND subject='major'",
+            (error_id, uid),
+        )
+        con.commit()
+        deleted = cur.rowcount
+    finally:
+        con.close()
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="ERROR_NOT_FOUND")
+    return {"ok": True, "deleted_error_id": error_id}

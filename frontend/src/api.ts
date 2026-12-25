@@ -83,6 +83,9 @@ export const api = {
       body: JSON.stringify(body),
     });
   },
+  del<T>(path: string): Promise<T> {
+    return request<T>(path, { method: "DELETE", headers: { Accept: "application/json" } });
+  },
   async upload<T>(path: string, formData: FormData): Promise<T> {
     let res: Response;
     try {

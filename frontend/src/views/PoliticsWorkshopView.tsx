@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { useResource } from "../useResource";
+import Politics517Bank from "../components/Politics517Bank";
 import {
   Disclosure,
   Empty,
@@ -9,21 +10,28 @@ import {
   Loading,
   Metric,
   Pill,
+  SegmentedControl,
   TabPanel,
   Tabs,
   TutorActionButton,
 } from "../components/ui";
 
 const POL_TABS = [
+  { id: "mcq", label: "选择题刷题与多选排雷" },
   { id: "graph", label: "五科图谱与专题对比" },
   { id: "habits", label: "政治习惯微任务" },
-  { id: "mcq", label: "选择题刷题与多选排雷" },
   { id: "current", label: "年度时政热点映射" },
   { id: "essay", label: "分析题抽背与模拟卷" },
 ];
 
+const MCQ_MODES = [
+  { id: "bank517", label: "一页纸 517 题库" },
+  { id: "trap_ab", label: "A/B 排雷精选" },
+];
+
 export default function PoliticsWorkshopView() {
-  const [tab, setTab] = useState("graph");
+  const [tab, setTab] = useState("mcq");
+  const [mcqMode, setMcqMode] = useState("bank517");
   const { data, loading, error, reload } = useResource<Record<string, any>>(
     () => api.get("/api/politics/workspace"),
     [],
@@ -203,68 +211,83 @@ export default function PoliticsWorkshopView() {
 
       <TabPanel idPrefix="pol" id="mcq" active={tab === "mcq"}>
         <div className="stack">
-          <div className="metrics-row">
-            <Metric label="多选错题总数" value={errors.length} />
-            <Metric label="A 类表述本身有误" value={trackCounts.A ?? 0} />
-            <Metric label="B 类表述对但无关" value={trackCounts.B ?? 0} />
+          <div className="row-between">
+            <SegmentedControl
+              options={MCQ_MODES}
+              value={mcqMode}
+              onChange={setMcqMode}
+              label="政治刷题模式切换"
+            />
           </div>
 
-          <FrameSection title="在线刷题与 A/B 双轨排雷">
-            <div className="stack-sm">
-              {mcqs.map((q) => {
-                const res = mcqResults[q.id];
-                const cur = picked[q.id] ?? [];
-                return (
-                  <div key={q.id} className="card-inner stack-sm">
-                    <div className="row-between">
-                      <Pill tone={q.kind === "multi" ? "danger" : "primary"}>{q.kind === "multi" ? "多选" : "单选"}</Pill>
-                      <span className="small muted">{q.subject}</span>
-                    </div>
-                    <strong className="small">{q.stem}</strong>
-                    <div className="stack-sm">
-                      {q.options.map((o: any) => (
-                        <button
-                          key={o.key}
-                          type="button"
-                          className={`btn btn-sm${cur.includes(o.key) ? " btn-primary" : ""}`}
-                          style={{ justifyContent: "flex-start" }}
-                          onClick={() => toggleOption(q.id, o.key, q.kind)}
-                        >
-                          {o.key}. {o.text}
-                        </button>
-                      ))}
-                    </div>
-                    <div>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => submitMcq(q.id)}>提交判题</button>
-                    </div>
-                    {res ? (
-                      <div className="card-inner is-subtle small stack-sm">
-                        <strong>{res.correct ? "答对" : `答错（正确：${res.answer.join("")}）`}</strong>
-                        {(res.options_detail ?? []).map((od: any) => (
-                          <div key={od.key}>{od.key}: {od.track ? `[${od.track}类陷阱] ` : ""}{od.note}</div>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </FrameSection>
-
-          {errors.length > 0 ? (
-            <FrameSection title="政治错题归档">
-              <div className="stack-sm">
-                {errors.slice(0, 5).map((err) => (
-                  <article key={err.error_id} className="error-card">
-                    <strong className="small">{err.stem_md}</strong>
-                    <Disclosure summary="查看双轨排雷解析">
-                      <div className="small">{err.correct_solution_md}</div>
-                    </Disclosure>
-                  </article>
-                ))}
+          {mcqMode === "bank517" ? (
+            <Politics517Bank onMutate={reload} />
+          ) : (
+            <div className="stack">
+              <div className="metrics-row">
+                <Metric label="政治错题总数" value={errors.length} />
+                <Metric label="A 类表述本身有误" value={trackCounts.A ?? 0} />
+                <Metric label="B 类表述对但无关" value={trackCounts.B ?? 0} />
               </div>
-            </FrameSection>
-          ) : null}
+
+              <FrameSection title="在线刷题与 A/B 双轨排雷">
+                <div className="stack-sm">
+                  {mcqs.map((q) => {
+                    const res = mcqResults[q.id];
+                    const cur = picked[q.id] ?? [];
+                    return (
+                      <div key={q.id} className="card-inner stack-sm">
+                        <div className="row-between">
+                          <Pill tone={q.kind === "multi" ? "danger" : "primary"}>{q.kind === "multi" ? "多选" : "单选"}</Pill>
+                          <span className="small muted">{q.subject}</span>
+                        </div>
+                        <strong className="small">{q.stem}</strong>
+                        <div className="stack-sm">
+                          {q.options.map((o: any) => (
+                            <button
+                              key={o.key}
+                              type="button"
+                              className={`btn btn-sm${cur.includes(o.key) ? " btn-primary" : ""}`}
+                              style={{ justifyContent: "flex-start" }}
+                              onClick={() => toggleOption(q.id, o.key, q.kind)}
+                            >
+                              {o.key}. {o.text}
+                            </button>
+                          ))}
+                        </div>
+                        <div>
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => submitMcq(q.id)}>提交判题</button>
+                        </div>
+                        {res ? (
+                          <div className="card-inner is-subtle small stack-sm">
+                            <strong>{res.correct ? "答对" : `答错（正确：${res.answer.join("")}）`}</strong>
+                            {(res.options_detail ?? []).map((od: any) => (
+                              <div key={od.key}>{od.key}: {od.track ? `[${od.track}类陷阱] ` : ""}{od.note}</div>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </FrameSection>
+
+              {errors.length > 0 ? (
+                <FrameSection title="政治错题归档">
+                  <div className="stack-sm">
+                    {errors.slice(0, 8).map((err) => (
+                      <article key={err.error_id} className="error-card">
+                        <strong className="small">{err.stem_md}</strong>
+                        <Disclosure summary="查看排雷解析">
+                          <div className="small">{err.correct_solution_md}</div>
+                        </Disclosure>
+                      </article>
+                    ))}
+                  </div>
+                </FrameSection>
+              ) : null}
+            </div>
+          )}
         </div>
       </TabPanel>
 

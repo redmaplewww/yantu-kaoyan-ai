@@ -335,3 +335,87 @@ export interface AdminOverview {
   agent_runs?: Record<string, any>[];
   [key: string]: any;
 }
+
+export interface PoliticsBankChapter {
+  no: number;
+  title: string;
+  subject: string;
+  count: number;
+}
+
+export interface PoliticsBankKnowledge {
+  no: number;
+  title: string;
+}
+
+export interface PoliticsBankQuestion {
+  id: number;
+  type: "单选" | "多选" | string;
+  subject: string;
+  chapterNo: number;
+  chapter: string;
+  knowledge: PoliticsBankKnowledge[];
+  kpDirection?: string;
+  kpPrefix?: string;
+  source?: string;
+  isMock?: boolean;
+  stem: string;
+  options: Record<string, string>;
+  optionLabels: string[];
+  explanationTags: string[];
+}
+
+export interface PoliticsBankRecord {
+  selected: string;
+  correct: boolean;
+  ts: number;
+}
+
+export interface PoliticsBankWrongEntry {
+  count: number;
+  lastAt: number;
+  mastered: boolean;
+}
+
+export interface PoliticsBankPrefs {
+  chapter: "all" | number;
+  type: "all" | "单选" | "多选";
+  status: "all" | "unanswered" | "wrong" | "fav";
+  wrongShowAll: boolean;
+  autoNext: boolean;
+  currentId: number | null;
+}
+
+export interface PoliticsBankRevealed {
+  answer: string;
+  explanation: string[];
+  explanationTags: string[];
+}
+
+export interface PoliticsBankStats {
+  total: number;
+  done: number;
+  correct: number;
+  accuracy: number;
+  wrong_unmastered: number;
+  wrong_total: number;
+  favorites: number;
+}
+
+export interface PoliticsBankPayload {
+  ok: boolean;
+  bank_id: string;
+  title: string;
+  source_note: string;
+  total_questions: number;
+  chapters: PoliticsBankChapter[];
+  questions: PoliticsBankQuestion[];
+  revealed: Record<string, PoliticsBankRevealed>;
+  state: {
+    records: Record<string, PoliticsBankRecord>;
+    wrongBook: Record<string, PoliticsBankWrongEntry>;
+    favorites: Record<string, boolean>;
+    prefs: PoliticsBankPrefs;
+  };
+  stats: PoliticsBankStats;
+}

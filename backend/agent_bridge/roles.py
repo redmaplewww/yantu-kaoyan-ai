@@ -285,7 +285,6 @@ def run_local_specialist_turn(req: AgentTurnRequest, packet: CompiledContextPack
     slot2 = packet.slot2_target_knowledge
     slot3 = packet.slot3_student_twin
     mock = packet.blind_preset == "mock_exam_strict"
-    identity = slot1.get("identity", {})
     targets = slot1.get("target_schools", [])
     cards = slot2.get("topic_cards", [])
     gaps = slot3.get("open_gap_titles", [])
@@ -294,39 +293,50 @@ def run_local_specialist_turn(req: AgentTurnRequest, packet: CompiledContextPack
     q = (req.query or "围绕当前薄弱点做一次梳理").strip()
     collab = suggest_collaborator(spec.role_id, q)
 
-    delta_one = (
-        f"我是你的{spec.label}。先按你的 {slot1.get('subject_domain', req.subject_domain)} 口径核对硬约束："
-        f"当前考季 {slot1.get('exam_cycle')}，距初试 {identity.get('days_to_exam')} 天，"
-        f"每日可用 {identity.get('daily_minutes')} 分钟。"
-    )
-    if targets:
+    delta_one = f"我是你的{spec.label}。"
+    if not mock:
+        if gaps:
+            delta_one += f"眼下最该盯住的是「{gaps[0].get('title', '')}」这个反复卡住的点。"
+        elif weak_nodes and weak_nodes[0].get("node_title"):
+            delta_one += f"眼下最该盯住的是「{weak_nodes[0].get('node_title')}」这个薄弱点。"
+    if targets and spec.role_id == "school_advisor":
         t0 = targets[0]
         fact = t0.get("admission_fact") or {}
-        src = fact.get("source_ref") or "请核对研招网公告"
+        src = fact.get("source_ref") or "暂无官方出处，请以目标校研招网为准"
         delta_one += (
-            f"目标院校以 {t0.get('school_name') or t0.get('school_code')} 为主攻档"
-            f"（参考线 {fact.get('score_line_total') or '待核'}，来源：{src}）。"
+            f"主攻院校是 {t0.get('school_name') or t0.get('school_code')}，"
+            f"参考线 {fact.get('score_line_total') or '待核'}，出处：{src}。"
         )
 
-    delta_two = f"你的问题是：「{q}」。"
     if mock:
-        delta_two += (
-            "当前处于全真模考强隔离模式，我不会给出考纲知识、真题解析、模板与病灶内容，"
-            "只保留规则约束、计时止损提醒与无剧透题面。"
-        )
+        delta_two = "当前是严格模考模式，先不给解析和提示，按节奏独立作答就好。"
     else:
+        delta_two_parts: list[str] = []
         if cards:
-            titles = "、".join(c.get("title", "") for c in cards[:3])
-            delta_two += f"我从知识库定位到 {len(cards)} 张相关卡片：{titles}。"
-        if gaps:
-            delta_two += f"个人认知档案仍有 {len(gaps)} 个未销项盲区，其中「{gaps[0].get('title', '')}」已复现 {gaps[0].get('hit_count', 1)} 次。"
-        elif weak_nodes:
-            delta_two += f"当前最薄弱节点是「{weak_nodes[0].get('node_title', '')}」，正确率 {weak_nodes[0].get('accuracy_rate')}。"
+            titles = "、".join(c.get("title", "") for c in cards[:2] if c.get("title"))
+            if titles:
+                delta_two_parts.append(f"这次先围绕「{titles}」帮你梳理。")
+        if weak_nodes:
+            w0 = weak_nodes[0]
+            node_title = w0.get("node_title", "")
+            rate = w0.get("accuracy_rate")
+            if rate is not None:
+                pct = int(round(float(rate) * 100))
+                if node_title and gaps:
+                    delta_two_parts.append(f"「{node_title}」目前的正确率是 {pct}%，优先补它会最划算。")
+                else:
+                    delta_two_parts.append(f"目前正确率约 {pct}%，优先补它会最划算。")
+            elif node_title and gaps:
+                delta_two_parts.append(f"「{node_title}」是眼下最该补的点。")
+        delta_two = (
+            "".join(delta_two_parts) if delta_two_parts
+            else "我们直接看眼前这道题，先说说你卡在哪一步。"
+        )
 
     # 角色专属专业建议
     role_body = _build_role_specific_guidance(spec, q, mock, rules, targets, cards, weak_nodes, req.subject_domain)
     if collab and not mock:
-        role_body += f" 检测到该问题同时涉及「{ROLE_LABELS.get(collab, collab)}」职责，如需深度切换可直接点击下方或切换角色。"
+        role_body += f" 这块也可以顺手切到「{ROLE_LABELS.get(collab, collab)}」深聊。"
 
     latex = _pick_latex(spec.role_id, req.subject_domain)
     artifact = _build_role_artifact(spec, q, mock, packet.context_hash, targets, cards, weak_nodes, req.subject_domain)
@@ -399,7 +409,7 @@ def _build_role_specific_guidance(
         )
     if rid == "examiner":
         return (
-            f"已按「{domain}」口径为你备好一道阶梯训练题：先用 5 分钟独立落笔写清成立前提与关键步骤，不要提前看参考要点；"
+            "我给你准备了一道分层练习题：先用 5 分钟独立落笔写清成立前提与关键步骤，不要提前看参考要点；"
             "完成后点击「掌握了」或把卡住的行发给我继续升阶到边界陷阱题。"
         )
     if rid == "english_coach":
@@ -415,7 +425,7 @@ def _build_role_specific_guidance(
     if rid == "major_ta":
         return (
             "专业课复习建议：统考与自命题都坚持“概念定义 + 适用边界 + 典型例题/案例 + 历年考频”四件套。"
-            "若你是跨考生，先把底层黑话翻译成日常类比再背采分点；导入多本参考书存在口径差异时，系统会并存保留不同表述供你对照。"
+            "若你是跨考生，先把底层黑话翻译成日常类比再背采分点；参考书表述不一致时，系统会并存保留方便你对照。"
         )
     if rid == "grader":
         return (

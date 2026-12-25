@@ -1,4 +1,4 @@
-"""27 考研政治 · 一页纸 517 题库接入与防冲突全量测试。"""
+"""考研政治 · 帽子题 500 题库接入与防冲突全量测试。"""
 from __future__ import annotations
 
 import sys
@@ -25,6 +25,8 @@ def _make_client(monkeypatch, tmp_path) -> TestClient:
 
 def test_politics_517_bank_integrity():
     bank = PB.load_bank()
+    assert bank["title"] == "帽子题 500 题库"
+    assert "一页纸" not in bank["title"] and "一页纸" not in bank["source_note"]
     assert bank["total_questions"] == 517
     assert len(bank["questions"]) == 517
     assert len(bank["chapters"]) == 15

@@ -642,7 +642,7 @@ export default function Politics517Bank({ onMutate }: { onMutate?: () => void })
     selectLetter,
   ]);
 
-  if (loading && !bank) return <Loading label="正在加载政治 517 题库…" />;
+  if (loading && !bank) return <Loading label="正在加载帽子题 500 题库…" />;
   if (error && !bank) return <ErrorNotice message={error} onRetry={loadBank} />;
   if (!bank) return <Empty>暂无政治题库数据。</Empty>;
 
@@ -1145,9 +1145,9 @@ export default function Politics517Bank({ onMutate }: { onMutate?: () => void })
                   ) : (currentRevealed?.explanationTags ?? currentQuestion.explanationTags).includes(
                       "帽子题",
                     ) ? (
-                    <p className="small muted">原书列为帽子题，建议直接背记核心定位词与答案。</p>
+                    <p className="small muted">本题为帽子题，建议直接背记核心定位词与答案。</p>
                   ) : (
-                    <p className="small muted">本题原书未附逐项解析，可点击上方“问 AI 排雷”展开拆解。</p>
+                    <p className="small muted">本题暂未附逐项解析，可点击上方“问 AI 排雷”展开拆解。</p>
                   )}
                 </div>
               ) : null}
@@ -1246,7 +1246,7 @@ export default function Politics517Bank({ onMutate }: { onMutate?: () => void })
           }
         >
           <div className="stack-sm">
-            <p className="small">将清空 517 题库中的全部作答记录、错题本及同步至全局的 517 错题。</p>
+            <p className="small">将清空帽子题 500 题库中的全部作答记录、错题本及同步至全局的题库错题。</p>
             <label className="pol517-check-label">
               <input
                 type="checkbox"

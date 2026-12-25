@@ -25,7 +25,7 @@ const POL_TABS = [
 ];
 
 const MCQ_MODES = [
-  { id: "bank517", label: "一页纸 517 题库" },
+  { id: "bank517", label: "帽子题 500 题库" },
   { id: "trap_ab", label: "A/B 排雷精选" },
 ];
 

@@ -1,4 +1,4 @@
-"""27 考研政治 · 一页纸 517 题库引擎、判题与每用户持久化。"""
+"""考研政治 · 帽子题 500 题库引擎、判题与每用户持久化。"""
 from __future__ import annotations
 
 import copy
@@ -76,8 +76,8 @@ def _load_bank_cached(path_str: str) -> dict[str, Any]:
     chapters = list(raw.get("chapters") or [])
     chapter_nos = {int(c["no"]) for c in chapters}
     return {
-        "bank_id": str(raw.get("bank_id") or "politics_27_517"),
-        "title": str(raw.get("title") or "27考研政治 · 一页纸517题"),
+        "bank_id": str(raw.get("bank_id") or "politics_hat_500"),
+        "title": str(raw.get("title") or "帽子题 500 题库"),
         "source_note": str(raw.get("source_note") or ""),
         "total_questions": len(questions),
         "chapters": chapters,
@@ -307,7 +307,7 @@ def _sync_global_error(
     is_correct: bool,
     data_root: Path | None = None,
 ) -> None:
-    """将 517 题错题按固定 ID 去重同步到全局 error_questions，重做答对时自动标为已攻克。"""
+    """将题库错题按固定 ID 去重同步到全局 error_questions，重做答对时自动标为已攻克。"""
     db_path = app_db_path(data_root)
     if not db_path.is_file():
         return
@@ -345,7 +345,7 @@ def _sync_global_error(
         if q["explanation"]:
             sol = f"正确答案：{q['answer']}\n" + "\n".join(q["explanation"])
         elif "帽子题" in (q.get("explanationTags") or []):
-            sol = f"正确答案：{q['answer']}（原书列为帽子题，建议直接背记定位词）"
+            sol = f"正确答案：{q['answer']}（帽子题，建议直接背记核心定位词）"
         else:
             sol = f"正确答案：{q['answer']}"
 
@@ -375,7 +375,7 @@ def _sync_global_error(
                     user_id,
                     "politics",
                     node_id,
-                    f"[517题 #{q['id']:03d}] {q['stem']}",
+                    f"[帽子题库 #{q['id']:03d}] {q['stem']}",
                     wrong_proc,
                     diag,
                     causes,
@@ -540,7 +540,7 @@ def reset_progress(
         state["favorites"] = {}
     save_user_state(user_id, state, data_root)
 
-    # 同步清理该用户由 517 题库自动产生的错题记录，避免残留幽灵数据
+    # 同步清理该用户由帽子题库自动产生的错题记录，避免残留幽灵数据
     db_path = app_db_path(data_root)
     if db_path.is_file():
         con = connect(db_path)
@@ -567,7 +567,7 @@ def import_legacy_state(
     sync_global_error: bool = True,
     data_root: Path | None = None,
 ) -> dict[str, Any]:
-    """合并导入原单文件 HTML (politics517_quiz_v1) 导出的本地刷题记录。"""
+    """合并导入旧版单文件本地刷题记录。"""
     bank = load_bank()
     incoming = _sanitize_state(raw_legacy, bank)
     current = load_user_state(user_id, data_root)

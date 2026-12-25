@@ -167,3 +167,55 @@ def test_politics_517_legacy_import_and_user_isolation(monkeypatch, tmp_path):
     assert len(old_mcq["items"]) == 4
     old_ws = client.get("/api/politics/workspace").json()
     assert len(old_ws["five_subjects"]) == 5
+
+
+def test_politics_517_analytics_and_ai_context_injection(monkeypatch, tmp_path):
+    from backend.kb.context_compiler import compile_context
+
+    client = _make_client(monkeypatch, tmp_path)
+
+    # 制造真实的单选/多选错题与正确作答
+    assert client.post("/api/politics/bank/submit", json={"id": 1, "selected": ["B"]}).json()["correct"] is False
+    assert client.post("/api/politics/bank/submit", json={"id": 1, "selected": ["C"]}).json()["correct"] is False
+    assert client.post("/api/politics/bank/submit", json={"id": 13, "selected": ["A", "B", "C"]}).json()["correct"] is True
+    assert client.post("/api/politics/bank/submit", json={"id": 2, "selected": ["D"]}).status_code == 200
+
+    res = client.get("/api/politics/bank/analytics")
+    assert res.status_code == 200, res.text
+    an = res.json()
+    assert an["ok"] is True
+    assert an["title"] == "帽子题 500 题库"
+    assert an["summary"]["done"] == 3
+    assert an["summary"]["wrong_unmastered"] >= 1
+    assert an["summary"]["wrong_hits_total"] >= 2
+    assert len(an["by_chapter"]) == 15
+    assert len(an["by_type"]) == 2
+    assert an["weakest_chapters"] and an["weakest_chapters"][0]["no"] == 1
+    assert an["top_wrong_questions"] and an["top_wrong_questions"][0]["id"] == 1
+    assert an["top_wrong_questions"][0]["wrong_count"] == 2
+    assert an["by_knowledge"]
+    assert an["daily_trend"] and an["daily_trend"][-1]["done"] == 3
+    assert set(an["error_cause_breakdown"]["track_counts"].keys()) == {"A", "B", "other"}
+    assert an["error_cause_breakdown"]["track_counts"]["A"] >= 1
+
+    # AI 上下文：政治日常模式注入个人统计；严格双盲模式不泄露；非政治学科不污染
+    pkt_pol = compile_context(
+        user_id=DEMO_USER_ID, agent_role="politics_guard", subject_domain="politics",
+        query="帮我诊断政治错题", blind_preset="normal_study",
+    )
+    pol_stats = pkt_pol.slot3_student_twin.get("politics_bank_stats")
+    assert pol_stats and pol_stats["summary"]["done"] == 3
+    assert pol_stats["weakest_chapters"]
+
+    pkt_mock = compile_context(
+        user_id=DEMO_USER_ID, agent_role="politics_guard", subject_domain="politics",
+        query="政治模考", blind_preset="mock_exam_strict",
+    )
+    assert "politics_bank_stats" not in pkt_mock.slot3_student_twin
+
+    pkt_math = compile_context(
+        user_id=DEMO_USER_ID, agent_role="math_tutor", subject_domain="math2",
+        query="二重积分", blind_preset="normal_study",
+    )
+    assert "politics_bank_stats" not in pkt_math.slot3_student_twin
+

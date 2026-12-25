@@ -1122,6 +1122,12 @@ def get_politics_517_bank(request: Request, user_id: str | None = Query(default=
     return PB.build_bank_payload(uid, _root())
 
 
+@router.get("/api/politics/bank/analytics")
+def get_politics_517_analytics(request: Request, user_id: str | None = Query(default=None)):
+    uid = _uid(request, explicit=user_id)
+    return PB.build_error_analytics(uid, _root())
+
+
 @router.post("/api/politics/bank/submit")
 def submit_politics_517_answer(request: Request, payload: dict = Body(default={})):
     uid = _uid(request, payload)

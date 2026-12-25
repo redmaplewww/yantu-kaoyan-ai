@@ -2,6 +2,8 @@ import { useState } from "react";
 import { api } from "../api";
 import { useResource } from "../useResource";
 import Politics517Bank from "../components/Politics517Bank";
+import type { Politics517JumpTarget } from "../components/Politics517Bank";
+import PoliticsErrorAnalytics from "../components/PoliticsErrorAnalytics";
 import {
   Disclosure,
   Empty,
@@ -18,6 +20,7 @@ import {
 
 const POL_TABS = [
   { id: "mcq", label: "选择题刷题与多选排雷" },
+  { id: "analytics", label: "错题统计与诊断" },
   { id: "graph", label: "五科图谱与专题对比" },
   { id: "habits", label: "政治习惯微任务" },
   { id: "current", label: "年度时政热点映射" },
@@ -32,6 +35,8 @@ const MCQ_MODES = [
 export default function PoliticsWorkshopView() {
   const [tab, setTab] = useState("mcq");
   const [mcqMode, setMcqMode] = useState("bank517");
+  const [analyticsRev, setAnalyticsRev] = useState(0);
+  const [jumpTarget, setJumpTarget] = useState<Politics517JumpTarget | null>(null);
   const { data, loading, error, reload } = useResource<Record<string, any>>(
     () => api.get("/api/politics/workspace"),
     [],
@@ -221,7 +226,14 @@ export default function PoliticsWorkshopView() {
           </div>
 
           {mcqMode === "bank517" ? (
-            <Politics517Bank onMutate={reload} />
+            <Politics517Bank
+              jumpTarget={jumpTarget}
+              onOpenAnalytics={() => setTab("analytics")}
+              onMutate={() => {
+                reload();
+                setAnalyticsRev((n) => n + 1);
+              }}
+            />
           ) : (
             <div className="stack">
               <div className="metrics-row">
@@ -289,6 +301,27 @@ export default function PoliticsWorkshopView() {
             </div>
           )}
         </div>
+      </TabPanel>
+
+      <TabPanel idPrefix="pol" id="analytics" active={tab === "analytics"}>
+        <PoliticsErrorAnalytics
+          refreshKey={analyticsRev}
+          onDrillChapter={(chapterNo) => {
+            setJumpTarget({ chapter: chapterNo, status: "all", nonce: Date.now() });
+            setMcqMode("bank517");
+            setTab("mcq");
+          }}
+          onDrillQuestion={(questionId, wrongOnly) => {
+            setJumpTarget({
+              chapter: "all",
+              questionId,
+              status: wrongOnly ? "wrong" : "all",
+              nonce: Date.now(),
+            });
+            setMcqMode("bank517");
+            setTab("mcq");
+          }}
+        />
       </TabPanel>
 
       <TabPanel idPrefix="pol" id="current" active={tab === "current"}>

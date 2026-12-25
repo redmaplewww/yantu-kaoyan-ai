@@ -2593,3 +2593,91 @@ dialog.modal[data-size="lg"] {
     padding: 15px 14px;
   }
 }
+
+/* ============ 政治错题统计与诊断图（严格隔离前缀 .pol-stat-*） ============ */
+.pol-stat-metrics {
+  width: 100%;
+}
+
+.pol-stat-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pol-stat-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pol-stat-bar-row:hover text {
+  fill: var(--primary);
+}
+
+.pol-stat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.pol-stat-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pol-stat-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.pol-stat-swatch.is-danger {
+  background: var(--vermilion);
+}
+
+.pol-stat-swatch.is-warning {
+  background: var(--ochre);
+}
+
+.pol-stat-table-scroll {
+  overflow-x: auto;
+}
+
+.pol-stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pol-stat-table th,
+.pol-stat-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pol-stat-table th {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-tertiary);
+  background: var(--bg-subtle);
+  white-space: nowrap;
+}
+
+.pol-stat-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.pol-stat-stem {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text-primary);
+}

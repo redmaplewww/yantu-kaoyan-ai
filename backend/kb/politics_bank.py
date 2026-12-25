@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import datetime
 import json
 import os
 import re
@@ -617,3 +618,287 @@ def import_legacy_state(
         "imported_favorites": imported_favs,
     }
     return payload
+
+
+def _load_politics_error_causes(user_id: str, data_root: Path | None = None) -> dict[str, Any]:
+    """读取既有 error_questions 中的政治错题 A/B 轨道与错因分类统计。"""
+    db_path = app_db_path(data_root)
+    result = {
+        "total_count": 0,
+        "active_count": 0,
+        "graduated_count": 0,
+        "track_counts": {"A": 0, "B": 0, "other": 0},
+        "top_causes": [],
+    }
+    if not db_path.is_file():
+        return result
+    con = connect(db_path)
+    try:
+        rows = con.execute(
+            """SELECT status, error_causes_json
+               FROM error_questions
+               WHERE user_id=? AND subject='politics'""",
+            (user_id,),
+        ).fetchall()
+    finally:
+        con.close()
+
+    cause_counts: dict[str, int] = {}
+    for row in rows:
+        result["total_count"] += 1
+        if row["status"] == "graduated":
+            result["graduated_count"] += 1
+        else:
+            result["active_count"] += 1
+        try:
+            causes = json.loads(row["error_causes_json"] or "[]")
+        except ValueError:
+            causes = []
+        for item in causes:
+            if not isinstance(item, dict):
+                continue
+            track = str(item.get("track") or "").upper()
+            if track in ("A", "B"):
+                result["track_counts"][track] += 1
+            else:
+                result["track_counts"]["other"] += 1
+            label = str(item.get("cause") or "").strip()
+            if label:
+                cause_counts[label] = cause_counts.get(label, 0) + 1
+
+    result["top_causes"] = [
+        {"cause": k, "count": v}
+        for k, v in sorted(cause_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+    ]
+    return result
+
+
+def build_error_analytics(user_id: str, data_root: Path | None = None) -> dict[str, Any]:
+    """按个人维度聚合帽子题 500 题库错题统计、章节/题型/考点分布、每日趋势与 A/B 错因分类。"""
+    bank = load_bank()
+    state = load_user_state(user_id, data_root)
+    records = state["records"]
+    wrong_book = state["wrongBook"]
+    favorites = state["favorites"]
+
+    total_q = bank["total_questions"]
+    done = len(records)
+    correct = sum(1 for r in records.values() if r.get("correct"))
+    wrong_unique = len(wrong_book)
+    wrong_unmastered = sum(1 for w in wrong_book.values() if not w.get("mastered"))
+    wrong_mastered = wrong_unique - wrong_unmastered
+    wrong_hits_total = sum(int(w.get("count") or 0) for w in wrong_book.values())
+    accuracy = round((correct / done) * 100, 1) if done else 0.0
+    mastery_rate = round((wrong_mastered / wrong_unique) * 100, 1) if wrong_unique else 0.0
+
+    # 按题型与科目桶
+    type_buckets: dict[str, dict[str, Any]] = {}
+    for t in ("单选", "多选"):
+        type_buckets[t] = {
+            "type": t, "total": 0, "done": 0, "correct": 0,
+            "wrong_unique": 0, "wrong_unmastered": 0, "wrong_hits": 0,
+        }
+
+    subj_order: list[str] = []
+    subj_buckets: dict[str, dict[str, Any]] = {}
+    chap_buckets: dict[int, dict[str, Any]] = {}
+    for ch in bank["chapters"]:
+        subj = ch["subject"]
+        if subj not in subj_buckets:
+            subj_order.append(subj)
+            subj_buckets[subj] = {
+                "subject": subj, "total": 0, "done": 0, "correct": 0,
+                "wrong_unique": 0, "wrong_unmastered": 0, "wrong_hits": 0,
+            }
+        chap_buckets[int(ch["no"])] = {
+            "no": int(ch["no"]),
+            "subject": subj,
+            "title": ch["title"],
+            "total": int(ch["count"]),
+            "done": 0,
+            "correct": 0,
+            "wrong_unique": 0,
+            "wrong_unmastered": 0,
+            "wrong_hits": 0,
+        }
+
+    kp_buckets: dict[str, dict[str, Any]] = {}
+    daily_buckets: dict[str, dict[str, int]] = {}
+    top_wrong_items: list[dict[str, Any]] = []
+
+    for q in bank["questions"]:
+        qid = q["id"]
+        key = str(qid)
+        qtype = q["type"]
+        subj = q["subject"]
+        cno = int(q["chapterNo"])
+
+        if qtype not in type_buckets:
+            type_buckets[qtype] = {
+                "type": qtype, "total": 0, "done": 0, "correct": 0,
+                "wrong_unique": 0, "wrong_unmastered": 0, "wrong_hits": 0,
+            }
+        type_buckets[qtype]["total"] += 1
+        subj_buckets[subj]["total"] += 1
+
+        rec = records.get(key)
+        if rec:
+            type_buckets[qtype]["done"] += 1
+            subj_buckets[subj]["done"] += 1
+            chap_buckets[cno]["done"] += 1
+            if rec.get("correct"):
+                type_buckets[qtype]["correct"] += 1
+                subj_buckets[subj]["correct"] += 1
+                chap_buckets[cno]["correct"] += 1
+            ts_ms = int(rec.get("ts") or 0)
+            if ts_ms > 0:
+                day_str = datetime.datetime.fromtimestamp(ts_ms / 1000.0).strftime("%Y-%m-%d")
+                db = daily_buckets.setdefault(day_str, {"done": 0, "correct": 0, "wrong": 0})
+                db["done"] += 1
+                if rec.get("correct"):
+                    db["correct"] += 1
+                else:
+                    db["wrong"] += 1
+
+        wb = wrong_book.get(key)
+        if wb:
+            cnt = int(wb.get("count") or 1)
+            mastered = bool(wb.get("mastered", False))
+            for b in (type_buckets[qtype], subj_buckets[subj], chap_buckets[cno]):
+                b["wrong_unique"] += 1
+                b["wrong_hits"] += cnt
+                if not mastered:
+                    b["wrong_unmastered"] += 1
+
+            for kp in (q.get("knowledge") or []):
+                kp_no = int(kp.get("no") or 0)
+                kp_title = str(kp.get("title") or "").strip()
+                if not kp_title:
+                    continue
+                kp_key = f"{kp_no}:{kp_title}"
+                kb = kp_buckets.get(kp_key)
+                if not kb:
+                    kb = {
+                        "kp_no": kp_no,
+                        "title": kp_title,
+                        "subject": subj,
+                        "chapter_no": cno,
+                        "chapter": q["chapter"],
+                        "wrong_unique": 0,
+                        "wrong_unmastered": 0,
+                        "wrong_hits": 0,
+                    }
+                    kp_buckets[kp_key] = kb
+                kb["wrong_unique"] += 1
+                kb["wrong_hits"] += cnt
+                if not mastered:
+                    kb["wrong_unmastered"] += 1
+
+            top_wrong_items.append({
+                "id": qid,
+                "type": qtype,
+                "subject": subj,
+                "chapterNo": cno,
+                "chapter": q["chapter"],
+                "stem": q["stem"],
+                "knowledge": q["knowledge"],
+                "wrong_count": cnt,
+                "mastered": mastered,
+                "last_at": int(wb.get("lastAt") or 0),
+                "last_selected": rec["selected"] if rec else "",
+            })
+
+    def _finalize_bucket(b: dict[str, Any]) -> dict[str, Any]:
+        d = b["done"]
+        c = b["correct"]
+        b["accuracy"] = round((c / d) * 100, 1) if d else 0.0
+        b["error_rate"] = round(((d - c) / d) * 100, 1) if d else 0.0
+        return b
+
+    by_type = [_finalize_bucket(type_buckets[t]) for t in ("单选", "多选") if t in type_buckets]
+    by_subject = [_finalize_bucket(subj_buckets[s]) for s in subj_order]
+    by_chapter = [_finalize_bucket(chap_buckets[int(ch["no"])]) for ch in sorted(bank["chapters"], key=lambda x: int(x["no"]))]
+
+    weakest_chapters = [
+        c for c in sorted(
+            by_chapter,
+            key=lambda x: (-x["wrong_unmastered"], -x["wrong_hits"], -x["error_rate"], x["no"]),
+        )
+        if c["wrong_unique"] > 0
+    ][:5]
+
+    by_knowledge = sorted(
+        kp_buckets.values(),
+        key=lambda x: (-x["wrong_unmastered"], -x["wrong_hits"], -x["wrong_unique"], x["kp_no"]),
+    )[:10]
+
+    top_wrong_items.sort(key=lambda x: (x["mastered"], -x["wrong_count"], -x["last_at"], x["id"]))
+
+    daily_trend = []
+    for iso_day in sorted(daily_buckets.keys())[-14:]:
+        db = daily_buckets[iso_day]
+        acc = round((db["correct"] / db["done"]) * 100, 1) if db["done"] else 0.0
+        daily_trend.append({
+            "iso_date": iso_day,
+            "date": iso_day[5:],
+            "done": db["done"],
+            "correct": db["correct"],
+            "wrong": db["wrong"],
+            "accuracy": acc,
+        })
+
+    error_cause_breakdown = _load_politics_error_causes(user_id, data_root)
+
+    return {
+        "ok": True,
+        "bank_id": bank["bank_id"],
+        "title": bank["title"],
+        "summary": {
+            "total_questions": total_q,
+            "done": done,
+            "correct": correct,
+            "accuracy": accuracy,
+            "wrong_unique": wrong_unique,
+            "wrong_unmastered": wrong_unmastered,
+            "wrong_mastered": wrong_mastered,
+            "wrong_hits_total": wrong_hits_total,
+            "mastery_rate": mastery_rate,
+            "favorites": len(favorites),
+        },
+        "by_type": by_type,
+        "by_subject": by_subject,
+        "by_chapter": by_chapter,
+        "weakest_chapters": weakest_chapters,
+        "by_knowledge": by_knowledge,
+        "top_wrong_questions": top_wrong_items[:15],
+        "daily_trend": daily_trend,
+        "error_cause_breakdown": error_cause_breakdown,
+    }
+
+
+def build_ai_summary(user_id: str, data_root: Path | None = None) -> dict[str, Any]:
+    """供 ContextCompiler 注入学生数字孪生槽（Slot 3）的精简个人政治错题统计画像。"""
+    analytics = build_error_analytics(user_id, data_root)
+    return {
+        "bank_title": analytics["title"],
+        "summary": analytics["summary"],
+        "by_type": [
+            {"type": t["type"], "done": t["done"], "accuracy": t["accuracy"], "wrong_unmastered": t["wrong_unmastered"]}
+            for t in analytics["by_type"]
+        ],
+        "weakest_chapters": [
+            {
+                "chapter": f"第{c['no']:02d}章 {c['title']}",
+                "subject": c["subject"],
+                "wrong_unmastered": c["wrong_unmastered"],
+                "wrong_hits": c["wrong_hits"],
+                "accuracy": c["accuracy"],
+            }
+            for c in analytics["weakest_chapters"][:3]
+        ],
+        "weakest_knowledge": [
+            {"title": k["title"], "chapter": k["chapter"], "wrong_hits": k["wrong_hits"]}
+            for k in analytics["by_knowledge"][:5]
+        ],
+        "cause_tracks": analytics["error_cause_breakdown"]["track_counts"],
+    }

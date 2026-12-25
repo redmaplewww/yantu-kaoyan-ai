@@ -57,7 +57,22 @@ function buildTutorPrompt(
   ].join("\n");
 }
 
-export default function Politics517Bank({ onMutate }: { onMutate?: () => void }) {
+export interface Politics517JumpTarget {
+  chapter?: "all" | number;
+  questionId?: number;
+  status?: PoliticsBankPrefs["status"];
+  nonce: number;
+}
+
+export default function Politics517Bank({
+  onMutate,
+  jumpTarget,
+  onOpenAnalytics,
+}: {
+  onMutate?: () => void;
+  jumpTarget?: Politics517JumpTarget | null;
+  onOpenAnalytics?: () => void;
+}) {
   const searchInputId = useId();
   const chapterSelectId = useId();
 
@@ -147,6 +162,30 @@ export default function Politics517Bank({ onMutate }: { onMutate?: () => void })
       if (prefsTimerRef.current !== null) window.clearTimeout(prefsTimerRef.current);
     };
   }, [loadBank, clearAutoNext]);
+
+  useEffect(() => {
+    if (!jumpTarget || !bank) return;
+    clearAutoNext();
+    setSearchText("");
+    setWrongAttempts({});
+    setSessionPinnedIds({});
+    setPrefs((prev) => {
+      const next: PoliticsBankPrefs = {
+        ...prev,
+        chapter: jumpTarget.chapter !== undefined ? jumpTarget.chapter : "all",
+        type: "all",
+        status: jumpTarget.status !== undefined ? jumpTarget.status : "all",
+        wrongShowAll: jumpTarget.status === "wrong" ? false : prev.wrongShowAll,
+        currentId: jumpTarget.questionId ?? prev.currentId,
+      };
+      persistPrefs(next);
+      return next;
+    });
+    if (jumpTarget.questionId !== undefined) {
+      setCurrentId(jumpTarget.questionId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jumpTarget?.nonce, Boolean(bank)]);
 
   const persistPrefs = useCallback((nextPrefs: PoliticsBankPrefs) => {
     if (prefsTimerRef.current !== null) window.clearTimeout(prefsTimerRef.current);
@@ -944,6 +983,11 @@ export default function Politics517Bank({ onMutate }: { onMutate?: () => void })
                 <Shuffle size={13} />
                 随机抽题
               </button>
+              {onOpenAnalytics ? (
+                <button type="button" className="btn btn-sm" onClick={onOpenAnalytics}>
+                  错误统计图
+                </button>
+              ) : null}
             </div>
           </div>
 

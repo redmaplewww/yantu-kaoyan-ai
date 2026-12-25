@@ -55,6 +55,14 @@ def is_llm_configured() -> bool:
     return bool(cfg["api_key"] and cfg["base_url"])
 
 
+def _create_async_client(timeout: float = 90.0) -> httpx.AsyncClient:
+    """优先沿用系统代理配置；若代理环境变量导致 URL 解析异常则回退为直连。"""
+    try:
+        return httpx.AsyncClient(timeout=timeout)
+    except httpx.InvalidURL:
+        return httpx.AsyncClient(timeout=timeout, trust_env=False)
+
+
 def strip_think_blocks(text: str) -> str:
     return _THINK_BLOCK_RE.sub("", text or "")
 
@@ -265,7 +273,7 @@ class OpenAICompatibleMultiAgentAdapter(AgentGateway):
         full_answer = ""
 
         try:
-            async with httpx.AsyncClient(timeout=90.0) as client:
+            async with _create_async_client(timeout=90.0) as client:
                 # 先执行最多 2 轮工具调用（非流式，确保稳定解析 tool_calls）
                 for _ in range(2):
                     resp = await client.post(endpoint, headers=headers, json={
@@ -341,7 +349,7 @@ class OpenAICompatibleMultiAgentAdapter(AgentGateway):
                             except ValueError:
                                 continue
                         full_answer = "".join(chunks)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
             yield ev("error", {"code": "LLM_NETWORK_ERROR", "message": f"连接模型服务失败：{exc}"})
             yield ev("done", {
                 "run_id": run_id, "status": "error", "adapter": self.backend_name,

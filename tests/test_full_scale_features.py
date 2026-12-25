@@ -19,6 +19,7 @@ from backend.agent_bridge.contracts import AgentRole, AgentTurnRequest  # noqa: 
 from backend.agent_bridge.gateway import create_gateway, set_backend_override  # noqa: E402
 from backend.agent_bridge.llm_adapter import (  # noqa: E402
     OpenAICompatibleMultiAgentAdapter,
+    _create_async_client,
     set_runtime_llm_config,
     split_text_and_latex,
     strip_think_blocks,
@@ -88,6 +89,33 @@ def test_llm_adapter_helpers_and_unconfigured_error(seeded_root):
     set_backend_override("llm")
     assert isinstance(create_gateway(), OpenAICompatibleMultiAgentAdapter)
     set_backend_override(None)
+
+
+def test_llm_adapter_noproxy_ipv6_fallback_and_invalid_url(seeded_root, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "localhost,127.0.0.1,::1,[::1]")
+    monkeypatch.setenv("no_proxy", "localhost,127.0.0.1,::1,[::1]")
+
+    async def create_and_close():
+        client = _create_async_client(timeout=5.0)
+        await client.aclose()
+
+    asyncio.run(create_and_close())
+
+    pkt = compile_context("u_demo", "math_tutor", "math2", "极限怎么求")
+    req = AgentTurnRequest(user_id="u_demo", role="math_tutor", subject_domain="math2", query="极限怎么求")
+    adapter = OpenAICompatibleMultiAgentAdapter(data_root=str(seeded_root))
+    set_runtime_llm_config(api_key="test-key", base_url="http://127.0.0.1:badport/v1", model="glm-4-flash")
+
+    async def collect():
+        return [ev async for ev in adapter.stream_turn(req, pkt)]
+
+    try:
+        evs = asyncio.run(collect())
+    finally:
+        set_runtime_llm_config(api_key="", base_url="https://api.openai.com/v1")
+
+    assert any(e.type == "error" and e.data["code"] == "LLM_NETWORK_ERROR" for e in evs)
+    assert evs[-1].type == "done" and evs[-1].data["status"] == "error"
 
 
 def test_exports_docx_and_multiformat_ingestor(client):

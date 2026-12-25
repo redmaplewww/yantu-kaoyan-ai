@@ -19,15 +19,21 @@ from backend.agent_bridge.contracts import AgentRole, AgentTurnRequest  # noqa: 
 from backend.agent_bridge.gateway import create_gateway, set_backend_override  # noqa: E402
 from backend.agent_bridge.llm_adapter import (  # noqa: E402
     OpenAICompatibleMultiAgentAdapter,
+    _execute_kb_tool,
     set_runtime_llm_config,
     split_text_and_latex,
     strip_think_blocks,
 )
 from backend.agent_bridge.roles import list_role_specs_payload, run_local_specialist_turn  # noqa: E402
-from backend.db.seed_demo import ensure_data_initialized  # noqa: E402
+from backend.db.seed_demo import (  # noqa: E402
+    PERSONAL_RULE_PINNED_ID,
+    PUBLIC_EXAMS_ENTRY_ID,
+    ensure_data_initialized,
+)
 from backend.kb.context_compiler import compile_context  # noqa: E402
 from backend.kb.doc_ingestor import extract_text_from_bytes, separate_stem_and_handwriting  # noqa: E402
 from backend.kb.export_center import build_docx_bytes  # noqa: E402
+from backend.ukb_core.facade import KaoyanUkbFacade  # noqa: E402
 
 
 @pytest.fixture()
@@ -245,3 +251,70 @@ def test_ten_domain_end_to_end_flows(client):
     # 兼容别名 math/english/politics/major 估分
     est_alias = client.post("/api/exam-reexam/estimate", json={"math": 120, "english": 70, "politics": 65, "major": 100}).json()
     assert est_alias["estimate"]["total"] == 355.0
+
+
+def test_llm_execute_kb_tool_twin_and_blind_guard(seeded_root):
+    facade = KaoyanUkbFacade(seeded_root, "u_demo", current_exam_cycle=2027)
+    staged: list[dict] = []
+    req = AgentTurnRequest(
+        user_id="u_demo", role="math_tutor", subject_domain="math2",
+        query="查看画像", blind_preset="normal_study",
+    )
+
+    twin = _execute_kb_tool("kaoyan_get_student_twin", {}, req, facade, staged)
+    assert twin["open_gaps"], "正常模式应真实返回未销项盲区"
+    assert twin["personal_rules"], "正常模式应真实返回个人规则"
+    assert twin["blind_preset"] == "normal_study"
+    assert twin["excluded_categories"] == []
+    assert all(not r.get("disabled") for r in twin["personal_rules"])
+    assert all(
+        set(r.keys()) == {"entry_id", "title", "summary", "pinned", "status"}
+        for r in twin["personal_rules"]
+    )
+
+    # 禁用规则后不再返回
+    facade.manage_personal_rule(PERSONAL_RULE_PINNED_ID, "disable", note="test disable")
+    twin_after = _execute_kb_tool("kaoyan_get_student_twin", {}, req, facade, staged)
+    assert all(r["entry_id"] != PERSONAL_RULE_PINNED_ID for r in twin_after["personal_rules"])
+
+    # 严格双盲：屏蔽盲区、排除 trial 规则、附说明
+    strict_req = AgentTurnRequest(
+        user_id="u_demo", role="math_tutor", subject_domain="math2",
+        query="模考中查看画像", blind_preset="mock_exam_strict",
+    )
+    strict_twin = _execute_kb_tool("kaoyan_get_student_twin", {}, strict_req, facade, staged)
+    assert strict_twin["open_gaps"] == []
+    assert "memory" in strict_twin["excluded_categories"]
+    assert "syllabus" in strict_twin["excluded_categories"]
+    assert strict_twin["blind_preset"] == "mock_exam_strict"
+    assert strict_twin.get("note") == "双盲模式下已隐藏未销项盲区"
+    assert all(r["status"] != "trial" for r in strict_twin["personal_rules"])
+    assert all(r["status"] == "active" for r in strict_twin["personal_rules"])
+
+    # 严格双盲精读真题被门禁拦截
+    blocked = _execute_kb_tool(
+        "kaoyan_read_kb", {"entry_id": PUBLIC_EXAMS_ENTRY_ID}, strict_req, facade, staged,
+    )
+    assert blocked["error"] == "OUT_OF_BLIND_SCOPE"
+
+    # 进化暂存禁止直写 active，trial 只入 staged_proposals
+    bad = _execute_kb_tool(
+        "kaoyan_stage_evolution",
+        {"title": "直写测试", "domain": "math2", "summary": "应被拒绝", "status": "active"},
+        req, facade, staged,
+    )
+    assert bad["ok"] is False and bad["error"] == "INVALID_STATUS"
+    assert staged == []
+
+    good = _execute_kb_tool(
+        "kaoyan_stage_evolution",
+        {"title": "候选规则", "domain": "math2", "summary": "待验证候选", "status": "trial"},
+        req, facade, staged,
+    )
+    assert good["ok"] is True and good["status"] == "trial"
+    assert len(staged) == 1 and staged[0]["target_status"] == "trial"
+    assert staged[0]["target_status"] != "active"
+
+    # 未知工具
+    unknown = _execute_kb_tool("kaoyan_nonexistent", {}, req, facade, staged)
+    assert unknown["ok"] is False and unknown["error"] == "UNKNOWN_TOOL"

@@ -154,11 +154,31 @@ def _execute_kb_tool(
         return facade.read_entry(str(args.get("entry_id") or ""), blind_preset=req.blind_preset)
     if tool_name == "kaoyan_get_student_twin":
         snap = facade.get_glassbox_snapshot()
-        return {
+        personal = snap.get("personal") or {}
+        guard_res = facade.guard.effective(req.blind_preset)
+        hidden_gaps = bool(guard_res.excluded_categories & {"memory", "syllabus"})
+        allowed_statuses = ("active", "trial") if guard_res.include_trial else ("active",)
+        rules = [
+            {
+                "entry_id": r.get("entry_id", ""),
+                "title": r.get("title", ""),
+                "summary": r.get("summary", ""),
+                "pinned": bool(r.get("pinned")),
+                "status": r.get("status", ""),
+            }
+            for r in personal.get("rules", [])
+            if not r.get("disabled") and r.get("status") in allowed_statuses
+        ][:6]
+        payload: dict[str, Any] = {
             "user_id": req.user_id,
-            "open_gaps": snap.get("open_gaps", [])[:8],
-            "personal_rules": snap.get("personal_rules", [])[:6],
+            "open_gaps": [] if hidden_gaps else personal.get("open_gaps", [])[:8],
+            "personal_rules": rules,
+            "blind_preset": guard_res["preset"],
+            "excluded_categories": sorted(guard_res.excluded_categories),
         }
+        if hidden_gaps:
+            payload["note"] = "双盲模式下已隐藏未销项盲区"
+        return payload
     if tool_name == "kaoyan_stage_evolution":
         st = str(args.get("status") or "trial")
         if st not in WRITABLE_STATUSES:

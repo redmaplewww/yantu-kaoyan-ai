@@ -8,6 +8,7 @@ from typing import Any
 
 from backend.agent_bridge.contracts import AgentRole, CompiledContextPacket
 from backend.db.connection import connect
+from backend.kb import politics_bank as PB
 from backend.settings import app_db_path, get_data_root
 from backend.ukb_core.domain_pack import (
     load_advisory_thresholds,
@@ -318,6 +319,11 @@ def _build_slots(user_id: str, agent_role: str, subject_domain: str, query: str,
                                  "done": int(habits_today.get("done") or 0)},
                 "personal_rules": [r["title"] for r in rules],
             }
+            if subject_domain == "politics" or agent_role == "politics_guard":
+                try:
+                    slot3["politics_bank_stats"] = PB.build_ai_summary(user_id, data_root)
+                except (OSError, ValueError):
+                    pass
 
         # ---------------- Slot 4: 可下钻目录 ----------------
         drill = _drilldown_entries(facade, guard_res, exam_cycle)

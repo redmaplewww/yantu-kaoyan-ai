@@ -335,3 +335,178 @@ export interface AdminOverview {
   agent_runs?: Record<string, any>[];
   [key: string]: any;
 }
+
+export interface PoliticsBankChapter {
+  no: number;
+  title: string;
+  subject: string;
+  count: number;
+}
+
+export interface PoliticsBankKnowledge {
+  no: number;
+  title: string;
+}
+
+export interface PoliticsBankQuestion {
+  id: number;
+  type: "单选" | "多选" | string;
+  subject: string;
+  chapterNo: number;
+  chapter: string;
+  knowledge: PoliticsBankKnowledge[];
+  kpDirection?: string;
+  kpPrefix?: string;
+  source?: string;
+  isMock?: boolean;
+  stem: string;
+  options: Record<string, string>;
+  optionLabels: string[];
+  explanationTags: string[];
+}
+
+export interface PoliticsBankRecord {
+  selected: string;
+  correct: boolean;
+  ts: number;
+}
+
+export interface PoliticsBankWrongEntry {
+  count: number;
+  lastAt: number;
+  mastered: boolean;
+}
+
+export interface PoliticsBankPrefs {
+  chapter: "all" | number;
+  type: "all" | "单选" | "多选";
+  status: "all" | "unanswered" | "wrong" | "fav";
+  wrongShowAll: boolean;
+  autoNext: boolean;
+  currentId: number | null;
+}
+
+export interface PoliticsBankRevealed {
+  answer: string;
+  explanation: string[];
+  explanationTags: string[];
+}
+
+export interface PoliticsBankStats {
+  total: number;
+  done: number;
+  correct: number;
+  accuracy: number;
+  wrong_unmastered: number;
+  wrong_total: number;
+  favorites: number;
+}
+
+export interface PoliticsBankPayload {
+  ok: boolean;
+  bank_id: string;
+  title: string;
+  source_note: string;
+  total_questions: number;
+  chapters: PoliticsBankChapter[];
+  questions: PoliticsBankQuestion[];
+  revealed: Record<string, PoliticsBankRevealed>;
+  state: {
+    records: Record<string, PoliticsBankRecord>;
+    wrongBook: Record<string, PoliticsBankWrongEntry>;
+    favorites: Record<string, boolean>;
+    prefs: PoliticsBankPrefs;
+  };
+  stats: PoliticsBankStats;
+}
+
+export interface PoliticsAnalyticsBucket {
+  total: number;
+  done: number;
+  correct: number;
+  wrong_unique: number;
+  wrong_unmastered: number;
+  wrong_hits: number;
+  accuracy: number;
+  error_rate: number;
+}
+
+export interface PoliticsAnalyticsTypeRow extends PoliticsAnalyticsBucket {
+  type: string;
+}
+
+export interface PoliticsAnalyticsSubjectRow extends PoliticsAnalyticsBucket {
+  subject: string;
+}
+
+export interface PoliticsAnalyticsChapterRow extends PoliticsAnalyticsBucket {
+  no: number;
+  subject: string;
+  title: string;
+}
+
+export interface PoliticsAnalyticsKnowledgeRow {
+  kp_no: number;
+  title: string;
+  subject: string;
+  chapter_no: number;
+  chapter: string;
+  wrong_unique: number;
+  wrong_unmastered: number;
+  wrong_hits: number;
+}
+
+export interface PoliticsAnalyticsWrongItem {
+  id: number;
+  type: string;
+  subject: string;
+  chapterNo: number;
+  chapter: string;
+  stem: string;
+  knowledge: PoliticsBankKnowledge[];
+  wrong_count: number;
+  mastered: boolean;
+  last_at: number;
+  last_selected: string;
+}
+
+export interface PoliticsAnalyticsTrendPoint {
+  iso_date: string;
+  date: string;
+  done: number;
+  correct: number;
+  wrong: number;
+  accuracy: number;
+}
+
+export interface PoliticsAnalyticsPayload {
+  ok: boolean;
+  bank_id: string;
+  title: string;
+  summary: {
+    total_questions: number;
+    done: number;
+    correct: number;
+    accuracy: number;
+    wrong_unique: number;
+    wrong_unmastered: number;
+    wrong_mastered: number;
+    wrong_hits_total: number;
+    mastery_rate: number;
+    favorites: number;
+  };
+  by_type: PoliticsAnalyticsTypeRow[];
+  by_subject: PoliticsAnalyticsSubjectRow[];
+  by_chapter: PoliticsAnalyticsChapterRow[];
+  weakest_chapters: PoliticsAnalyticsChapterRow[];
+  by_knowledge: PoliticsAnalyticsKnowledgeRow[];
+  top_wrong_questions: PoliticsAnalyticsWrongItem[];
+  daily_trend: PoliticsAnalyticsTrendPoint[];
+  error_cause_breakdown: {
+    total_count: number;
+    active_count: number;
+    graduated_count: number;
+    track_counts: { A: number; B: number; other: number };
+    top_causes: { cause: string; count: number }[];
+  };
+}

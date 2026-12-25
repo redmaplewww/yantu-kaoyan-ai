@@ -1900,3 +1900,784 @@ dialog.modal[data-size="lg"] {
     animation: none !important;
   }
 }
+
+/* ============ 政治帽子题 500 题库刷题舱（严格隔离前缀 .pol517-*） ============ */
+.pol517-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pol517-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pol517-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+
+.pol517-stat-btn {
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.pol517-stat-btn:hover {
+  border-color: var(--primary);
+}
+
+.pol517-stat-btn.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pol517-stat-label {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.pol517-stat-val {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.pol517-stat-val small {
+  margin-left: 2px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.pol517-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pol517-chapters {
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pol517-chapters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.pol517-chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 540px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.pol517-chapter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.pol517-group-title {
+  padding: 2px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.pol517-chapter-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pol517-chapter-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.pol517-chapter-btn.is-active {
+  background: var(--primary-soft);
+  border-color: color-mix(in oklab, var(--primary) 38%, var(--border));
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.pol517-chapter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pol517-chapter-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pol517-chapter-count {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+.pol517-chapter-bar {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.pol517-chapter-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.pol517-chapters-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.pol517-chapters-foot .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.pol517-filter-bar {
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.pol517-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pol517-filter-label {
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.pol517-mobile-chapter,
+.pol517-mobile-actions {
+  display: none;
+}
+
+.pol517-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pol517-search {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.pol517-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.pol517-search-input {
+  width: 100%;
+  padding-left: 30px;
+}
+
+.pol517-scope {
+  padding: 11px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.pol517-scope-info {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pol517-scope-title {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.pol517-scope-track {
+  flex: 1 1 120px;
+  min-width: 90px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.pol517-scope-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--vermilion));
+  transition: width 0.2s ease;
+}
+
+.pol517-scope-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.pol517-empty {
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.pol517-qcard {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pol517-qtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pol517-qpos {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pol517-fav-active {
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+  color: var(--ochre);
+}
+
+.pol517-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pol517-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.pol517-tag-kp {
+  background: var(--primary-soft);
+  border-color: color-mix(in oklab, var(--primary) 26%, var(--border));
+  color: var(--primary);
+}
+
+.pol517-stem {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.72;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pol517-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pol517-option {
+  width: 100%;
+  min-block-size: 44px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.pol517-option:not(:disabled):hover {
+  border-color: var(--primary);
+  background: var(--bg-subtle);
+}
+
+.pol517-option:disabled {
+  cursor: default;
+}
+
+.pol517-option.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pol517-option.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.pol517-option.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.pol517-letter {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.pol517-option.is-selected .pol517-letter {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.pol517-option.is-correct .pol517-letter {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.pol517-option.is-wrong .pol517-letter {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.pol517-opt-text {
+  flex: 1 1 auto;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.pol517-opt-mark {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.pol517-option.is-correct .pol517-opt-mark {
+  color: var(--success);
+}
+
+.pol517-option.is-wrong .pol517-opt-mark {
+  color: var(--danger);
+}
+
+.pol517-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.pol517-result {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pol517-result.is-correct {
+  background: var(--success-soft);
+  border-color: color-mix(in oklab, var(--success) 42%, var(--border));
+}
+
+.pol517-result.is-wrong {
+  background: var(--danger-soft);
+  border-color: color-mix(in oklab, var(--danger) 42%, var(--border));
+}
+
+.pol517-result-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.pol517-result.is-correct .pol517-result-main strong {
+  color: var(--success);
+}
+
+.pol517-result.is-wrong .pol517-result-main strong {
+  color: var(--danger);
+}
+
+.pol517-explain {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pol517-explain-head {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.pol517-explain-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.pol517-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.pol517-sheet {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pol517-sheet-summary {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pol517-sheet-summary::-webkit-details-marker {
+  display: none;
+}
+
+.pol517-sheet-title {
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.pol517-sheet-body {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.pol517-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pol517-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pol517-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.pol517-dot.is-correct {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.pol517-dot.is-wrong {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.pol517-dot.is-current {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.pol517-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.pol517-cell {
+  min-block-size: 32px;
+  padding: 4px 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: center;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.pol517-cell:hover {
+  border-color: var(--primary);
+}
+
+.pol517-cell.is-correct {
+  background: var(--success-soft);
+  border-color: color-mix(in oklab, var(--success) 45%, var(--border));
+  color: var(--success);
+  font-weight: 600;
+}
+
+.pol517-cell.is-wrong {
+  background: var(--danger-soft);
+  border-color: color-mix(in oklab, var(--danger) 45%, var(--border));
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.pol517-cell.is-current {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 32%, transparent);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (max-width: 1500px) {
+  .app-shell.tutor-open .pol517-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell.tutor-open .pol517-chapters {
+    display: none;
+  }
+
+  .app-shell.tutor-open .pol517-mobile-chapter,
+  .app-shell.tutor-open .pol517-mobile-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 1180px) {
+  .pol517-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pol517-chapters {
+    display: none;
+  }
+
+  .pol517-mobile-chapter,
+  .pol517-mobile-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .pol517-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pol517-kbd-hint {
+    display: none;
+  }
+
+  .pol517-qcard {
+    padding: 15px 14px;
+  }
+}
+
+/* ============ 政治错题统计与诊断图（严格隔离前缀 .pol-stat-*） ============ */
+.pol-stat-metrics {
+  width: 100%;
+}
+
+.pol-stat-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pol-stat-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pol-stat-bar-row:hover text {
+  fill: var(--primary);
+}
+
+.pol-stat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.pol-stat-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pol-stat-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.pol-stat-swatch.is-danger {
+  background: var(--vermilion);
+}
+
+.pol-stat-swatch.is-warning {
+  background: var(--ochre);
+}
+
+.pol-stat-table-scroll {
+  overflow-x: auto;
+}
+
+.pol-stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pol-stat-table th,
+.pol-stat-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pol-stat-table th {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-tertiary);
+  background: var(--bg-subtle);
+  white-space: nowrap;
+}
+
+.pol-stat-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.pol-stat-stem {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text-primary);
+}

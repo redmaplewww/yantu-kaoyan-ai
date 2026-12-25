@@ -49,6 +49,7 @@ from backend.kb.domain_engines import (
     translate_jargon,
 )
 from backend.kb.export_center import render_error_paper, render_pocket_cards, render_resume_doc
+from backend.kb import politics_bank as PB
 from backend.settings import app_db_path, get_data_root, personal_ukb_db
 from backend.ukb_core import growth as G
 from backend.ukb_core.domain_pack import load_advisory_thresholds, now_iso, open_ukb
@@ -1113,6 +1114,98 @@ def get_politics_mock_paper(kind: str = Query(default="mcq_40m")):
             "论述全面依法治国四个基本格局的内在联系（思修法基，10 分）",
         ] if kind != "mcq_40m" else [],
     }
+
+
+@router.get("/api/politics/bank")
+def get_politics_517_bank(request: Request, user_id: str | None = Query(default=None)):
+    uid = _uid(request, explicit=user_id)
+    return PB.build_bank_payload(uid, _root())
+
+
+@router.get("/api/politics/bank/analytics")
+def get_politics_517_analytics(request: Request, user_id: str | None = Query(default=None)):
+    uid = _uid(request, explicit=user_id)
+    return PB.build_error_analytics(uid, _root())
+
+
+@router.post("/api/politics/bank/submit")
+def submit_politics_517_answer(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    raw_qid = payload.get("id")
+    if raw_qid is None:
+        raise HTTPException(status_code=400, detail="QUESTION_ID_REQUIRED")
+    try:
+        qid = int(raw_qid)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="INVALID_QUESTION_ID") from exc
+    sync_err = bool(payload.get("sync_global_error", True))
+    try:
+        return PB.submit_answer(uid, qid, payload.get("selected"), sync_global_error=sync_err, data_root=_root())
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="QUESTION_NOT_FOUND") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/api/politics/bank/redo")
+def redo_politics_517_question(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    raw_qid = payload.get("id")
+    if raw_qid is None:
+        raise HTTPException(status_code=400, detail="QUESTION_ID_REQUIRED")
+    try:
+        qid = int(raw_qid)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="INVALID_QUESTION_ID") from exc
+    try:
+        return PB.redo_question(uid, qid, wrong_mode=bool(payload.get("wrong_mode", False)), data_root=_root())
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="QUESTION_NOT_FOUND") from exc
+
+
+@router.post("/api/politics/bank/favorite")
+def toggle_politics_517_favorite(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    raw_qid = payload.get("id")
+    if raw_qid is None:
+        raise HTTPException(status_code=400, detail="QUESTION_ID_REQUIRED")
+    try:
+        qid = int(raw_qid)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="INVALID_QUESTION_ID") from exc
+    fav = payload.get("favorite") if "favorite" in payload else None
+    try:
+        return PB.toggle_favorite(uid, qid, favorite=fav, data_root=_root())
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="QUESTION_NOT_FOUND") from exc
+
+
+@router.patch("/api/politics/bank/prefs")
+def patch_politics_517_prefs(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    patch = payload.get("prefs") if isinstance(payload.get("prefs"), dict) else payload
+    clean_patch = {k: v for k, v in patch.items() if k != "user_id"}
+    return PB.update_prefs(uid, clean_patch, data_root=_root())
+
+
+@router.post("/api/politics/bank/reset")
+def reset_politics_517_progress(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    return PB.reset_progress(uid, clear_favorites=bool(payload.get("clear_favorites", False)), data_root=_root())
+
+
+@router.post("/api/politics/bank/import-legacy")
+def import_politics_517_legacy(request: Request, payload: dict = Body(default={})):
+    uid = _uid(request, payload)
+    raw_data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+    if not isinstance(raw_data, dict):
+        raise HTTPException(status_code=400, detail="INVALID_LEGACY_PAYLOAD")
+    return PB.import_legacy_state(
+        uid,
+        raw_data,
+        sync_global_error=bool(payload.get("sync_global_error", True)),
+        data_root=_root(),
+    )
 
 
 # ===================================================================== 9. 专业课闪卡、回忆版真题推导与跨考翻译

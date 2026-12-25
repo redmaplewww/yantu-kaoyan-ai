@@ -21,6 +21,12 @@ interface AgentStatus {
   blind_presets: { id: string; label: string; exclude_categories: string[] }[];
 }
 
+interface SessionItem {
+  session_id: string;
+  title: string;
+  message_count: number;
+}
+
 const SUBJECT_OPTIONS = [
   { id: "math2", label: "数学二" },
   { id: "math1", label: "数学一" },
@@ -79,11 +85,27 @@ export default function TutorDrawer({
   const [preset, setPreset] = useState("normal_study");
   const [query, setQuery] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [chipNotice, setChipNotice] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const loadSessions = async () => {
+    try {
+      const res = await api.get<{ sessions?: SessionItem[] }>("/api/agent/sessions");
+      setSessions(res.sessions ?? []);
+    } catch {
+      /* 忽略会话列表加载失败，不阻断聊天 */
+    }
+  };
+
+  useEffect(() => {
+    if (open) void loadSessions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -134,8 +156,12 @@ export default function TutorDrawer({
           query: text.trim(),
           blind_preset: preset,
           action: action ?? null,
+          session_id: sessionId,
         },
         (ev) => {
+          if (ev.type === "meta" && ev.data?.session_id) {
+            setSessionId(String(ev.data.session_id));
+          }
           setTurns((prev) =>
             prev.map((t) => {
               if (t.id !== id) return t;
@@ -166,12 +192,82 @@ export default function TutorDrawer({
     } finally {
       setStreaming(false);
       abortRef.current = null;
+      void loadSessions();
     }
   };
 
   const stop = () => {
     abortRef.current?.abort();
     setStreaming(false);
+  };
+
+  const startNewSession = () => {
+    setSessionId(null);
+    setTurns([]);
+  };
+
+  const switchSession = async (sid: string) => {
+    if (!sid) {
+      startNewSession();
+      return;
+    }
+    if (streaming) return;
+    setSessionId(sid);
+    try {
+      const data = await api.get<{ messages?: { sender: string; content: string }[] }>(
+        `/api/agent/sessions/${encodeURIComponent(sid)}/messages`,
+      );
+      const restored: Turn[] = [];
+      let current: Turn | null = null;
+      const stamp = Date.now();
+      for (const m of data.messages ?? []) {
+        if (m.sender === "user") {
+          current = {
+            id: `hist_${stamp}_${restored.length}`,
+            query: m.content,
+            events: [],
+            status: "done",
+          };
+          restored.push(current);
+        } else if (m.sender === "assistant") {
+          if (!current) {
+            current = {
+              id: `hist_${stamp}_${restored.length}`,
+              query: "",
+              events: [],
+              status: "done",
+            };
+            restored.push(current);
+          }
+          current.events = [
+            ...current.events,
+            { type: "text_delta", data: { text: m.content } },
+            { type: "done", data: { status: "ok" } },
+          ];
+          current = null;
+        }
+      }
+      setTurns(restored);
+    } catch {
+      /* 忽略历史记录读取失败 */
+    }
+  };
+
+  const deleteSession = async () => {
+    if (!sessionId || streaming) return;
+    const sid = sessionId;
+    try {
+      const res = await fetch(`/api/agent/sessions/${encodeURIComponent(sid)}`, {
+        method: "DELETE",
+        headers: { "X-Kaoyan-User": getActiveUserId(), Accept: "application/json" },
+      });
+      if (!res.ok) return;
+      setSessions((prev) => prev.filter((s) => s.session_id !== sid));
+      setSessionId(null);
+      setTurns([]);
+    } catch {
+      /* 忽略删除失败 */
+    }
   };
 
   const handleSubmit = () => {
@@ -360,6 +456,39 @@ export default function TutorDrawer({
       </div>
 
       <div className="drawer-controls">
+        <div className="span-2 row">
+          <select
+            className="select"
+            style={{ flex: 1, minWidth: 0 }}
+            value={sessionId ?? ""}
+            onChange={(e) => void switchSession(e.target.value)}
+            disabled={streaming}
+            aria-label="历史会话"
+          >
+            <option value="">新对话</option>
+            {sessionId && !sessions.some((s) => s.session_id === sessionId) ? (
+              <option value={sessionId}>当前对话</option>
+            ) : null}
+            {sessions.map((s) => (
+              <option key={s.session_id} value={s.session_id}>
+                {s.title || "未命名对话"}（{s.message_count}）
+              </option>
+            ))}
+          </select>
+          <button type="button" className="btn btn-sm" onClick={startNewSession} disabled={streaming}>
+            新对话
+          </button>
+          {sessionId ? (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => void deleteSession()}
+              disabled={streaming}
+            >
+              删除
+            </button>
+          ) : null}
+        </div>
         <label className="field">
           <span>辅导角色</span>
           <select className="select" value={role} onChange={(e) => setRole(e.target.value)}>

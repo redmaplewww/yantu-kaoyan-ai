@@ -55,7 +55,7 @@ def do_check() -> int:
     else:
         print(f"[OK] Python {py_ver}")
 
-    for mod in ("fastapi", "uvicorn", "pydantic", "pytest", "httpx"):
+    for mod in ("fastapi", "uvicorn", "pydantic", "multipart", "pytest", "httpx"):
         try:
             __import__(mod)
             print(f"[OK] Python package: {mod}")

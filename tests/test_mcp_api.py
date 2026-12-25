@@ -57,7 +57,7 @@ def test_tc08_mcp_real_subprocess_e2e(tmp_path):
     ]
     stdin_text = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
     proc = subprocess.run(
-        ["py", "-3.10", "-I", str(MCP_SERVER)],
+        [sys.executable, "-I", str(MCP_SERVER)],
         input=stdin_text, text=True, capture_output=True, encoding="utf-8",
         env=env, cwd=str(REPO_ROOT), timeout=90,
     )
@@ -116,7 +116,7 @@ def test_tc08_mcp_real_subprocess_e2e(tmp_path):
 
     # 额外负向：stage_evolution 直写 active 必须被拒绝
     proc2 = subprocess.run(
-        ["py", "-3.10", "-I", str(MCP_SERVER)],
+        [sys.executable, "-I", str(MCP_SERVER)],
         input=json.dumps({
             "jsonrpc": "2.0", "id": 9, "method": "tools/call",
             "params": {"name": "kaoyan_stage_evolution", "arguments": {"payload": {

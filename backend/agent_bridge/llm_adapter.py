@@ -252,8 +252,14 @@ class OpenAICompatibleMultiAgentAdapter(AgentGateway):
             "slot3_student_twin": packet.slot3_student_twin,
             "slot4_drilldown_index": packet.slot4_drilldown_index,
         }, ensure_ascii=False)
+        history_msgs = [
+            {"role": m["role"], "content": m["content"]}
+            for m in (req.history or [])
+            if isinstance(m, dict) and m.get("role") in ("user", "assistant") and str(m.get("content") or "").strip()
+        ]
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": build_system_prompt(req, packet)},
+            *history_msgs,
             {"role": "user", "content": f"【本轮四槽上下文】\n{context_json}\n\n【考生提问】\n{req.query}"},
         ]
         endpoint = f"{cfg['base_url']}/chat/completions"

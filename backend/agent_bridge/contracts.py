@@ -131,6 +131,7 @@ class AgentTurnRequest:
     session_id: str | None = None
     max_chars: int = 12000
     action: str | None = None
+    history: list[dict[str, str]] = field(default_factory=list)
 
     def __post_init__(self):
         if isinstance(self.role, AgentRole):
@@ -141,6 +142,16 @@ class AgentTurnRequest:
     @classmethod
     def from_dict(cls, data: dict) -> "AgentTurnRequest":
         role = AgentRole.coerce(data.get("role") or data.get("agent_role") or "math_tutor")
+        history: list[dict[str, str]] = []
+        raw_history = data.get("history")
+        if isinstance(raw_history, list):
+            for item in raw_history:
+                if not isinstance(item, dict):
+                    continue
+                msg_role = item.get("role")
+                content = item.get("content")
+                if msg_role in ("user", "assistant") and isinstance(content, str) and content.strip():
+                    history.append({"role": msg_role, "content": content})
         return cls(
             user_id=str(data.get("user_id") or "u_demo"),
             role=role.value,
@@ -151,6 +162,7 @@ class AgentTurnRequest:
             session_id=data.get("session_id"),
             max_chars=int(data.get("max_chars") or 12000),
             action=data.get("action"),
+            history=history,
         )
 
     def to_dict(self) -> dict:
@@ -159,6 +171,7 @@ class AgentTurnRequest:
             "query": self.query, "target_node_id": self.target_node_id,
             "blind_preset": self.blind_preset, "session_id": self.session_id,
             "max_chars": self.max_chars, "action": self.action,
+            "history": self.history,
         }
 
 

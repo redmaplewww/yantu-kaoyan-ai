@@ -19,6 +19,14 @@ from fastapi.staticfiles import StaticFiles
 from backend.agent_bridge.contracts import ROLE_LABELS, AgentTurnRequest
 from backend.agent_bridge.gateway import create_gateway, normalize_backend_name
 from backend.agent_bridge.llm_adapter import is_llm_configured, resolve_llm_config
+from backend.agent_bridge.memory_store import (
+    append_message,
+    delete_session,
+    ensure_session,
+    get_session_messages,
+    list_sessions,
+    load_history_window,
+)
 from backend.agent_bridge.roles import list_role_specs_payload
 from backend.agent_bridge.zcode_adapter import _resolve_cli
 from backend.db.connection import connect
@@ -1921,12 +1929,57 @@ def agent_status():
     return _agent_status_payload()
 
 
+@app.get("/api/agent/sessions")
+def agent_list_sessions(request: Request, user_id: str | None = Query(default=None)):
+    uid = _header_uid(request, user_id)
+    root = _ensure_ready()
+    return {"ok": True, "sessions": list_sessions(root, uid)}
+
+
+@app.get("/api/agent/sessions/{session_id}/messages")
+def agent_session_messages(session_id: str, request: Request, user_id: str | None = Query(default=None)):
+    uid = _header_uid(request, user_id)
+    root = _ensure_ready()
+    data = get_session_messages(root, session_id, uid)
+    if data is None:
+        return _api_error(404, "SESSION_NOT_FOUND", "会话不存在或无权访问", session_id=session_id)
+    return {"ok": True, **data}
+
+
+@app.delete("/api/agent/sessions/{session_id}")
+def agent_delete_session(session_id: str, request: Request, user_id: str | None = Query(default=None)):
+    uid = _header_uid(request, user_id)
+    root = _ensure_ready()
+    if not delete_session(root, session_id, uid):
+        return _api_error(404, "SESSION_NOT_FOUND", "会话不存在或无权访问", session_id=session_id)
+    return {"ok": True, "deleted_session_id": session_id}
+
+
 @app.post("/api/agent/stream")
-async def agent_stream(payload: dict = Body(default={})):
+async def agent_stream(request: Request, payload: dict = Body(default={})):
     query = str(payload.get("query") or "").strip()
     if not query:
         query = "请结合我的薄弱点做一次简洁梳理并给出一道最小验证题"
-    req = AgentTurnRequest.from_dict({**payload, "query": query})
+    uid = _header_uid(request, payload.get("user_id"))
+    req = AgentTurnRequest.from_dict({**payload, "query": query, "user_id": uid})
+    root = _ensure_ready()
+    requested_session_id = payload.get("session_id") or req.session_id
+    try:
+        active_session = ensure_session(
+            root, req.user_id, session_id=requested_session_id,
+            role=req.role, subject_domain=req.subject_domain, title=query[:28],
+        )
+    except PermissionError:
+        return _api_error(
+            403, "SESSION_OWNERSHIP_MISMATCH", "无权访问该会话",
+            session_id=requested_session_id,
+        )
+    history_window = load_history_window(
+        root, active_session["session_id"], req.user_id,
+        blind_preset=req.blind_preset, max_messages=8, max_chars=4000,
+    )
+    req.session_id = active_session["session_id"]
+    req.history = history_window
     packet = compile_context(
         req.user_id, req.role, req.subject_domain, req.query,
         target_node_id=req.target_node_id, blind_preset=req.blind_preset,
@@ -1940,13 +1993,18 @@ async def agent_stream(payload: dict = Body(default={})):
         trace_id = ""
         status = "ok"
         proposal_items: list[dict] = []
+        assistant_parts: list[str] = []
         event_count = 0
         async for ev in gateway.stream_turn(req, packet):
             event_count += 1
             if ev.type == "meta":
                 run_id = run_id or str(ev.data.get("run_id") or "")
+                ev.data.setdefault("session_id", active_session["session_id"])
+                ev.data.setdefault("history_turns", len(history_window))
             if ev.type in ("done",) and not run_id:
                 run_id = run_id or str(ev.data.get("run_id") or "")
+            if ev.type == "text_delta":
+                assistant_parts.append(str(ev.data.get("text") or ""))
             if ev.data.get("session_id"):
                 session_id = session_id or str(ev.data["session_id"])
             if ev.data.get("trace_id"):
@@ -1958,6 +2016,21 @@ async def agent_stream(payload: dict = Body(default={})):
             yield f"data: {json.dumps(ev.to_dict(), ensure_ascii=False)}\n\n"
             await asyncio.sleep(0)
 
+        assistant_reply = "".join(assistant_parts)
+        if status == "ok" or assistant_reply.strip():
+            try:
+                append_message(
+                    root, active_session["session_id"], req.user_id,
+                    "user", req.query, blind_preset=req.blind_preset,
+                )
+                append_message(
+                    root, active_session["session_id"], req.user_id,
+                    "assistant", assistant_reply, blind_preset=req.blind_preset,
+                )
+            except Exception:
+                pass
+
+        session_id = session_id or active_session["session_id"]
         run_id = run_id or ("run_" + uuid.uuid4().hex[:10])
         staged_results = []
         facade = _facade(req.user_id)

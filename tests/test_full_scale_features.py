@@ -68,6 +68,60 @@ def test_roles_aliases_and_10_role_differentiation(seeded_root):
     assert len(set(outputs.values())) >= 9, "各角色本地专家输出应具备明显差异化"
 
 
+def test_demo_tutor_plain_language_and_no_jargon(seeded_root):
+    jargon = (
+        "核对硬约束", "口径", "major_408", "math2",
+        "定位到", "个人认知档案", "你的问题是：",
+        "检测到该问题同时涉及", "正确率 0.",
+    )
+    scenarios = (
+        ("major_ta", "major_408", "normal_study", "进程调度与死锁怎么复习"),
+        ("math_tutor", "math2", "normal_study", "二重积分极坐标怎么定限"),
+        ("math_tutor", "math2", "mock_exam_strict", "二重积分极坐标定限"),
+    )
+    collected = []
+    for role, domain, preset, query in scenarios:
+        req = AgentTurnRequest(
+            user_id="u_demo", role=role, subject_domain=domain,
+            query=query, blind_preset=preset,
+        )
+        pkt = compile_context("u_demo", role, domain, query, blind_preset=preset)
+        out = run_local_specialist_turn(req, pkt)
+        text = "".join(out["deltas"])
+        collected.append((pkt, text))
+        for bad in jargon:
+            assert bad not in text, f"{role}/{domain}/{preset} 出现工程腔：{bad}"
+        if preset != "mock_exam_strict":
+            assert "\\lim" not in text and "\\frac" not in text
+
+    mock_pkt, mock_text = collected[-1]
+    assert mock_pkt.blind_preset == "mock_exam_strict"
+    for card in mock_pkt.slot2_target_knowledge.get("topic_cards", []):
+        title = card.get("title") or ""
+        if title:
+            assert title not in mock_text
+    for gap in mock_pkt.slot3_student_twin.get("open_gap_titles", []):
+        title = gap.get("title") or ""
+        if title:
+            assert title not in mock_text
+
+    req = AgentTurnRequest(
+        user_id="u_demo", role="school_advisor", subject_domain="major_408",
+        query="帮我看看择校梯队",
+    )
+    pkt = compile_context("u_demo", "school_advisor", "major_408", "帮我看看择校梯队")
+    targets = pkt.slot1_hard_constraints.get("target_schools", [])
+    assert targets
+    first_fact = targets[0].get("admission_fact") or {}
+    first_src = str(first_fact.get("source_ref") or "").strip()
+    assert first_src
+    out = run_local_specialist_turn(req, pkt)
+    text = "".join(out["deltas"])
+    assert first_src in text
+    for bad in jargon:
+        assert bad not in text
+
+
 def test_llm_adapter_helpers_and_unconfigured_error(seeded_root):
     assert strip_think_blocks("<think>内部推理</think>正式回复") == "正式回复"
     segs = split_text_and_latex("先看前提：$$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$$再算结果。")

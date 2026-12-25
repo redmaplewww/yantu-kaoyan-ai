@@ -228,6 +228,7 @@ CREATE TABLE IF NOT EXISTS error_questions (
     socratic_hints_json    TEXT NOT NULL DEFAULT '[]',
     media_refs_json        TEXT NOT NULL DEFAULT '[]',
     strike_pass_count      INTEGER NOT NULL DEFAULT 0,
+    error_count            INTEGER NOT NULL DEFAULT 1,
     status                 TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'graduated')),
     personal_ukb_gap_id    TEXT,
     created_at             TEXT NOT NULL DEFAULT ''

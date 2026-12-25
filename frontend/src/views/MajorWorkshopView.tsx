@@ -7,6 +7,7 @@ import {
   FrameSection,
   Loading,
   Pill,
+  SegmentedControl,
   TabPanel,
   Tabs,
   TutorActionButton,
@@ -27,6 +28,28 @@ export default function MajorWorkshopView() {
     [],
   );
   const { data: termsData } = useResource<Record<string, any>>(() => api.get("/api/major/terms"), []);
+
+  const [errFilter, setErrFilter] = useState<"all" | "active" | "graduated">("all");
+  const [errQuery, setErrQuery] = useState("");
+  const {
+    data: errorsData,
+    loading: errorsLoading,
+    error: errorsError,
+    reload: reloadErrors,
+  } = useResource<Record<string, any>>(
+    () => api.get(`/api/major/errors?status=${errFilter}&q=${encodeURIComponent(errQuery.trim())}`),
+    [errFilter, errQuery],
+  );
+
+  const [errFormOpen, setErrFormOpen] = useState(false);
+  const [editingErrorId, setEditingErrorId] = useState<string | null>(null);
+  const [errStem, setErrStem] = useState("");
+  const [errNodeId, setErrNodeId] = useState("");
+  const [errWrong, setErrWrong] = useState("");
+  const [errSolution, setErrSolution] = useState("");
+  const [errCause, setErrCause] = useState("");
+  const [expandedErrors, setExpandedErrors] = useState<Record<string, boolean>>({});
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const [majorMode, setMajorMode] = useState("major_408");
   const [filename, setFilename] = useState("");
@@ -131,13 +154,103 @@ export default function MajorWorkshopView() {
     }
   };
 
+  const resetErrorForm = () => {
+    setErrFormOpen(false);
+    setEditingErrorId(null);
+    setErrStem("");
+    setErrNodeId("");
+    setErrWrong("");
+    setErrSolution("");
+    setErrCause("");
+  };
+
+  const startNewError = () => {
+    resetErrorForm();
+    setErrFormOpen(true);
+  };
+
+  const startEditError = (err: any) => {
+    setEditingErrorId(err.error_id);
+    setErrStem(err.stem_md || "");
+    setErrNodeId(err.node_id || "");
+    setErrWrong(err.user_wrong_process || "");
+    setErrSolution(err.correct_solution_md || "");
+    setErrCause(err.breakpoint_diagnosis || "");
+    setErrFormOpen(true);
+  };
+
+  const saveMajorError = async () => {
+    if (!errStem.trim()) {
+      setNotice("请填写题目");
+      return;
+    }
+    const payload = {
+      stem_md: errStem.trim(),
+      node_id: errNodeId || null,
+      user_wrong_process: errWrong.trim(),
+      correct_solution_md: errSolution.trim(),
+      breakpoint_diagnosis: errCause.trim(),
+    };
+    try {
+      if (editingErrorId) {
+        await api.patch(`/api/major/errors/${editingErrorId}`, payload);
+        setNotice("错题已更新");
+      } else {
+        await api.post("/api/major/errors", payload);
+        setNotice("错题已记入");
+      }
+      resetErrorForm();
+      reloadErrors();
+      reload();
+    } catch (e: any) {
+      setNotice(e?.message || "保存失败");
+    }
+  };
+
+  const hitMajorError = async (errorId: string) => {
+    try {
+      const res = await api.post<any>(`/api/major/errors/${errorId}/hit`, {});
+      setNotice(res.reopened ? "又错了一次，已移回待攻克" : "错误次数已加 1");
+      reloadErrors();
+      reload();
+    } catch (e: any) {
+      setNotice(e?.message || "更新失败");
+    }
+  };
+
+  const changeMajorErrorStatus = async (errorId: string, status: "active" | "graduated") => {
+    try {
+      await api.patch(`/api/major/errors/${errorId}`, { status });
+      reloadErrors();
+      reload();
+    } catch (e: any) {
+      setNotice(e?.message || "更新失败");
+    }
+  };
+
+  const removeMajorError = async (errorId: string) => {
+    try {
+      await api.del(`/api/major/errors/${errorId}`);
+      setDeleteConfirmId(null);
+      setNotice("错题已删除");
+      reloadErrors();
+      reload();
+    } catch (e: any) {
+      setNotice(e?.message || "删除失败");
+    }
+  };
+
+  const toggleErrorExpanded = (errorId: string) => {
+    setExpandedErrors((prev) => ({ ...prev, [errorId]: !prev[errorId] }));
+  };
+
   if (loading && !data) return <Loading label="正在加载专业课工坊…" />;
   if (error && !data) return <ErrorNotice message={error} onRetry={reload} />;
   if (!data) return <Empty>暂无专业课工坊数据。</Empty>;
 
   const nodes: any[] = data.nodes ?? [];
   const imports: any[] = data.imports ?? [];
-  const errors: any[] = data.errors ?? [];
+  const majorErrors: any[] = errorsData?.items ?? [];
   const crossPlan: any[] = data.prerequisite_plan ?? [];
 
   return (
@@ -265,7 +378,214 @@ export default function MajorWorkshopView() {
       </TabPanel>
 
       <TabPanel idPrefix="major" id="dual" active={tab === "dual"}>
-        <div className="grid-2">
+        <div className="stack">
+          <FrameSection title="专业课错题本">
+            <div className="stack-sm">
+              <div className="row-between">
+                <div className="row">
+                  <SegmentedControl
+                    options={[
+                      { id: "all", label: "全部" },
+                      { id: "active", label: "待攻克" },
+                      { id: "graduated", label: "已掌握" },
+                    ]}
+                    value={errFilter}
+                    onChange={(id) => setErrFilter(id as "all" | "active" | "graduated")}
+                    label="错题筛选"
+                  />
+                  <input
+                    className="input"
+                    placeholder="搜索题目或解析"
+                    value={errQuery}
+                    onChange={(e) => setErrQuery(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    if (errFormOpen && !editingErrorId) resetErrorForm();
+                    else startNewError();
+                  }}
+                >
+                  {errFormOpen && !editingErrorId ? "收起录入" : "记一道错题"}
+                </button>
+              </div>
+
+              {errFormOpen ? (
+                <div className="card-inner is-subtle stack-sm">
+                  <label className="field">
+                    <span>题目</span>
+                    <textarea
+                      className="textarea"
+                      rows={3}
+                      placeholder="输入题干"
+                      value={errStem}
+                      onChange={(e) => setErrStem(e.target.value)}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>关联章节</span>
+                    <select className="select" value={errNodeId} onChange={(e) => setErrNodeId(e.target.value)}>
+                      <option value="">不指定</option>
+                      {nodes.map((n) => (
+                        <option key={n.node_id} value={n.node_id}>
+                          {n.chapter_title ? `${n.chapter_title} · ${n.node_title}` : n.node_title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>我的答案</span>
+                    <textarea
+                      className="textarea"
+                      rows={2}
+                      placeholder="输入我的答案"
+                      value={errWrong}
+                      onChange={(e) => setErrWrong(e.target.value)}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>正确答案与解析</span>
+                    <textarea
+                      className="textarea"
+                      rows={3}
+                      placeholder="输入正确答案与解析"
+                      value={errSolution}
+                      onChange={(e) => setErrSolution(e.target.value)}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>错因要点</span>
+                    <input
+                      className="input"
+                      placeholder="输入错因要点"
+                      value={errCause}
+                      onChange={(e) => setErrCause(e.target.value)}
+                    />
+                  </label>
+                  <div className="actions-row">
+                    <button type="button" className="btn btn-primary btn-sm" onClick={saveMajorError}>
+                      保存错题
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={resetErrorForm}>
+                      取消
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {errorsError ? (
+                <ErrorNotice message={errorsError} onRetry={reloadErrors} />
+              ) : errorsLoading && !errorsData ? (
+                <Loading label="正在加载错题…" />
+              ) : majorErrors.length === 0 ? (
+                <Empty>暂无符合条件的专业课错题。</Empty>
+              ) : (
+                <div className="stack-sm">
+                  {majorErrors.map((err) => {
+                    const graduated = err.status === "graduated";
+                    const expanded = Boolean(expandedErrors[err.error_id]);
+                    return (
+                      <div key={err.error_id} className="card-inner stack-sm">
+                        <div className="row-between">
+                          <div className="row">
+                            <strong>{err.stem_md}</strong>
+                            <span className="small muted">错 {err.error_count} 次</span>
+                            <Pill tone={graduated ? "success" : "warning"}>
+                              {graduated ? "已掌握" : "待攻克"}
+                            </Pill>
+                          </div>
+                          <div className="actions-row">
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => toggleErrorExpanded(err.error_id)}
+                            >
+                              {expanded ? "收起解析" : "展开解析"}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => hitMajorError(err.error_id)}
+                            >
+                              又错了 +1
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => startEditError(err)}
+                            >
+                              编辑
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => changeMajorErrorStatus(err.error_id, graduated ? "active" : "graduated")}
+                            >
+                              {graduated ? "移回待攻克" : "标为已掌握"}
+                            </button>
+                            {deleteConfirmId === err.error_id ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-danger btn-sm"
+                                  onClick={() => removeMajorError(err.error_id)}
+                                >
+                                  确认删除
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-ghost btn-sm"
+                                  onClick={() => setDeleteConfirmId(null)}
+                                >
+                                  取消
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                onClick={() => setDeleteConfirmId(err.error_id)}
+                              >
+                                删除
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {expanded ? (
+                          <div className="stack-sm small">
+                            <div>
+                              <span className="muted">我的答案：</span>
+                              {err.user_wrong_process || "未填写"}
+                            </div>
+                            <div>
+                              <span className="muted">正确答案与解析：</span>
+                              {err.correct_solution_md || "未填写"}
+                            </div>
+                            <div>
+                              <span className="muted">错因要点：</span>
+                              {err.breakpoint_diagnosis || "未填写"}
+                            </div>
+                            <div>
+                              <TutorActionButton
+                                role="major_ta"
+                                domain={majorMode}
+                                label="请教专业课助教"
+                                prompt={`题目：${err.stem_md}\n错因：${err.breakpoint_diagnosis || "未填写"}\n我的答案：${err.user_wrong_process || "未填写"}\n请帮我梳理这道题的解题思路和易错点。`}
+                              />
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </FrameSection>
+
+          <div className="grid-2">
           <FrameSection title="高频名词解释闪卡">
             <div className="stack-sm">
               {(termsData?.items ?? []).map((t: any) => (
@@ -273,12 +593,6 @@ export default function MajorWorkshopView() {
                   <strong>{t.term}</strong>
                   <div>{t.definition}</div>
                   <div className="muted">类比记忆：{t.analogy}</div>
-                </div>
-              ))}
-              {errors.map((err) => (
-                <div key={err.error_id} className="card-inner stack-sm small">
-                  <strong>错题：{err.stem_md}</strong>
-                  <div className="muted">{err.breakpoint_diagnosis}</div>
                 </div>
               ))}
             </div>
@@ -301,6 +615,7 @@ export default function MajorWorkshopView() {
               ) : null}
             </div>
           </FrameSection>
+          </div>
         </div>
       </TabPanel>
 

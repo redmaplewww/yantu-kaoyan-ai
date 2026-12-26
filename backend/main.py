@@ -33,6 +33,7 @@ from backend.settings import (
     get_data_root,
     personal_ukb_db,
     public_ukb_db,
+    validate_user_id,
 )
 from backend.ukb_core import growth as G
 from backend.ukb_core.domain_pack import (
@@ -177,7 +178,7 @@ def _api_error(status_code: int, code: str, message: str = "", **extra) -> JSONR
 
 
 def _user_dir(user_id: str = DEMO_USER_ID) -> Path:
-    return _ensure_ready() / "users" / user_id
+    return _ensure_ready() / "users" / validate_user_id(user_id)
 
 
 def _read_json_file(path: Path, default):
@@ -317,13 +318,17 @@ def _build_full_profile(user_id: str = DEMO_USER_ID) -> dict | None:
 
 
 def _header_uid(request: Request | None, explicit: str | None = None) -> str:
+    raw = DEMO_USER_ID
     if explicit and str(explicit).strip():
-        return str(explicit).strip()
-    if request is not None:
+        raw = str(explicit).strip()
+    elif request is not None:
         hdr = request.headers.get("X-Kaoyan-User", "").strip()
         if hdr:
-            return hdr
-    return DEMO_USER_ID
+            raw = hdr
+    try:
+        return validate_user_id(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="INVALID_USER_ID") from exc
 
 
 @app.get("/api/profile")
@@ -758,14 +763,17 @@ def dashboard(request: Request, user_id: str | None = Query(default=None)):
 
 # --------------------------------------------------------------------- 日常动作
 @app.post("/api/habits/toggle")
-def toggle_habit(payload: dict = Body(default={})):
+def toggle_habit(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     habit_id = str(payload.get("habit_id") or "").strip()
     if not habit_id:
         raise HTTPException(status_code=400, detail="habit_id required")
     d = str(payload.get("checkin_date") or _today())
     con = _conn()
     try:
-        habit = con.execute("SELECT * FROM habit_definitions WHERE id=?", (habit_id,)).fetchone()
+        habit = con.execute(
+            "SELECT * FROM habit_definitions WHERE id=? AND user_id=?", (habit_id, uid)
+        ).fetchone()
         if habit is None:
             raise HTTPException(status_code=404, detail="HABIT_NOT_FOUND")
         existing = con.execute(
@@ -787,13 +795,16 @@ def toggle_habit(payload: dict = Body(default={})):
 
 
 @app.post("/api/tasks/toggle")
-def toggle_task(payload: dict = Body(default={})):
+def toggle_task(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     task_id = str(payload.get("task_id") or "").strip()
     if not task_id:
         raise HTTPException(status_code=400, detail="task_id required")
     con = _conn()
     try:
-        task = con.execute("SELECT * FROM daily_tasks WHERE id=?", (task_id,)).fetchone()
+        task = con.execute(
+            "SELECT * FROM daily_tasks WHERE id=? AND user_id=?", (task_id, uid)
+        ).fetchone()
         if task is None:
             raise HTTPException(status_code=404, detail="TASK_NOT_FOUND")
         new_status = payload.get("status")
@@ -801,7 +812,7 @@ def toggle_task(payload: dict = Body(default={})):
             raise HTTPException(status_code=400, detail="invalid status")
         if new_status is None:
             new_status = "done" if task["status"] != "done" else "pending"
-        con.execute("UPDATE daily_tasks SET status=? WHERE id=?", (new_status, task_id))
+        con.execute("UPDATE daily_tasks SET status=? WHERE id=? AND user_id=?", (new_status, task_id, uid))
         con.commit()
         updated = dict(con.execute("SELECT * FROM daily_tasks WHERE id=?", (task_id,)).fetchone())
         updated["done"] = updated["status"] == "done"
@@ -1309,16 +1320,23 @@ def create_error(request: Request, payload: dict = Body(default={})):
 
 
 @app.post("/api/math/drills/submit")
-def submit_drill(payload: dict = Body(default={})):
+def submit_drill(request: Request, payload: dict = Body(default={})):
+    uid = _header_uid(request, payload.get("user_id"))
     drill_id = str(payload.get("drill_id") or "").strip()
     if not drill_id:
         raise HTTPException(status_code=400, detail="drill_id required")
-    thresholds = load_advisory_thresholds().get("ukb_evolution", {})
+    thresholds = _effective_thresholds(uid).get("ukb_evolution", {})
     streak_need = int(thresholds.get("conquered_pass_streak", 3))
     con = _conn()
     try:
         drill = con.execute("SELECT * FROM variant_drills WHERE drill_id=?", (drill_id,)).fetchone()
         if drill is None:
+            raise HTTPException(status_code=404, detail="DRILL_NOT_FOUND")
+        error = con.execute(
+            "SELECT * FROM error_questions WHERE error_id=? AND user_id=?",
+            (drill["source_error_id"], uid),
+        ).fetchone()
+        if error is None:
             raise HTTPException(status_code=404, detail="DRILL_NOT_FOUND")
         if payload.get("is_correct") is not None:
             passed = bool(payload["is_correct"])
@@ -1327,7 +1345,6 @@ def submit_drill(payload: dict = Body(default={})):
             passed = raw in ("passed", "correct", "true", "1", "对", "正确", "✓")
         user_result = "passed" if passed else "failed"
         con.execute("UPDATE variant_drills SET user_result=? WHERE drill_id=?", (user_result, drill_id))
-        error = con.execute("SELECT * FROM error_questions WHERE error_id=?", (drill["source_error_id"],)).fetchone()
         gap_resolved = None
         strike = int(error["strike_pass_count"] or 0)
         status = error["status"]

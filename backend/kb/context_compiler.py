@@ -49,11 +49,15 @@ def _days_to(target_date: str, today: date | None = None) -> int | None:
     return (d - (today or date.today())).days
 
 
-def _pinned_personal_rules(facade: KaoyanUkbFacade, mock: bool) -> list[dict]:
+def _pinned_personal_rules(facade: KaoyanUkbFacade, mock: bool, *, include_trial: bool | None = None) -> list[dict]:
+    allow_trial = (not mock) if include_trial is None else bool(include_trial)
+    statuses = ("active", "trial") if allow_trial else ("active",)
+    ph = ",".join("?" for _ in statuses)
     con = open_ukb(facade.personal_db, readonly=False)
     try:
         rows = con.execute(
-            "SELECT e.entry_id FROM entry e WHERE e.type_id='rule' AND e.status IN ('active','trial') ORDER BY e.updated_at DESC"
+            f"SELECT e.entry_id FROM entry e WHERE e.type_id='rule' AND e.status IN ({ph}) ORDER BY e.updated_at DESC",
+            statuses,
         ).fetchall()
         out = []
         for r in rows:
@@ -69,6 +73,7 @@ def _pinned_personal_rules(facade: KaoyanUkbFacade, mock: bool) -> list[dict]:
                 "statement": str(fields.get("statement") or fields.get("content") or b["title"]),
                 "pinned": "pinned" in tag_slugs, "status": b["status"],
             })
+        out.sort(key=lambda item: not item["pinned"])
         return out[:6]
     finally:
         con.close()
@@ -155,7 +160,7 @@ def _build_slots(user_id: str, agent_role: str, subject_domain: str, query: str,
                 stage_plan[0]["subject_weights"] = json.loads(stage_plan[0].pop("subject_weights_json") or "{}")
             except ValueError:
                 stage_plan[0]["subject_weights"] = {}
-        rules = _pinned_personal_rules(facade, mock)
+        rules = _pinned_personal_rules(facade, mock, include_trial=guard_res.include_trial)
         preset_spec = pack.get("blind_presets", {}).get(blind_preset, {})
         slot1 = {
             "product": "研途",

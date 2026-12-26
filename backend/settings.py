@@ -2,7 +2,18 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
+
+_SAFE_USER_ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")
+
+
+def validate_user_id(user_id: str) -> str:
+    """校验 user_id 为安全路径片段，防止目录穿越。"""
+    uid = str(user_id or "").strip()
+    if not uid or uid in (".", "..") or ".." in uid or not _SAFE_USER_ID_RE.fullmatch(uid):
+        raise ValueError("INVALID_USER_ID")
+    return uid
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = PROJECT_ROOT / "config"
@@ -32,7 +43,7 @@ def public_kb_dir(data_root: Path | None = None) -> Path:
 
 def personal_kb_dir(user_id: str, data_root: Path | None = None) -> Path:
     root = data_root or get_data_root()
-    return root / "users" / user_id / "personal_kb"
+    return root / "users" / validate_user_id(user_id) / "personal_kb"
 
 
 def public_ukb_db(data_root: Path | None = None) -> Path:

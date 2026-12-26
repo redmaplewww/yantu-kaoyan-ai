@@ -53,6 +53,7 @@ from backend.settings import app_db_path, get_data_root, personal_ukb_db
 from backend.ukb_core import growth as G
 from backend.ukb_core.domain_pack import load_advisory_thresholds, now_iso, open_ukb
 from backend.ukb_core.facade import KaoyanUkbFacade
+from backend.settings import validate_user_id
 
 router = APIRouter()
 
@@ -69,21 +70,40 @@ def _con():
 
 
 def _uid(request: Request | None = None, payload: dict | None = None, explicit: str | None = None) -> str:
+    raw = DEMO_USER_ID
     if explicit and str(explicit).strip():
-        return str(explicit).strip()
-    if isinstance(payload, dict) and payload.get("user_id"):
-        return str(payload["user_id"]).strip()
-    if request is not None:
+        raw = str(explicit).strip()
+    elif isinstance(payload, dict) and payload.get("user_id"):
+        raw = str(payload["user_id"]).strip()
+    elif request is not None:
         hdr = request.headers.get("X-Kaoyan-User", "").strip()
         if hdr:
-            return hdr
-    return DEMO_USER_ID
+            raw = hdr
+    try:
+        return validate_user_id(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="INVALID_USER_ID") from exc
 
 
 def _user_dir(user_id: str) -> Path:
-    p = _root() / "users" / user_id
+    p = _root() / "users" / validate_user_id(user_id)
     p.mkdir(parents=True, exist_ok=True)
     return p
+
+
+def _effective_thresholds(user_id: str) -> dict[str, Any]:
+    base = copy.deepcopy(load_advisory_thresholds())
+    override = _read_json(_user_dir(user_id) / "thresholds_override.json", {})
+    if not isinstance(override, dict):
+        return base
+    for key, val in override.items():
+        if key not in base:
+            continue
+        if isinstance(base[key], dict) and isinstance(val, dict):
+            base[key] = {**base[key], **val}
+        else:
+            base[key] = copy.deepcopy(val)
+    return base
 
 
 def _read_json(path: Path, default: Any) -> Any:
@@ -684,11 +704,12 @@ def api_macro_replan(request: Request, payload: dict = Body(default={})):
 
 
 @router.get("/api/macro/stage-gate/paper")
-def get_stage_gate_paper():
+def get_stage_gate_paper(request: Request, user_id: str | None = Query(default=None)):
+    uid = _uid(request, explicit=user_id)
     return {
         "ok": True,
         "title": "阶段过关微考核（3 题限时测）",
-        "pass_hint_score": load_advisory_thresholds().get("stage_gate_hint_score", 65),
+        "pass_hint_score": _effective_thresholds(uid).get("stage_gate_hint_score", 65),
         "questions": [
             {"id": "sg_1", "stem": "等价无穷小替换在什么运算下可以直接使用？",
              "options": ["乘除因子", "任意加减项", "无条件使用", "仅指数位置"], "answer": "乘除因子"},
@@ -707,7 +728,7 @@ def submit_stage_gate(request: Request, payload: dict = Body(default={})):
     key = {"sg_1": "乘除因子", "sg_2": "r dr dθ", "sg_3": "B 类无关项"}
     correct = sum(1 for qid, ans in key.items() if str(answers.get(qid) or "") == ans)
     score = round(correct / len(key) * 100, 1)
-    hint = load_advisory_thresholds().get("stage_gate_hint_score", 65)
+    hint = _effective_thresholds(uid).get("stage_gate_hint_score", 65)
     passed = score >= hint
     remedial = []
     if not passed:
@@ -785,7 +806,7 @@ def get_auto_review_score(request: Request, user_id: str | None = Query(default=
         ).fetchone()["n"]
     finally:
         con.close()
-    weights = load_advisory_thresholds().get("daily_score_weights", {})
+    weights = _effective_thresholds(uid).get("daily_score_weights", {})
     return {"ok": True, **detect_fake_effort_and_score(tasks, int(pom["mins"]), int(pom["cnt"]), habits, int(err_cnt), weights=weights)}
 
 
@@ -797,10 +818,13 @@ def get_math_explain(node_id: str = Query(default="default")):
 
 
 @router.post("/api/math/errors/{error_id}/variants")
-def regenerate_error_variants(error_id: str):
+def regenerate_error_variants(error_id: str, request: Request):
+    uid = _uid(request)
     con = _con()
     try:
-        err = con.execute("SELECT * FROM error_questions WHERE error_id=?", (error_id,)).fetchone()
+        err = con.execute(
+            "SELECT * FROM error_questions WHERE error_id=? AND user_id=?", (error_id, uid)
+        ).fetchone()
         if not err:
             raise HTTPException(status_code=404, detail="ERROR_NOT_FOUND")
         stem = err["stem_md"]
@@ -882,6 +906,8 @@ def submit_math_radar_quiz(request: Request, payload: dict = Body(default={})):
     if node_id:
         con = _con()
         try:
+            if con.execute("SELECT 1 FROM syllabus_nodes_index WHERE node_id=?", (node_id,)).fetchone() is None:
+                raise HTTPException(status_code=404, detail="NODE_NOT_FOUND")
             con.execute(
                 """INSERT INTO user_node_mastery(user_id,node_id,state,fsrs_stability,fsrs_difficulty,due_at,accuracy_rate,feynman_best_score)
                    VALUES (?,?,?,3.0,5.0,?,?,0)
@@ -1120,12 +1146,16 @@ def get_politics_mock_paper(kind: str = Query(default="mcq_40m")):
 def update_major_node_mastery(request: Request, payload: dict = Body(default={})):
     uid = _uid(request, payload)
     node_id = str(payload.get("node_id") or "").strip()
+    if not node_id:
+        raise HTTPException(status_code=400, detail="node_id required")
     state = str(payload.get("state") or "learning").strip()
     if state not in ("unseen", "learning", "mastered", "degraded"):
         raise HTTPException(status_code=400, detail="invalid state")
     acc = {"unseen": 0.0, "learning": 0.6, "mastered": 0.92, "degraded": 0.35}[state]
     con = _con()
     try:
+        if con.execute("SELECT 1 FROM syllabus_nodes_index WHERE node_id=?", (node_id,)).fetchone() is None:
+            raise HTTPException(status_code=404, detail="NODE_NOT_FOUND")
         con.execute(
             """INSERT INTO user_node_mastery(user_id,node_id,state,fsrs_stability,fsrs_difficulty,due_at,accuracy_rate,feynman_best_score)
                VALUES (?,?,?,3.0,5.0,?,?,0)

@@ -228,12 +228,12 @@ export function ModalDialog({
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
+    if (!open || !dialog) return;
     if (!dialog.open) dialog.showModal();
     return () => {
       if (dialog.open) dialog.close();
     };
-  }, []);
+  }, [open]);
 
   if (!open) return null;
 

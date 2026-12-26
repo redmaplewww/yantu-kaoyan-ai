@@ -244,3 +244,52 @@ def test_agent_stream_memory_api_flow(tmp_path, monkeypatch):
             con.close()
         assert len(tables) == 26
         assert (tmp_path / "chat_memory.sqlite").is_file()
+
+
+def test_agent_stream_memory_preserves_latex_skips_errors_and_isolates_zcode_resume(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAOYAN_DATA_ROOT", str(tmp_path))
+    monkeypatch.setenv("KAOYAN_AGENT_BACKEND", "demo")
+    monkeypatch.delenv("ZCODE_CLI_CMD", raising=False)
+    monkeypatch.delenv("ZCODE_CJS_PATH", raising=False)
+    ensure_data_initialized(tmp_path)
+
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    from backend.agent_bridge.gateway import set_backend_override
+    from backend.agent_bridge.zcode_adapter import ZCodeOpenSourceAdapter
+
+    headers = {"X-Kaoyan-User": "u_demo"}
+    with TestClient(app) as client:
+        # 1. demo 回合包含 latex_block，持久化回复中必须保留公式块
+        round1 = _stream_events(client, {
+            "role": "math_tutor", "subject_domain": "math2",
+            "query": "洛必达法则怎么用", "blind_preset": "normal_study",
+        }, headers=headers)
+        sid = next(e for e in round1 if e["type"] == "meta")["data"]["session_id"]
+        msgs = client.get(f"/api/agent/sessions/{sid}/messages", headers=headers).json()["messages"]
+        assert len(msgs) == 2
+        assert "$$" in msgs[1]["content"] and "\\lim" in msgs[1]["content"]
+
+        # 2. 切换至未配置的 zcode 后端：本地 sess_ 不应传入 --resume，且失败回合不污染记忆
+        seen_resume_ids: list[str | None] = []
+        orig_build = ZCodeOpenSourceAdapter.build_launch_spec
+
+        def spy_build(self, req, packet):
+            seen_resume_ids.append(req.session_id)
+            return orig_build(self, req, packet)
+
+        monkeypatch.setattr(ZCodeOpenSourceAdapter, "build_launch_spec", spy_build)
+        set_backend_override("zcode")
+        try:
+            err_events = _stream_events(client, {
+                "role": "math_tutor", "subject_domain": "math2",
+                "query": "测试 zcode 错误不落盘", "blind_preset": "normal_study",
+                "session_id": sid,
+            }, headers=headers)
+        finally:
+            set_backend_override(None)
+
+        assert seen_resume_ids == [None], f"本地 sess_ ID 不应作为 zcode --resume 传入: {seen_resume_ids}"
+        assert any(e["type"] == "error" for e in err_events)
+        msgs_after = client.get(f"/api/agent/sessions/{sid}/messages", headers=headers).json()["messages"]
+        assert len(msgs_after) == 2, "失败回合不应写入聊天历史"

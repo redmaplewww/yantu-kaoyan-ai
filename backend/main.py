@@ -1986,6 +1986,14 @@ async def agent_stream(request: Request, payload: dict = Body(default={})):
         max_chars=req.max_chars,
     )
     gateway = create_gateway()
+    gateway_req = req
+    if gateway.backend_name == "zcode":
+        zcode_resume = (
+            str(requested_session_id)
+            if requested_session_id and not str(requested_session_id).startswith("sess_")
+            else None
+        )
+        gateway_req = AgentTurnRequest(**{**req.to_dict(), "session_id": zcode_resume})
 
     async def event_gen():
         run_id = ""
@@ -1995,17 +2003,26 @@ async def agent_stream(request: Request, payload: dict = Body(default={})):
         proposal_items: list[dict] = []
         assistant_parts: list[str] = []
         event_count = 0
-        async for ev in gateway.stream_turn(req, packet):
+        async for ev in gateway.stream_turn(gateway_req, packet):
             event_count += 1
             if ev.type == "meta":
                 run_id = run_id or str(ev.data.get("run_id") or "")
-                ev.data.setdefault("session_id", active_session["session_id"])
-                ev.data.setdefault("history_turns", len(history_window))
+                upstream_sid = str(ev.data.get("session_id") or "")
+                if upstream_sid and upstream_sid != active_session["session_id"]:
+                    ev.data.setdefault("zcode_session_id", upstream_sid)
+                ev.data["session_id"] = active_session["session_id"]
+                ev.data["history_turns"] = len(history_window)
             if ev.type in ("done",) and not run_id:
                 run_id = run_id or str(ev.data.get("run_id") or "")
             if ev.type == "text_delta":
                 assistant_parts.append(str(ev.data.get("text") or ""))
-            if ev.data.get("session_id"):
+            elif ev.type == "latex_block":
+                latex = str(ev.data.get("latex") or "").strip()
+                if latex:
+                    assistant_parts.append(f"\n$$\n{latex}\n$$\n")
+            if ev.data.get("zcode_session_id"):
+                session_id = session_id or str(ev.data["zcode_session_id"])
+            elif ev.data.get("session_id"):
                 session_id = session_id or str(ev.data["session_id"])
             if ev.data.get("trace_id"):
                 trace_id = trace_id or str(ev.data["trace_id"])
@@ -2016,8 +2033,8 @@ async def agent_stream(request: Request, payload: dict = Body(default={})):
             yield f"data: {json.dumps(ev.to_dict(), ensure_ascii=False)}\n\n"
             await asyncio.sleep(0)
 
-        assistant_reply = "".join(assistant_parts)
-        if status == "ok" or assistant_reply.strip():
+        assistant_reply = "".join(assistant_parts).strip()
+        if status == "ok" and assistant_reply:
             try:
                 append_message(
                     root, active_session["session_id"], req.user_id,

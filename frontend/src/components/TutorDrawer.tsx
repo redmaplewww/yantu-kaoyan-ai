@@ -92,6 +92,7 @@ export default function TutorDrawer({
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const activeUserRef = useRef<string>(getActiveUserId());
 
   const loadSessions = async () => {
     try {
@@ -103,7 +104,14 @@ export default function TutorDrawer({
   };
 
   useEffect(() => {
-    if (open) void loadSessions();
+    if (!open) return;
+    const currentUser = getActiveUserId();
+    if (currentUser !== activeUserRef.current) {
+      activeUserRef.current = currentUser;
+      setSessionId(null);
+      setTurns([]);
+    }
+    void loadSessions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -206,6 +214,24 @@ export default function TutorDrawer({
     setTurns([]);
   };
 
+  const parseRestoredEvents = (content: string): StreamEvent[] => {
+    const out: StreamEvent[] = [];
+    const mathRe = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    while ((m = mathRe.exec(content)) !== null) {
+      const text = content.slice(last, m.index).trim();
+      if (text) out.push({ type: "text_delta", data: { text } });
+      const latex = (m[1] ?? m[2] ?? "").trim();
+      if (latex) out.push({ type: "latex_block", data: { latex } });
+      last = m.index + m[0].length;
+    }
+    const tail = content.slice(last).trim();
+    if (tail) out.push({ type: "text_delta", data: { text: tail } });
+    out.push({ type: "done", data: { status: "ok" } });
+    return out;
+  };
+
   const switchSession = async (sid: string) => {
     if (!sid) {
       startNewSession();
@@ -239,17 +265,13 @@ export default function TutorDrawer({
             };
             restored.push(current);
           }
-          current.events = [
-            ...current.events,
-            { type: "text_delta", data: { text: m.content } },
-            { type: "done", data: { status: "ok" } },
-          ];
+          current.events = [...current.events, ...parseRestoredEvents(m.content)];
           current = null;
         }
       }
       setTurns(restored);
     } catch {
-      /* 忽略历史记录读取失败 */
+      setChipNotice("历史记录读取失败");
     }
   };
 
@@ -261,12 +283,15 @@ export default function TutorDrawer({
         method: "DELETE",
         headers: { "X-Kaoyan-User": getActiveUserId(), Accept: "application/json" },
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        setChipNotice("删除会话失败");
+        return;
+      }
       setSessions((prev) => prev.filter((s) => s.session_id !== sid));
       setSessionId(null);
       setTurns([]);
     } catch {
-      /* 忽略删除失败 */
+      setChipNotice("删除会话失败");
     }
   };
 

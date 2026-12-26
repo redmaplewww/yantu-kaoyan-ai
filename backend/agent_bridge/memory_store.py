@@ -36,19 +36,27 @@ CREATE INDEX IF NOT EXISTS ix_chat_messages_session_created
 """
 
 
+_INITIALIZED_DBS: set[str] = set()
+
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
 def _conn(data_root) -> sqlite3.Connection:
-    path = Path(data_root) / MEMORY_DB_NAME
-    path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(str(path), timeout=30.0)
+    path = (Path(data_root) / MEMORY_DB_NAME).resolve()
+    key = str(path)
+    need_init = key not in _INITIALIZED_DBS or not path.is_file()
+    if need_init:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(key, timeout=30.0)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
-    con.execute("PRAGMA journal_mode = WAL")
     con.execute("PRAGMA busy_timeout = 5000")
-    con.executescript(_SCHEMA)
+    if need_init:
+        con.execute("PRAGMA journal_mode = WAL")
+        con.executescript(_SCHEMA)
+        _INITIALIZED_DBS.add(key)
     return con
 
 

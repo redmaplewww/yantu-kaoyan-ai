@@ -31,7 +31,7 @@ export default function GlassBoxMemoryView() {
   const [llmModel, setLlmModel] = useState("deepseek-chat");
   const [llmKey, setLlmKey] = useState("");
 
-  const manageRule = async (entryId: string, action: "pin" | "disable" | "enable") => {
+  const manageRule = async (entryId: string, action: "pin" | "unpin" | "disable" | "enable") => {
     try {
       await api.patch(`/api/ukb/rules/${encodeURIComponent(entryId)}`, { action });
       setNotice("规则状态已更新");
@@ -132,18 +132,37 @@ export default function GlassBoxMemoryView() {
               <Empty>暂无个人规则。</Empty>
             ) : (
               <div className="stack-sm">
-                {rules.map((r) => (
-                  <div key={r.entry_id} className="card-inner stack-sm">
-                    <div className="row-between">
-                      <strong>{r.title}</strong>
-                      <Pill tone={r.status === "active" ? "success" : "warning"}>{r.status}</Pill>
+                {rules.map((r) => {
+                  const isDisabled = Boolean(r.disabled) || r.status === "deprecated";
+                  const isPinned = Boolean(r.pinned);
+                  return (
+                    <div key={r.entry_id} className="card-inner stack-sm">
+                      <div className="row-between">
+                        <div className="row">
+                          <strong>{r.title}</strong>
+                          {isPinned ? <Pill tone="primary">已置顶</Pill> : null}
+                        </div>
+                        <Pill tone={r.status === "active" ? "success" : "warning"}>{r.status}</Pill>
+                      </div>
+                      <div className="actions-row">
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => manageRule(r.entry_id, isPinned ? "unpin" : "pin")}
+                        >
+                          {isPinned ? "取消置顶" : "置顶"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => manageRule(r.entry_id, isDisabled ? "enable" : "disable")}
+                        >
+                          {isDisabled ? "启用" : "停用"}
+                        </button>
+                      </div>
                     </div>
-                    <div className="actions-row">
-                      <button type="button" className="btn btn-sm" onClick={() => manageRule(r.entry_id, "pin")}>置顶</button>
-                      <button type="button" className="btn btn-sm" onClick={() => manageRule(r.entry_id, "disable")}>停用</button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </FrameSection>

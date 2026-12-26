@@ -105,10 +105,11 @@ export default function EnglishWorkshopView() {
     }
   };
 
-  const rateWord = async (rating: string) => {
-    if (!curWord) return;
+  const rateWord = async (rating: string, targetWordId?: string) => {
+    const wordId = targetWordId ?? curWord?.word_id;
+    if (!wordId) return;
     try {
-      await api.post("/api/english/vocab/rate", { word_id: curWord.word_id, rating });
+      await api.post("/api/english/vocab/rate", { word_id: wordId, rating });
       setFlipped(false);
       setSpellInput("");
       setWordIdx((i) => i + 1);
@@ -328,7 +329,7 @@ export default function EnglishWorkshopView() {
                       onClick={() => {
                         const ok = spellInput.trim().toLowerCase() === String(curQuizItem.lemma).toLowerCase();
                         setNotice(ok ? "拼写完全正确！" : `正确拼写：${curQuizItem.lemma}`);
-                        if (ok) void rateWord("good");
+                        if (ok) void rateWord("good", curQuizItem.word_id);
                       }}
                     >
                       核对
@@ -344,7 +345,7 @@ export default function EnglishWorkshopView() {
                         onClick={() => {
                           const ok = opt === curQuizItem.answer_meaning;
                           setNotice(ok ? `答对：${curQuizItem.lemma}` : `正确释义：${curQuizItem.answer_meaning}`);
-                          void rateWord(ok ? "good" : "again");
+                          void rateWord(ok ? "good" : "again", curQuizItem.word_id);
                         }}
                       >
                         {opt}

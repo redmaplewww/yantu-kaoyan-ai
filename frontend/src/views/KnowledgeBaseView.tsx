@@ -150,7 +150,7 @@ export default function KnowledgeBaseView() {
       const fields =
         newType === "lesson"
           ? {
-              situation: newSummary.trim(),
+              context: newSummary.trim(),
               risk: "未及时核验易造成同类失分",
               fix: newFix.trim() || newSummary.trim(),
             }
@@ -176,7 +176,7 @@ export default function KnowledgeBaseView() {
         title: newTitle.trim(),
         domain: newDomain,
         fields,
-        sources: [{ source_type: "dialogue", title: "手动录入", locator: "ui:kb-center" }],
+        sources: [{ source_type_id: "knowledge_entry", title: "手动录入", locator: "ui:kb-center" }],
       });
       setNewTitle("");
       setNewSummary("");
@@ -792,7 +792,7 @@ export default function KnowledgeBaseView() {
                     <div className="card-inner small">
                       <strong>槽位 3 · 个人认知</strong>
                       <div className="muted">
-                        盲区 {(preview.slot3_student_twin?.open_gaps ?? []).length} 条
+                        盲区 {(preview.slot3_student_twin?.open_gap_titles ?? preview.slot3_student_twin?.open_gaps ?? []).length} 条
                       </div>
                     </div>
                     <div className="card-inner small">

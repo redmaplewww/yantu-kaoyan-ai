@@ -320,9 +320,15 @@ def run_local_specialist_turn(req: AgentTurnRequest, packet: CompiledContextPack
             w0 = weak_nodes[0]
             node_title = w0.get("node_title", "")
             rate = w0.get("accuracy_rate")
-            if rate is not None:
-                pct = int(round(float(rate) * 100))
-                if node_title and gaps:
+            pct: int | None = None
+            if rate is not None and not isinstance(rate, bool):
+                try:
+                    rate_val = float(rate)
+                    pct = max(0, min(100, int(round(rate_val * 100 if rate_val <= 1.0 else rate_val))))
+                except (TypeError, ValueError):
+                    pct = None
+            if pct is not None:
+                if node_title and (gaps or delta_two_parts):
                     delta_two_parts.append(f"「{node_title}」目前的正确率是 {pct}%，优先补它会最划算。")
                 else:
                     delta_two_parts.append(f"目前正确率约 {pct}%，优先补它会最划算。")

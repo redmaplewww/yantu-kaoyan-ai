@@ -55,11 +55,36 @@ def is_llm_configured() -> bool:
     return bool(cfg["api_key"] and cfg["base_url"])
 
 
+def _env_proxy_mounts() -> dict[str, httpx.AsyncHTTPTransport]:
+    """从环境变量提取合法代理配置（绕过异常 NO_PROXY 条目同时保留代理通道）。"""
+    mounts: dict[str, httpx.AsyncHTTPTransport] = {}
+    candidates = (
+        ("http://", os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")),
+        ("https://", os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")),
+        ("all://", os.environ.get("ALL_PROXY") or os.environ.get("all_proxy")),
+    )
+    for scheme, raw_url in candidates:
+        url = (raw_url or "").strip()
+        if not url:
+            continue
+        try:
+            mounts[scheme] = httpx.AsyncHTTPTransport(proxy=url)
+        except (ValueError, ImportError, httpx.InvalidURL):
+            continue
+    return mounts
+
+
 def _create_async_client(timeout: float = 90.0) -> httpx.AsyncClient:
-    """优先沿用系统代理配置；若代理环境变量导致 URL 解析异常则回退为直连。"""
+    """优先沿用系统代理配置；若 NO_PROXY 等环境变量导致 URL 解析异常则保留合法代理并回退。"""
     try:
         return httpx.AsyncClient(timeout=timeout)
     except httpx.InvalidURL:
+        mounts = _env_proxy_mounts()
+        if mounts:
+            try:
+                return httpx.AsyncClient(timeout=timeout, trust_env=False, mounts=mounts)
+            except (ValueError, httpx.InvalidURL):
+                pass
         return httpx.AsyncClient(timeout=timeout, trust_env=False)
 
 
@@ -294,7 +319,21 @@ class OpenAICompatibleMultiAgentAdapter(AgentGateway):
                             "duration_ms": int((time.perf_counter() - started) * 1000),
                         })
                         return
-                    body = resp.json()
+                    try:
+                        body = resp.json()
+                    except ValueError:
+                        yield ev("error", {
+                            "code": "LLM_BAD_RESPONSE",
+                            "message": "模型接口返回了非 JSON 响应，请检查接口地址是否正确。",
+                        })
+                        yield ev("done", {
+                            "run_id": run_id, "status": "error", "adapter": self.backend_name,
+                            "context_hash": packet.context_hash, "event_count": seq + 1,
+                            "duration_ms": int((time.perf_counter() - started) * 1000),
+                        })
+                        return
+                    if not isinstance(body, dict):
+                        body = {}
                     msg = ((body.get("choices") or [{}])[0]).get("message") or {}
                     tool_calls = msg.get("tool_calls") or []
                     if not tool_calls:

@@ -19,7 +19,6 @@ from backend.agent_bridge.contracts import AgentRole, AgentTurnRequest  # noqa: 
 from backend.agent_bridge.gateway import create_gateway, set_backend_override  # noqa: E402
 from backend.agent_bridge.llm_adapter import (  # noqa: E402
     OpenAICompatibleMultiAgentAdapter,
-    _create_async_client,
     set_runtime_llm_config,
     split_text_and_latex,
     strip_think_blocks,
@@ -92,14 +91,35 @@ def test_llm_adapter_helpers_and_unconfigured_error(seeded_root):
 
 
 def test_llm_adapter_noproxy_ipv6_fallback_and_invalid_url(seeded_root, monkeypatch):
+    from backend.agent_bridge.llm_adapter import _create_async_client
+
     monkeypatch.setenv("NO_PROXY", "localhost,127.0.0.1,::1,[::1]")
     monkeypatch.setenv("no_proxy", "localhost,127.0.0.1,::1,[::1]")
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:7897")
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:7897")
 
     async def create_and_close():
         client = _create_async_client(timeout=5.0)
-        await client.aclose()
+        try:
+            assert any(p.scheme == "https" for p in client._mounts), "异常 NO_PROXY 回退时应保留合法 HTTPS_PROXY"
+        finally:
+            await client.aclose()
 
     asyncio.run(create_and_close())
+
+    # 代理环境变量本身损坏时也能安全回退到直连而不抛未捕获异常
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:badport")
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:badport")
+    monkeypatch.delenv("HTTP_PROXY", raising=False)
+    monkeypatch.delenv("http_proxy", raising=False)
+    monkeypatch.delenv("ALL_PROXY", raising=False)
+    monkeypatch.delenv("all_proxy", raising=False)
+
+    async def create_direct_and_close():
+        client = _create_async_client(timeout=5.0)
+        await client.aclose()
+
+    asyncio.run(create_direct_and_close())
 
     pkt = compile_context("u_demo", "math_tutor", "math2", "极限怎么求")
     req = AgentTurnRequest(user_id="u_demo", role="math_tutor", subject_domain="math2", query="极限怎么求")

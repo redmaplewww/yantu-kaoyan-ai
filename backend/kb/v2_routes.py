@@ -1430,10 +1430,24 @@ def create_major_error(request: Request, payload: dict = Body(default={})):
     diagnosis = str(payload.get("breakpoint_diagnosis") or "").strip()
     node_id = str(payload.get("node_id") or "").strip() or None
     raw_count = payload.get("error_count")
+    if raw_count is None:
+        error_count = 1
+    else:
+        if isinstance(raw_count, bool):
+            raise HTTPException(status_code=400, detail="error_count must be >= 1")
+        try:
+            error_count = int(raw_count)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="error_count must be >= 1")
+        if error_count < 1:
+            raise HTTPException(status_code=400, detail="error_count must be >= 1")
+
+    con_chk = _con()
     try:
-        error_count = max(1, int(raw_count)) if raw_count is not None else 1
-    except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="error_count must be an integer")
+        if con_chk.execute("SELECT 1 FROM users WHERE user_id=?", (uid,)).fetchone() is None:
+            raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
+    finally:
+        con_chk.close()
 
     error_id = "err_" + uuid.uuid4().hex[:10]
     gap_title = (diagnosis or stem_md)[:48]
@@ -1500,8 +1514,11 @@ def update_major_error(error_id: str, request: Request, payload: dict = Body(def
                 raise HTTPException(status_code=400, detail="invalid status")
             updates["status"] = new_status
         if "error_count" in payload:
+            raw_ec = payload.get("error_count")
+            if isinstance(raw_ec, bool):
+                raise HTTPException(status_code=400, detail="error_count must be >= 1")
             try:
-                ec = int(payload.get("error_count"))
+                ec = int(raw_ec)
             except (TypeError, ValueError):
                 raise HTTPException(status_code=400, detail="error_count must be >= 1")
             if ec < 1:

@@ -76,9 +76,16 @@ def client(tmp_path, monkeypatch):
 def test_major_errors_crud_closed_loop(client):
     c, data_root = client
 
-    # 空题干拒绝
+    # 空题干与非法 error_count / 不存在用户拒绝
     bad = c.post("/api/major/errors", json={"stem_md": "   "})
     assert bad.status_code == 400
+    assert c.post("/api/major/errors", json={"stem_md": "合法题干", "error_count": 0}).status_code == 400
+    assert c.post("/api/major/errors", json={"stem_md": "合法题干", "error_count": True}).status_code == 400
+    assert c.post(
+        "/api/major/errors",
+        headers={"X-Kaoyan-User": "u_nonexistent_999"},
+        json={"stem_md": "不存在用户题干"},
+    ).status_code == 404
 
     # 正常创建并同步个人 UKB 盲区
     created = c.post(

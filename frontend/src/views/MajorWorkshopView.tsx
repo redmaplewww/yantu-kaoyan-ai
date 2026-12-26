@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useResource } from "../useResource";
 import {
@@ -31,14 +31,19 @@ export default function MajorWorkshopView() {
 
   const [errFilter, setErrFilter] = useState<"all" | "active" | "graduated">("all");
   const [errQuery, setErrQuery] = useState("");
+  const [debouncedErrQuery, setDebouncedErrQuery] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedErrQuery(errQuery.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [errQuery]);
   const {
     data: errorsData,
     loading: errorsLoading,
     error: errorsError,
     reload: reloadErrors,
   } = useResource<Record<string, any>>(
-    () => api.get(`/api/major/errors?status=${errFilter}&q=${encodeURIComponent(errQuery.trim())}`),
-    [errFilter, errQuery],
+    () => api.get(`/api/major/errors?status=${errFilter}&q=${encodeURIComponent(debouncedErrQuery)}`),
+    [errFilter, debouncedErrQuery],
   );
 
   const [errFormOpen, setErrFormOpen] = useState(false);
@@ -48,6 +53,7 @@ export default function MajorWorkshopView() {
   const [errWrong, setErrWrong] = useState("");
   const [errSolution, setErrSolution] = useState("");
   const [errCause, setErrCause] = useState("");
+  const [savingError, setSavingError] = useState(false);
   const [expandedErrors, setExpandedErrors] = useState<Record<string, boolean>>({});
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
@@ -180,6 +186,7 @@ export default function MajorWorkshopView() {
   };
 
   const saveMajorError = async () => {
+    if (savingError) return;
     if (!errStem.trim()) {
       setNotice("请填写题目");
       return;
@@ -191,6 +198,7 @@ export default function MajorWorkshopView() {
       correct_solution_md: errSolution.trim(),
       breakpoint_diagnosis: errCause.trim(),
     };
+    setSavingError(true);
     try {
       if (editingErrorId) {
         await api.patch(`/api/major/errors/${editingErrorId}`, payload);
@@ -204,6 +212,8 @@ export default function MajorWorkshopView() {
       reload();
     } catch (e: any) {
       setNotice(e?.message || "保存失败");
+    } finally {
+      setSavingError(false);
     }
   };
 
@@ -381,8 +391,8 @@ export default function MajorWorkshopView() {
         <div className="stack">
           <FrameSection title="专业课错题本">
             <div className="stack-sm">
-              <div className="row-between">
-                <div className="row">
+              <div className="row-between wrap">
+                <div className="row wrap">
                   <SegmentedControl
                     options={[
                       { id: "all", label: "全部" },
@@ -465,8 +475,8 @@ export default function MajorWorkshopView() {
                     />
                   </label>
                   <div className="actions-row">
-                    <button type="button" className="btn btn-primary btn-sm" onClick={saveMajorError}>
-                      保存错题
+                    <button type="button" className="btn btn-primary btn-sm" disabled={savingError} onClick={saveMajorError}>
+                      {savingError ? "保存中…" : "保存错题"}
                     </button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={resetErrorForm}>
                       取消

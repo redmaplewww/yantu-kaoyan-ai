@@ -158,17 +158,20 @@ def _execute_kb_tool(
         guard_res = facade.guard.effective(req.blind_preset)
         hidden_gaps = bool(guard_res.excluded_categories & {"memory", "syllabus"})
         allowed_statuses = ("active", "trial") if guard_res.include_trial else ("active",)
-        rules = [
-            {
-                "entry_id": r.get("entry_id", ""),
-                "title": r.get("title", ""),
-                "summary": r.get("summary", ""),
-                "pinned": bool(r.get("pinned")),
-                "status": r.get("status", ""),
-            }
-            for r in personal.get("rules", [])
-            if not r.get("disabled") and r.get("status") in allowed_statuses
-        ][:6]
+        rules = sorted(
+            (
+                {
+                    "entry_id": r.get("entry_id", ""),
+                    "title": r.get("title", ""),
+                    "summary": r.get("summary", ""),
+                    "pinned": bool(r.get("pinned")),
+                    "status": r.get("status", ""),
+                }
+                for r in personal.get("rules", [])
+                if not r.get("disabled") and r.get("status") in allowed_statuses
+            ),
+            key=lambda r: (not r["pinned"], r["entry_id"]),
+        )[:6]
         payload: dict[str, Any] = {
             "user_id": req.user_id,
             "open_gaps": [] if hidden_gaps else personal.get("open_gaps", [])[:8],

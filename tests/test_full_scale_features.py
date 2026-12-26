@@ -19,21 +19,15 @@ from backend.agent_bridge.contracts import AgentRole, AgentTurnRequest  # noqa: 
 from backend.agent_bridge.gateway import create_gateway, set_backend_override  # noqa: E402
 from backend.agent_bridge.llm_adapter import (  # noqa: E402
     OpenAICompatibleMultiAgentAdapter,
-    _execute_kb_tool,
     set_runtime_llm_config,
     split_text_and_latex,
     strip_think_blocks,
 )
 from backend.agent_bridge.roles import list_role_specs_payload, run_local_specialist_turn  # noqa: E402
-from backend.db.seed_demo import (  # noqa: E402
-    PERSONAL_RULE_PINNED_ID,
-    PUBLIC_EXAMS_ENTRY_ID,
-    ensure_data_initialized,
-)
+from backend.db.seed_demo import ensure_data_initialized  # noqa: E402
 from backend.kb.context_compiler import compile_context  # noqa: E402
 from backend.kb.doc_ingestor import extract_text_from_bytes, separate_stem_and_handwriting  # noqa: E402
 from backend.kb.export_center import build_docx_bytes  # noqa: E402
-from backend.ukb_core.facade import KaoyanUkbFacade  # noqa: E402
 
 
 @pytest.fixture()
@@ -254,6 +248,10 @@ def test_ten_domain_end_to_end_flows(client):
 
 
 def test_llm_execute_kb_tool_twin_and_blind_guard(seeded_root):
+    from backend.agent_bridge.llm_adapter import _execute_kb_tool
+    from backend.db.seed_demo import PERSONAL_RULE_PINNED_ID, PUBLIC_EXAMS_ENTRY_ID
+    from backend.ukb_core.facade import KaoyanUkbFacade
+
     facade = KaoyanUkbFacade(seeded_root, "u_demo", current_exam_cycle=2027)
     staged: list[dict] = []
     req = AgentTurnRequest(
@@ -267,6 +265,7 @@ def test_llm_execute_kb_tool_twin_and_blind_guard(seeded_root):
     assert twin["blind_preset"] == "normal_study"
     assert twin["excluded_categories"] == []
     assert all(not r.get("disabled") for r in twin["personal_rules"])
+    assert twin["personal_rules"][0]["pinned"] is True, "置顶规则应优先排在前面"
     assert all(
         set(r.keys()) == {"entry_id", "title", "summary", "pinned", "status"}
         for r in twin["personal_rules"]
